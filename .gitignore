@@ -1,0 +1,9 @@
+node_modules/
+blocks/
+*.log
+.env*
+*.pem
+*.key
+*.pfx
+.DS_Store
+Thumbs.db

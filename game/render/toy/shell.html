@@ -1,0 +1,78 @@
+<main id="sea" aria-label="随时随地海斗">
+ <section id="sea-home" class="sea" hidden>
+  <div class="sea-bar">
+   <h1><img src="./game-static/ice-ui/sigil.svg" alt="">随时随地海斗</h1>
+   <div class="sea-bar-tools">
+    <button id="identity" title="授权 B 站昵称、头像并查看个人排名" type="button"><img alt="" hidden><span>B站登录</span></button>
+    <button class="open-rank"><svg viewBox="0 0 24 24"><path d="M6 4h12v4c0 5-3 8-6 8S6 13 6 8V4Zm0 2H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v5m-5 0h10"/></svg>排行榜</button>
+    <button class="open-guide"><svg viewBox="0 0 24 24"><path d="M12 5Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1v15"/></svg>玩法</button>
+   </div>
+  </div>
+  <div class="sea-select">
+   <section class="sea-left">
+    <div class="sea-mode">
+     <div id="game-modes" role="group" aria-label="对战模式"></div>
+     <span id="best-score"></span>
+    </div>
+    <div class="sea-rule"><i></i><span>选择英雄</span><i></i></div>
+    <div id="roster" aria-label="首期英雄"></div>
+   </section>
+   <section class="sea-chosen">
+    <div class="hero-splash"><img id="splash" alt=""></div>
+    <div class="hero-details">
+     <div class="hero-label"><h2 id="hero-name"></h2><span id="hero-role"></span></div>
+     <div id="abilities"></div>
+     <div id="spell-desc" aria-live="polite"></div>
+     <button id="sail" class="sea-primary">进入战场</button>
+     <div id="rank-hint">游客对局只记录本机最佳</div>
+    </div>
+   </section>
+  </div>
+ </section>
+ <section class="sea" id="launching" hidden>
+  <div id="launch-art">
+   <div class="bridge-sky"></div>
+   <div class="blue-archer"></div><div class="gold-knight"></div>
+   <div class="sea-emblem"><img src="./game-static/ice-ui/sigil.svg" alt=""></div>
+   <h2>随时随地海斗</h2>
+   <div class="launch-mode"><i></i><b id="mode-name"></b><i></i></div>
+   <div id="entry-actions" hidden>
+    <p id="entry-note" role="status">使用 B 站昵称、头像，参与排行榜</p>
+    <button id="authorize-enter" class="sea-primary" type="button">B站授权进入</button>
+    <button id="guest-enter" type="button">游客进入</button>
+   </div>
+  </div>
+  <div class="load-status">
+   <img id="load-face" alt="">
+   <div class="load-copy"><p id="loading-note" role="status">正在准备战场</p>
+    <div id="scene-progress" class="sea-line" role="progressbar" aria-label="战场准备进度"></div><small>摧毁敌方基地水晶即可获胜。50 分钟到时先比推塔，再比击杀。</small>
+   </div>
+   <div class="sea-actions"><button id="load-abort" hidden>返回选人</button>
+    <button id="load-retry" class="sea-primary" hidden>重新加载</button></div>
+  </div>
+ </section>
+ <div class="sea" id="play-tools" hidden>
+  <button id="menu-button" aria-label="暂停与设置"><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16" stroke-width="4"/></svg></button>
+  <button id="round-stats" aria-label="查看战况"><span id="clock"></span><span id="live-score">
+    <b title="推塔"><svg viewBox="0 0 20 20"><path d="M3 2v6l3 2-1 6h10l-1-6 3-2V2h-3v3h-2V2H8v3H6V2ZM3 18h14"/></svg><span id="pushed"></span></b>
+    <b title="击杀"><svg viewBox="0 0 20 20"><path d="M3 2l3 1 11 14m-5-1 5-5M17 2l-3 1L3 17m5-1-5-5"/></svg><span id="tally"></span></b>
+   </span></button>
+ </div>
+ <div class="sea" id="touch-controls" hidden></div>
+ <section class="sea" id="sea-result" hidden>
+  <div class="sea-window">
+   <div class="finish-title"><img id="finish-face" alt=""><div><h2 id="outcome"></h2><p id="finish-kind"></p></div><div id="earned"></div></div>
+   <div id="verdict"></div><div id="finish-detail"></div>
+   <div id="submit-state" role="status"></div>
+   <button id="send-again" hidden>重新提交</button>
+   <div class="sea-actions"><button id="final-stats">战况</button><button class="open-rank">排行榜</button><button id="play-other">换英雄</button><button class="sea-primary" id="play-again">再来一局</button></div>
+  </div>
+ </section>
+ <div role="status" id="sea-toast" class="sea" hidden></div>
+</main>
+<dialog class="sea" id="sea-modal">
+ <div class="sea-dialog-title"><h2 id="sheet-title"></h2><button id="sheet-mode" hidden></button><button aria-label="关闭" id="sheet-close">×</button></div>
+ <div id="sheet"></div>
+</dialog>
+<aside class="sea" id="orient" hidden><svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="28" rx="4"/><path d="M14 21v26M32 12H14l5-6m13 48h18l-6 6"/></svg><h2>横屏操作更顺手</h2><p>请将手机转向横屏</p><button class="sea-primary" id="landscape">切换横屏</button><button id="stay-vertical">保持竖屏</button></aside>
+

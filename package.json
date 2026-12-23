@@ -1,0 +1,28 @@
+{
+  "name": "haido",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "cd game && node tools/toy/build.ts",
+    "start": "npm run build && cd game && node tools/toy/serve.ts",
+    "pvp": "npm run build && cd game && node pvp/server.ts",
+    "test": "cd game && tsc && node --test test/*.test.ts",
+    "kiting": "npm run build && cd game && node tools/toy/check-kiting.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/three": "^0.180.0",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "three": "^0.180.0",
+    "ws": "^8.23.4"
+  }
+}

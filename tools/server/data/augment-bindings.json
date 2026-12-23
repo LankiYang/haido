@@ -1,0 +1,4776 @@
+{
+  "meta": {
+    "generatedBy": "tools/server/tools/extract-augments.ts",
+    "generatedAt": "2026-10-18T10:22:54.500Z",
+    "source": "site/lol-assets/bootstrap/game-fiora-fix-20261017.js",
+    "bundleBytes": 4553489,
+    "bundleFnv1aUtf16": "37f7cef1",
+    "sourceNote": "上面的 source / bundleBytes / bundleFnv1aUtf16 记录的是**本次抽取读入的原始版本**（抽取发生在改写之前）。⚠ 2026-10-20（R12-d）：为本地化 2 处绝对 CDN URL（resources.hanyue.io → 同源 /lol-assets/…），该路径下的 site/lol-assets/bootstrap/game-fiora-fix-20261017.js 已被有意改写，4553489 → 4553451 字节（−38，fnv1a 37f7cef1 → c7c8dfde）。原始副本见 _recon2/game-20261017.js 及同目录的 game-fiora-fix-20261017.js.bak-r12d（两者 md5 相同）。本文件所有偏移/锚点继续以原始版本为基准。",
+    "anchors": {
+      "literal": 2196224,
+      "pushOverextender": 2303768,
+      "pushTwo": 2304561,
+      "V1": 2194058,
+      "O9": 2192084,
+      "W9": 2195194,
+      "pg": 2554793,
+      "rarityCn": 4371460,
+      "rarityEn": 4371514,
+      "Xe": 1080799,
+      "Ka": 33726,
+      "mergeXeKa": 1814295
+    },
+    "v1Count": 20,
+    "o9Heroes": 23,
+    "w9Heroes": 15,
+    "pgCount": 7,
+    "xeHeroes": 51,
+    "notes": [
+      "`Xe` 参战名单是**照源码顺序复刻构造**出来的运行时成员（不是单张字面量），用于 `P1()` 的门禁：不在名单内的英雄 `P1` 一律得 0。",
+      "⚠ 实测订正：运行时 `Xe` 是 **51** 人 = heroes.json 的全部英雄。构造 = `var Xe={…}` 字面量 24 人 ∪ `Object.assign(Xe,Ka)`（Ka 此刻 = 字面量 17 + `Object.assign(Ka,{…})` 的 7 个后加英雄 = 24 人）∪ `Xe.Karthus=` ∪ `Xe.Alistar=` ∪ `Xe.TahmKench=`。**含 `Karthus` 与 `BaronNashor`**。施工图 R4b-spec.md §1.5 写的「23 人、不含 Karthus/BaronNashor」与 bundle 完全不符；那份取证报告（只合并 `var Xe` + `var Ka` + Karthus）算出的 42 也漏了 Ka 的 7 个后加英雄与 Alistar/TahmKench。",
+      "O9 \\ Xe = []；Xe \\ O9 = [Malphite, RiftHerald, Kaisa, Mordekaiser, LeeSin, Yone, Vayne, Tristana, Galio, Ekko, Riven, Irelia, Akali, Diana, Zed, XinZhao, JarvanIV, Aatrox, MonkeyKing, Fiora, Singed, Renekton, Nasus, Camille, Yuumi, Mel, Alistar, TahmKench]。",
+      "⚠ `O9` 的小写技能标签体系与服务器 `spellTags`（`Trait_DamageAbility` 那套）**完全不同**，必须从 bundle 抽，不许在服务端重新推导。",
+      "`W9` 的值是**谓词函数**，JSON 存不下：这里只存「槽位数组 + 谓词源码字符串」，本轮不做谓词求值。",
+      "⚠ `Malphite`/`RiftHerald` 在 `W9` 里有槽位但不在 `O9` 里 —— `yr()` 对 `activeBuff` 走 `G9()`（查 `W9`），不查 `O9`，所以它们照样能绑（真实行为，非 bug）。",
+      "⚠ `Sylas` 是 `activeBuff` 的特例：`G9 = hero===\"Sylas\" ? [3] : Object.keys(W9[hero]||{}).map(Number)`（`Sylas` 不在 `W9` 里）。",
+      "`P1` 的落地：`Xe`/`spells`/`Cooldown` 一跳与 `data/heroes.json` 的 `heroes[hero].skills[e].data.Cooldown.values`（另有 `.cooldownTime` 兜底）在**两边都有值的槽上逐字相等**（51×4 = 204 槽 `conflict = 0`）；但 heroes.json 缺 13 个 roster 英雄的冷却（39 槽只有 bundle 有值），所以**不是**「全等」。服务器侧用 `p1Cooldowns`（从 bundle 抽），但也保留 `p1Sources.roster` 门禁以忠实还原 `Xe[...]` 的取值路径。",
+      "`Lux` 槽 0 没有 `Cooldown`（bundle 与 heroes.json 都是 null）⇒ `P1(Lux,0)` 落到 `?? (hero===\"Lux\"&&e===0 ? 10 : 0)` 得 **10**；这是该特例存在的唯一原因。"
+    ]
+  },
+  "rarityNames": {
+    "cn": [
+      "白银",
+      "黄金",
+      "棱彩"
+    ],
+    "en": [
+      "silver",
+      "gold",
+      "prismatic"
+    ]
+  },
+  "kinds": {
+    "ARAM_RabbleRousing": "any",
+    "ARAM_SustainingStrike": "damage",
+    "DoubleDefense": "shield",
+    "ARAM_Terror": "cooldown",
+    "ARAM_Quickstep": "noDash",
+    "Bonk": "damage",
+    "Overloaded": "any",
+    "WardingWeapon": "nonTrueDamage",
+    "DarkWind": "control",
+    "ItsGoTime": "activeBuff",
+    "KeepGoing": "buff",
+    "LittleExtraHelp": "buff",
+    "Missile_Split": "missile",
+    "SpellVolley": "missile",
+    "ARAM_Multishot": "missile",
+    "SnapBack": "cooldown",
+    "VoidDash": "dash",
+    "Terraind": "terrain",
+    "SpecializedEmpowerment": "damage",
+    "ARAM_SpecializedRecursion": "damageHaste"
+  },
+  "heroAbilityTags": {
+    "Karthus": [
+      [
+        "damage"
+      ],
+      [
+        "control"
+      ],
+      [
+        "damage",
+        "selfAoE"
+      ],
+      [
+        "damage"
+      ]
+    ],
+    "Jax": [
+      [
+        "damage",
+        "dash"
+      ],
+      [
+        "buff",
+        "damage"
+      ],
+      [
+        "buff",
+        "damage",
+        "control",
+        "selfAoE"
+      ],
+      [
+        "buff",
+        "damage",
+        "selfAoE"
+      ]
+    ],
+    "Teemo": [
+      [
+        "damage",
+        "missile",
+        "control"
+      ],
+      [
+        "buff"
+      ],
+      [],
+      [
+        "damage",
+        "control"
+      ]
+    ],
+    "MasterYi": [
+      [
+        "damage"
+      ],
+      [
+        "heal",
+        "buff"
+      ],
+      [
+        "buff"
+      ],
+      [
+        "buff"
+      ]
+    ],
+    "Chogath": [
+      [
+        "damage",
+        "control"
+      ],
+      [
+        "damage",
+        "control"
+      ],
+      [
+        "buff",
+        "damage"
+      ],
+      [
+        "damage",
+        "true"
+      ]
+    ],
+    "Sylas": [
+      [
+        "damage",
+        "control"
+      ],
+      [
+        "damage",
+        "heal",
+        "dash"
+      ],
+      [
+        "damage",
+        "control",
+        "dash"
+      ],
+      []
+    ],
+    "Veigar": [
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "damage"
+      ],
+      [
+        "control"
+      ],
+      [
+        "damage",
+        "missile"
+      ]
+    ],
+    "Jhin": [
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "damage",
+        "control"
+      ],
+      [
+        "damage",
+        "control"
+      ],
+      [
+        "damage",
+        "missile",
+        "control"
+      ]
+    ],
+    "Tryndamere": [
+      [
+        "heal"
+      ],
+      [
+        "control"
+      ],
+      [
+        "damage",
+        "dash"
+      ],
+      [
+        "buff"
+      ]
+    ],
+    "MissFortune": [
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "buff"
+      ],
+      [
+        "damage",
+        "control"
+      ],
+      [
+        "damage",
+        "missile"
+      ]
+    ],
+    "BaronNashor": [
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "damage",
+        "control"
+      ],
+      [
+        "shield"
+      ],
+      [
+        "damage",
+        "control"
+      ]
+    ],
+    "Ryze": [
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "damage",
+        "control"
+      ],
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "dash"
+      ]
+    ],
+    "DrMundo": [
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "damage",
+        "buff",
+        "selfAoE"
+      ],
+      [
+        "buff",
+        "damage"
+      ],
+      [
+        "buff"
+      ]
+    ],
+    "ElderDragon": [
+      [
+        "damage",
+        "selfAoE"
+      ],
+      [
+        "damage",
+        "shield",
+        "control",
+        "selfAoE"
+      ],
+      [
+        "damage",
+        "dash"
+      ],
+      [
+        "damage",
+        "true"
+      ]
+    ],
+    "Ashe": [
+      [
+        "buff",
+        "damage"
+      ],
+      [
+        "damage",
+        "missile"
+      ],
+      [],
+      [
+        "damage",
+        "control",
+        "missile"
+      ]
+    ],
+    "Lux": [
+      [
+        "damage",
+        "control",
+        "missile"
+      ],
+      [
+        "shield"
+      ],
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "damage"
+      ]
+    ],
+    "Ahri": [
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "damage"
+      ],
+      [
+        "damage",
+        "control",
+        "missile"
+      ],
+      [
+        "damage",
+        "dash",
+        "buff"
+      ]
+    ],
+    "Ezreal": [
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "damage",
+        "dash"
+      ],
+      [
+        "damage",
+        "missile"
+      ]
+    ],
+    "Garen": [
+      [
+        "buff",
+        "damage"
+      ],
+      [
+        "shield",
+        "buff"
+      ],
+      [
+        "damage",
+        "buff",
+        "selfAoE"
+      ],
+      [
+        "damage",
+        "true"
+      ]
+    ],
+    "Jinx": [
+      [
+        "buff",
+        "damage"
+      ],
+      [
+        "damage",
+        "missile"
+      ],
+      [
+        "damage",
+        "control"
+      ],
+      [
+        "damage",
+        "missile"
+      ]
+    ],
+    "Yasuo": [
+      [
+        "damage",
+        "missile",
+        "control"
+      ],
+      [
+        "terrain"
+      ],
+      [
+        "damage",
+        "dash"
+      ],
+      [
+        "damage",
+        "dash",
+        "control"
+      ]
+    ],
+    "Sett": [
+      [
+        "buff",
+        "damage"
+      ],
+      [
+        "damage",
+        "shield",
+        "selfAoE"
+      ],
+      [
+        "damage",
+        "control"
+      ],
+      [
+        "damage",
+        "control",
+        "dash"
+      ]
+    ],
+    "Darius": [
+      [
+        "damage",
+        "selfAoE"
+      ],
+      [
+        "buff",
+        "damage"
+      ],
+      [
+        "control"
+      ],
+      [
+        "damage",
+        "true",
+        "dash"
+      ]
+    ]
+  },
+  "activeBuffSlots": {
+    "Jax": {
+      "slots": [
+        1,
+        2,
+        3
+      ],
+      "predicates": [
+        "(i,e)=>i.jaxWUntil>e",
+        "(i,e)=>i.jaxEUntil>e",
+        "(i,e)=>i.jaxRUntil>e"
+      ]
+    },
+    "Malphite": {
+      "slots": [
+        1
+      ],
+      "predicates": [
+        "(i,e)=>i.malphiteWUntil>e"
+      ]
+    },
+    "RiftHerald": {
+      "slots": [
+        2
+      ],
+      "predicates": [
+        "(i,e)=>i.heraldGazeUntil>e"
+      ]
+    },
+    "Ashe": {
+      "slots": [
+        0
+      ],
+      "predicates": [
+        "(i,e)=>i.asheQ>0"
+      ]
+    },
+    "Ahri": {
+      "slots": [
+        3
+      ],
+      "predicates": [
+        "(i,e)=>i.ahriRUntil>e&&i.ahriCharges>0"
+      ]
+    },
+    "Garen": {
+      "slots": [
+        0,
+        1,
+        2
+      ],
+      "predicates": [
+        "i=>i.garenQ>0",
+        "i=>i.garenDR>0",
+        "i=>i.spin>0"
+      ]
+    },
+    "Jinx": {
+      "slots": [
+        0
+      ],
+      "predicates": [
+        "i=>!!i.jinxRockets"
+      ]
+    },
+    "Sett": {
+      "slots": [
+        0
+      ],
+      "predicates": [
+        "(i,e)=>i.settQHits>0&&i.settQUntil>e"
+      ]
+    },
+    "Darius": {
+      "slots": [
+        1
+      ],
+      "predicates": [
+        "(i,e)=>i.dariusW&&i.dariusWUntil>e"
+      ]
+    },
+    "Teemo": {
+      "slots": [
+        1
+      ],
+      "predicates": [
+        "(i,e)=>i.teemoWUntil>e"
+      ]
+    },
+    "MasterYi": {
+      "slots": [
+        1,
+        2,
+        3
+      ],
+      "predicates": [
+        "(i,e)=>i.yiMeditateUntil>e",
+        "(i,e)=>i.yiEUntil>e",
+        "(i,e)=>i.yiRUntil>e"
+      ]
+    },
+    "Chogath": {
+      "slots": [
+        2
+      ],
+      "predicates": [
+        "(i,e)=>i.choEUntil>e&&i.choEAttacks>0"
+      ]
+    },
+    "DrMundo": {
+      "slots": [
+        1,
+        2,
+        3
+      ],
+      "predicates": [
+        "(i,e)=>i.mundoWUntil>e",
+        "(i,e)=>i.mundoEUntil>e",
+        "(i,e)=>i.mundoRUntil>e"
+      ]
+    },
+    "Tryndamere": {
+      "slots": [
+        3
+      ],
+      "predicates": [
+        "(i,e)=>i.tryndRUntil>e"
+      ]
+    },
+    "MissFortune": {
+      "slots": [
+        1
+      ],
+      "predicates": [
+        "(i,e)=>i.mfWUntil>e"
+      ]
+    }
+  },
+  "softDisable": {
+    "DontChangeTheChannel": {
+      "heroes": [
+        "MasterYi",
+        "MissFortune",
+        "Jhin",
+        "Sylas"
+      ],
+      "reason": "需要当前已接入的引导技能；塞拉斯仅窃取烬或厄运小姐大招时生效。"
+    },
+    "ARAM_Cruelty": {
+      "heroes": [
+        "Ashe",
+        "Lux",
+        "Ahri",
+        "Jinx",
+        "Yasuo",
+        "Sett",
+        "Darius",
+        "ElderDragon",
+        "Ryze",
+        "Malphite",
+        "RiftHerald",
+        "BaronNashor",
+        "Jhin",
+        "Chogath",
+        "Sylas",
+        "Veigar"
+      ],
+      "reason": "当前英雄没有已接入的定身技能，减速、沉默和致盲不能触发残忍。"
+    },
+    "ARAM_StackosaurusRex": {
+      "heroes": [
+        "Veigar",
+        "Chogath",
+        "Sylas"
+      ],
+      "reason": "需要可获得永久技能层数的英雄；塞拉斯仅窃取科加斯盛宴时生效。"
+    },
+    "ARAM_SpinToWin": {
+      "heroes": [
+        "Garen"
+      ],
+      "reason": "旋转至胜当前仅实现了盖伦 E 的旋转强化。"
+    },
+    "ARAM_Dashing": {
+      "heroes": [
+        "Ahri",
+        "Ezreal"
+      ],
+      "reason": "这项位移急速当前仅接入阿狸 R 和伊泽瑞尔 E。"
+    },
+    "ARAM_MindtoMatter": {
+      "mana": true,
+      "reason": "由心及物需要英雄拥有法力值。"
+    },
+    "ARAM_Earthwake": {
+      "mobility": true,
+      "reason": "这项强化需要当前已接入的位移技能或闪现。"
+    }
+  },
+  "p1Sources": {
+    "roster": [
+      "Ashe",
+      "Lux",
+      "Ahri",
+      "Ezreal",
+      "Garen",
+      "Jinx",
+      "Yasuo",
+      "Sett",
+      "Darius",
+      "ElderDragon",
+      "Ryze",
+      "DrMundo",
+      "Malphite",
+      "RiftHerald",
+      "BaronNashor",
+      "MissFortune",
+      "Tryndamere",
+      "Jhin",
+      "Teemo",
+      "MasterYi",
+      "Chogath",
+      "Sylas",
+      "Veigar",
+      "Jax",
+      "Kaisa",
+      "Mordekaiser",
+      "LeeSin",
+      "Yone",
+      "Vayne",
+      "Tristana",
+      "Galio",
+      "Ekko",
+      "Riven",
+      "Irelia",
+      "Akali",
+      "Diana",
+      "Zed",
+      "XinZhao",
+      "JarvanIV",
+      "Aatrox",
+      "MonkeyKing",
+      "Fiora",
+      "Singed",
+      "Renekton",
+      "Nasus",
+      "Camille",
+      "Yuumi",
+      "Mel",
+      "Karthus",
+      "Alistar",
+      "TahmKench"
+    ],
+    "construction": {
+      "xeLiteral": 24,
+      "kaLiteral": 17,
+      "kaAssigned": 7,
+      "xeAssignedKa": true,
+      "singleKeys": [
+        "Karthus",
+        "Alistar",
+        "TahmKench"
+      ]
+    },
+    "notes": [
+      "⚠ **不是** 204/204 等价：实测 51×4 = 204 槽的逐槽比对 = {equal:160, onlyBundle:39, conflict:0, bothMissing:5}。39 槽是 heroes.json 缺冷却（13 个 roster 英雄：Fiora/Singed/Renekton/Nasus/Camille/Yuumi/Mel/Karthus/Alistar/TahmKench 整槽为空 + Lux 槽0 / RiftHerald 槽2-3 / MasterYi 槽1），5 槽两边都没有；**0 处值冲突**（两边都有值时逐个全等）。详见 p1Comparison。",
+      "roster 覆盖全部 51 英雄 → 这个门禁实际不触发；真正的过滤在 O9（23 人）。",
+      "不在 roster 内的一律 0（`Lux` 槽0 例外 = 10）。",
+      "roster = bundle 里 `Xe` 的**运行时**成员（照 8 条追加语句模拟构造，实测 51 人 = heroes.json 全部英雄；见 meta.notes 的订正）。**不许**拿 heroes.json 的 51 英雄表顶替 `Xe` 的取值路径。",
+      "冷却权威表是 `p1Cooldowns`（从 bundle 的 `Xe` 直接抽），**不是** heroes.json —— 理由见上面第一条（heroes.json 缺那 13 个英雄的冷却，照它算会把 Karthus 的 `SnapBack` 误判成无合法槽）。"
+    ]
+  },
+  "p1Cooldowns": {
+    "Ashe": [
+      {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cooldownTime": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "values": [
+          18,
+          18,
+          14.5,
+          11,
+          7.5,
+          4,
+          4
+        ],
+        "cooldownTime": [
+          18,
+          18,
+          14.5,
+          11,
+          7.5,
+          4,
+          4
+        ]
+      },
+      {
+        "values": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "cooldownTime": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      {
+        "values": [
+          100,
+          100,
+          80,
+          60,
+          60,
+          60,
+          60
+        ],
+        "cooldownTime": [
+          100,
+          100,
+          80,
+          60,
+          60,
+          60,
+          60
+        ]
+      }
+    ],
+    "Lux": [
+      null,
+      {
+        "values": [
+          12,
+          12,
+          11.5,
+          11,
+          10.5,
+          10,
+          9.5
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          11.5,
+          11,
+          10.5,
+          10,
+          9.5
+        ]
+      },
+      {
+        "values": [
+          10,
+          10,
+          9.5,
+          9,
+          8.5,
+          8,
+          8
+        ],
+        "cooldownTime": [
+          10,
+          10,
+          9.5,
+          9,
+          8.5,
+          8,
+          8
+        ]
+      },
+      {
+        "values": [
+          60,
+          60,
+          50,
+          40,
+          40,
+          40,
+          30
+        ],
+        "cooldownTime": [
+          60,
+          60,
+          50,
+          40,
+          40,
+          40,
+          30
+        ]
+      }
+    ],
+    "Ahri": [
+      {
+        "values": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          9,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4
+        ],
+        "cooldownTime": [
+          9,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4
+        ]
+      },
+      {
+        "values": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          140,
+          140,
+          120,
+          100,
+          100,
+          100,
+          100
+        ],
+        "cooldownTime": [
+          140,
+          140,
+          120,
+          100,
+          100,
+          100,
+          100
+        ]
+      }
+    ],
+    "Ezreal": [
+      {
+        "values": [
+          5.75,
+          5.5,
+          5.25,
+          5,
+          4.75,
+          4.5,
+          3.5
+        ],
+        "cooldownTime": [
+          5.75,
+          5.5,
+          5.25,
+          5,
+          4.75,
+          4.5,
+          3.5
+        ]
+      },
+      {
+        "values": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "cooldownTime": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "values": [
+          26,
+          26,
+          23,
+          20,
+          17,
+          14,
+          10
+        ],
+        "cooldownTime": [
+          26,
+          26,
+          23,
+          20,
+          17,
+          14,
+          10
+        ]
+      },
+      {
+        "values": [
+          10,
+          120,
+          105,
+          90,
+          10,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          10,
+          120,
+          105,
+          90,
+          10,
+          10,
+          10
+        ]
+      }
+    ],
+    "Garen": [
+      {
+        "values": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "cooldownTime": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "values": [
+          22,
+          22,
+          19.5,
+          17,
+          14.5,
+          12,
+          12
+        ],
+        "cooldownTime": [
+          22,
+          22,
+          19.5,
+          17,
+          14.5,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          9,
+          9,
+          8.25,
+          7.5,
+          6.75,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          9,
+          9,
+          8.25,
+          7.5,
+          6.75,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          100,
+          80,
+          120,
+          120,
+          120
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          100,
+          80,
+          120,
+          120,
+          120
+        ]
+      }
+    ],
+    "Jinx": [
+      {
+        "values": [
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421
+        ],
+        "cooldownTime": [
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421,
+          0.8999999761581421
+        ]
+      },
+      {
+        "values": [
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3
+        ],
+        "cooldownTime": [
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3
+        ]
+      },
+      {
+        "values": [
+          27.5,
+          24,
+          20.5,
+          17,
+          13.5,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          27.5,
+          24,
+          20.5,
+          17,
+          13.5,
+          10,
+          10
+        ]
+      },
+      {
+        "values": [
+          85,
+          85,
+          65,
+          45,
+          45,
+          45,
+          45
+        ],
+        "cooldownTime": [
+          85,
+          85,
+          65,
+          45,
+          45,
+          45,
+          45
+        ]
+      }
+    ],
+    "Yasuo": [
+      {
+        "values": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "cooldownTime": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "values": [
+          27,
+          25,
+          23,
+          21,
+          19,
+          17,
+          15
+        ],
+        "cooldownTime": [
+          27,
+          25,
+          23,
+          21,
+          19,
+          17,
+          15
+        ]
+      },
+      {
+        "values": [
+          0.5,
+          0.5,
+          0.4000000059604645,
+          0.30000001192092896,
+          0.20000000298023224,
+          0.10000000149011612,
+          0.10000000149011612
+        ],
+        "cooldownTime": [
+          0.5,
+          0.5,
+          0.4000000059604645,
+          0.30000001192092896,
+          0.20000000298023224,
+          0.10000000149011612,
+          0.10000000149011612
+        ]
+      },
+      {
+        "values": [
+          105,
+          70,
+          50,
+          30,
+          30,
+          30,
+          30
+        ],
+        "cooldownTime": [
+          105,
+          70,
+          50,
+          30,
+          30,
+          30,
+          30
+        ]
+      }
+    ],
+    "Sett": [
+      {
+        "values": [
+          9,
+          9,
+          8,
+          7,
+          6,
+          5,
+          9
+        ],
+        "cooldownTime": [
+          9,
+          9,
+          8,
+          7,
+          6,
+          5,
+          9
+        ]
+      },
+      {
+        "values": [
+          18,
+          18,
+          16.5,
+          15,
+          13.5,
+          12,
+          12
+        ],
+        "cooldownTime": [
+          18,
+          18,
+          16.5,
+          15,
+          13.5,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          18,
+          16,
+          14.5,
+          13,
+          11.5,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          18,
+          16,
+          14.5,
+          13,
+          11.5,
+          10,
+          10
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ]
+      }
+    ],
+    "Darius": [
+      {
+        "values": [
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          5
+        ],
+        "cooldownTime": [
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          5
+        ]
+      },
+      {
+        "values": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "cooldownTime": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      {
+        "values": [
+          26,
+          26,
+          23.5,
+          21,
+          18.5,
+          16,
+          16
+        ],
+        "cooldownTime": [
+          26,
+          26,
+          23.5,
+          21,
+          18.5,
+          16,
+          16
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          100,
+          80,
+          6,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          100,
+          80,
+          6,
+          6,
+          6
+        ]
+      }
+    ],
+    "ElderDragon": [
+      {
+        "values": [
+          0,
+          8,
+          7.5,
+          7,
+          6.5,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          0,
+          16,
+          15,
+          14,
+          13,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          0,
+          18,
+          17,
+          16,
+          15,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          0,
+          100,
+          85,
+          70,
+          70,
+          70,
+          70
+        ]
+      }
+    ],
+    "Ryze": [
+      {
+        "values": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "cooldownTime": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      {
+        "values": [
+          11,
+          11,
+          10.5,
+          10,
+          9.5,
+          9,
+          8.5
+        ],
+        "cooldownTime": [
+          11,
+          11,
+          10.5,
+          10,
+          9.5,
+          9,
+          8.5
+        ]
+      },
+      {
+        "values": [
+          3.75,
+          3.5,
+          3.25,
+          3,
+          2.75,
+          2.5,
+          2.5
+        ],
+        "cooldownTime": [
+          3.75,
+          3.5,
+          3.25,
+          3,
+          2.75,
+          2.5,
+          2.5
+        ]
+      },
+      {
+        "values": [
+          180,
+          180,
+          160,
+          140,
+          140,
+          140,
+          140
+        ],
+        "cooldownTime": [
+          180,
+          180,
+          160,
+          140,
+          140,
+          140,
+          140
+        ]
+      }
+    ],
+    "DrMundo": [
+      {
+        "values": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "cooldownTime": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "values": [
+          17,
+          17,
+          16.5,
+          16,
+          15.5,
+          15,
+          15
+        ],
+        "cooldownTime": [
+          17,
+          17,
+          16.5,
+          16,
+          15.5,
+          15,
+          15
+        ]
+      },
+      {
+        "values": [
+          9,
+          9,
+          8.25,
+          7.5,
+          6.75,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          9,
+          9,
+          8.25,
+          7.5,
+          6.75,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120
+        ]
+      }
+    ],
+    "Malphite": [
+      {
+        "values": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "cooldownTime": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "values": [
+          10,
+          10,
+          9.5,
+          9,
+          8.5,
+          8,
+          8
+        ],
+        "cooldownTime": [
+          10,
+          10,
+          9.5,
+          9,
+          8.5,
+          8,
+          8
+        ]
+      },
+      {
+        "values": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          130,
+          130,
+          115,
+          100,
+          100,
+          100,
+          100
+        ],
+        "cooldownTime": [
+          130,
+          130,
+          115,
+          100,
+          100,
+          100,
+          100
+        ]
+      }
+    ],
+    "RiftHerald": [
+      {
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "cooldownTime": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "cooldownTime": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      null,
+      null
+    ],
+    "BaronNashor": [
+      {
+        "values": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ]
+      },
+      {
+        "values": [
+          90,
+          90,
+          90,
+          90,
+          90,
+          90,
+          90
+        ]
+      }
+    ],
+    "MissFortune": [
+      {
+        "values": [
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          3
+        ],
+        "cooldownTime": [
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          3
+        ]
+      },
+      {
+        "values": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          20,
+          18,
+          17,
+          16,
+          15,
+          14,
+          13
+        ],
+        "cooldownTime": [
+          20,
+          18,
+          17,
+          16,
+          15,
+          14,
+          13
+        ]
+      },
+      {
+        "values": [
+          130,
+          120,
+          110,
+          100,
+          90,
+          80,
+          70
+        ],
+        "cooldownTime": [
+          130,
+          120,
+          110,
+          100,
+          90,
+          80,
+          70
+        ]
+      }
+    ],
+    "Tryndamere": [
+      {
+        "values": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "cooldownTime": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          12,
+          12,
+          11,
+          10,
+          9,
+          8,
+          7
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          11,
+          10,
+          9,
+          8,
+          7
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ]
+      }
+    ],
+    "Jhin": [
+      {
+        "values": [
+          7.5,
+          7,
+          6.5,
+          6,
+          5.5,
+          5,
+          5
+        ],
+        "cooldownTime": [
+          7.5,
+          7,
+          6.5,
+          6,
+          5.5,
+          5,
+          5
+        ]
+      },
+      {
+        "values": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "cooldownTime": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          105,
+          90,
+          0,
+          0,
+          0
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          105,
+          90,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "Teemo": [
+      {
+        "values": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "cooldownTime": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cooldownTime": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "values": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "cooldownTime": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      }
+    ],
+    "MasterYi": [
+      {
+        "values": [
+          20.5,
+          20,
+          19.5,
+          19,
+          18.5,
+          18,
+          17.5
+        ],
+        "cooldownTime": [
+          20.5,
+          20,
+          19.5,
+          19,
+          18.5,
+          18,
+          17.5
+        ]
+      },
+      null,
+      {
+        "values": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "cooldownTime": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85
+        ],
+        "cooldownTime": [
+          85,
+          85,
+          85,
+          85,
+          85,
+          85,
+          85
+        ]
+      }
+    ],
+    "Chogath": [
+      {
+        "values": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          11,
+          11,
+          10.5,
+          10,
+          9.5,
+          9,
+          9
+        ],
+        "cooldownTime": [
+          11,
+          11,
+          10.5,
+          10,
+          9.5,
+          9,
+          9
+        ]
+      },
+      {
+        "values": [
+          8,
+          8,
+          7,
+          6,
+          5,
+          4,
+          4
+        ],
+        "cooldownTime": [
+          8,
+          8,
+          7,
+          6,
+          5,
+          4,
+          4
+        ]
+      },
+      {
+        "values": [
+          70,
+          80,
+          70,
+          60,
+          10,
+          10,
+          70
+        ],
+        "cooldownTime": [
+          70,
+          80,
+          70,
+          60,
+          10,
+          10,
+          70
+        ]
+      }
+    ],
+    "Sylas": [
+      {
+        "values": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          12,
+          12,
+          10.5,
+          9,
+          7.5,
+          6,
+          5.25
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          10.5,
+          9,
+          7.5,
+          6,
+          5.25
+        ]
+      },
+      {
+        "values": [
+          13,
+          13,
+          12,
+          11,
+          10,
+          9,
+          9
+        ],
+        "cooldownTime": [
+          13,
+          13,
+          12,
+          11,
+          10,
+          9,
+          9
+        ]
+      },
+      {
+        "values": [
+          80,
+          80,
+          55,
+          30,
+          10,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          80,
+          80,
+          55,
+          30,
+          10,
+          10,
+          10
+        ]
+      }
+    ],
+    "Veigar": [
+      {
+        "values": [
+          6.5,
+          6,
+          5.5,
+          5,
+          4.5,
+          4,
+          3.5
+        ],
+        "cooldownTime": [
+          6.5,
+          6,
+          5.5,
+          5,
+          4.5,
+          4,
+          3.5
+        ]
+      },
+      {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cooldownTime": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "values": [
+          20,
+          20,
+          18.5,
+          17,
+          15.5,
+          14,
+          14
+        ],
+        "cooldownTime": [
+          20,
+          20,
+          18.5,
+          17,
+          15.5,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          90,
+          60,
+          30,
+          30,
+          30
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          90,
+          60,
+          30,
+          30,
+          30
+        ]
+      }
+    ],
+    "Jax": [
+      {
+        "values": [
+          8,
+          8,
+          7.5,
+          7,
+          6.5,
+          6,
+          5.5
+        ],
+        "cooldownTime": [
+          8,
+          8,
+          7.5,
+          7,
+          6.5,
+          6,
+          5.5
+        ]
+      },
+      {
+        "values": [
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          3
+        ],
+        "cooldownTime": [
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          3
+        ]
+      },
+      {
+        "values": [
+          17,
+          17,
+          15,
+          13,
+          11,
+          9,
+          9
+        ],
+        "cooldownTime": [
+          17,
+          17,
+          15,
+          13,
+          11,
+          9,
+          9
+        ]
+      },
+      {
+        "values": [
+          110,
+          110,
+          100,
+          90,
+          8,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          110,
+          110,
+          100,
+          90,
+          8,
+          7,
+          7
+        ]
+      }
+    ],
+    "Kaisa": [
+      {
+        "values": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          21.5,
+          20,
+          18.5,
+          17,
+          15.5,
+          14,
+          12.5
+        ],
+        "cooldownTime": [
+          26,
+          22,
+          20,
+          18,
+          16,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          17,
+          16,
+          14.5,
+          13,
+          11.5,
+          10,
+          11
+        ],
+        "cooldownTime": [
+          17,
+          16,
+          14.5,
+          13,
+          11.5,
+          10,
+          11
+        ]
+      },
+      {
+        "values": [
+          130,
+          130,
+          100,
+          70,
+          70,
+          70,
+          70
+        ],
+        "cooldownTime": [
+          130,
+          130,
+          100,
+          70,
+          70,
+          70,
+          70
+        ]
+      }
+    ],
+    "Mordekaiser": [
+      {
+        "values": [
+          8,
+          8,
+          7,
+          6,
+          5,
+          4,
+          4
+        ],
+        "cooldownTime": [
+          8,
+          8,
+          7,
+          6,
+          5,
+          4,
+          4
+        ]
+      },
+      {
+        "values": [
+          12,
+          12,
+          11,
+          10,
+          9,
+          8,
+          8
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          11,
+          10,
+          9,
+          8,
+          8
+        ]
+      },
+      {
+        "values": [
+          16,
+          16,
+          14,
+          12,
+          10,
+          8,
+          8
+        ],
+        "cooldownTime": [
+          18,
+          18,
+          16,
+          14,
+          12,
+          10,
+          10
+        ]
+      },
+      {
+        "values": [
+          140,
+          140,
+          120,
+          100,
+          90,
+          80,
+          8
+        ],
+        "cooldownTime": [
+          140,
+          140,
+          120,
+          100,
+          90,
+          80,
+          8
+        ]
+      }
+    ],
+    "LeeSin": [
+      {
+        "values": [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "cooldownTime": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "values": [
+          100,
+          110,
+          85,
+          60,
+          60,
+          60,
+          60
+        ],
+        "cooldownTime": [
+          100,
+          110,
+          85,
+          60,
+          60,
+          60,
+          60
+        ]
+      }
+    ],
+    "Yone": [
+      {
+        "values": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "cooldownTime": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "values": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "cooldownTime": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          22,
+          22,
+          19,
+          16,
+          13,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          22,
+          22,
+          19,
+          16,
+          13,
+          10,
+          10
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ]
+      }
+    ],
+    "Vayne": [
+      {
+        "values": [
+          6,
+          6,
+          5,
+          4,
+          3,
+          2,
+          2
+        ],
+        "cooldownTime": [
+          6,
+          6,
+          5,
+          4,
+          3,
+          2,
+          2
+        ]
+      },
+      {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cooldownTime": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "values": [
+          22,
+          20,
+          18,
+          16,
+          14,
+          12,
+          12
+        ],
+        "cooldownTime": [
+          22,
+          20,
+          18,
+          16,
+          14,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          100,
+          100,
+          85,
+          70,
+          70,
+          70,
+          70
+        ],
+        "cooldownTime": [
+          100,
+          100,
+          85,
+          70,
+          70,
+          70,
+          70
+        ]
+      }
+    ],
+    "Tristana": [
+      {
+        "values": [
+          21,
+          20,
+          19,
+          18,
+          17,
+          16,
+          16
+        ],
+        "cooldownTime": [
+          21,
+          20,
+          19,
+          18,
+          17,
+          16,
+          16
+        ]
+      },
+      {
+        "values": [
+          24,
+          22,
+          20,
+          18,
+          16,
+          14,
+          14
+        ],
+        "cooldownTime": [
+          24,
+          22,
+          20,
+          18,
+          16,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          16,
+          16,
+          15.5,
+          15,
+          14.5,
+          14,
+          14
+        ],
+        "cooldownTime": [
+          16,
+          16,
+          15.5,
+          15,
+          14.5,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "cooldownTime": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ]
+      }
+    ],
+    "Galio": [
+      {
+        "values": [
+          11,
+          11,
+          10,
+          9,
+          8,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          11,
+          11,
+          10,
+          9,
+          8,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          18,
+          18,
+          17,
+          16,
+          15,
+          14,
+          14
+        ],
+        "cooldownTime": [
+          18,
+          18,
+          17,
+          16,
+          15,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          11,
+          11,
+          10,
+          9,
+          8,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          11,
+          11,
+          10,
+          9,
+          8,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          180,
+          180,
+          160,
+          140,
+          140,
+          140,
+          140
+        ],
+        "cooldownTime": [
+          180,
+          180,
+          160,
+          140,
+          140,
+          140,
+          140
+        ]
+      }
+    ],
+    "Ekko": [
+      {
+        "values": [
+          9.5,
+          9,
+          8.5,
+          8,
+          7.5,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          9.5,
+          9,
+          8.5,
+          8,
+          7.5,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          24,
+          22,
+          20,
+          18,
+          16,
+          14,
+          14
+        ],
+        "cooldownTime": [
+          24,
+          22,
+          20,
+          18,
+          16,
+          14,
+          14
+        ]
+      },
+      {
+        "values": [
+          9.5,
+          9,
+          8.5,
+          8,
+          7.5,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          9.5,
+          9,
+          8.5,
+          8,
+          7.5,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          110,
+          110,
+          80,
+          50,
+          50,
+          50,
+          50
+        ],
+        "cooldownTime": [
+          110,
+          110,
+          80,
+          50,
+          50,
+          50,
+          50
+        ]
+      }
+    ],
+    "Riven": [
+      {
+        "values": [
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13
+        ],
+        "cooldownTime": [
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13
+        ]
+      },
+      {
+        "values": [
+          12,
+          11,
+          10,
+          9,
+          8,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          12,
+          11,
+          10,
+          9,
+          8,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          10,
+          120,
+          90,
+          60,
+          60,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          10,
+          120,
+          90,
+          60,
+          60,
+          10,
+          10
+        ]
+      }
+    ],
+    "Irelia": [
+      {
+        "values": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5
+        ],
+        "cooldownTime": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5
+        ]
+      },
+      {
+        "values": [
+          20,
+          20,
+          18,
+          16,
+          14,
+          12,
+          10
+        ],
+        "cooldownTime": [
+          20,
+          20,
+          18,
+          16,
+          14,
+          12,
+          10
+        ]
+      },
+      {
+        "values": [
+          16,
+          16,
+          14.5,
+          13,
+          11.5,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          16,
+          16,
+          14.5,
+          13,
+          11.5,
+          10,
+          10
+        ]
+      },
+      {
+        "values": [
+          125,
+          125,
+          105,
+          85,
+          0,
+          0,
+          0
+        ],
+        "cooldownTime": [
+          125,
+          125,
+          105,
+          85,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "Akali": [
+      {
+        "values": [
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5
+        ],
+        "cooldownTime": [
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5
+        ]
+      },
+      {
+        "values": [
+          20,
+          20,
+          19,
+          18,
+          17,
+          16,
+          16
+        ],
+        "cooldownTime": [
+          20,
+          20,
+          19,
+          18,
+          17,
+          16,
+          16
+        ]
+      },
+      {
+        "values": [
+          16,
+          16,
+          14.5,
+          13,
+          11.5,
+          10,
+          8.5
+        ],
+        "cooldownTime": [
+          16,
+          16,
+          14.5,
+          13,
+          11.5,
+          10,
+          8.5
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          90,
+          60,
+          60,
+          60,
+          60
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          90,
+          60,
+          60,
+          60,
+          60
+        ]
+      }
+    ],
+    "Diana": [
+      {
+        "values": [
+          8,
+          8,
+          7.5,
+          7,
+          6.5,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          8,
+          8,
+          7.5,
+          7,
+          6.5,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          15,
+          15,
+          13.5,
+          12,
+          10.5,
+          9,
+          7.5
+        ],
+        "cooldownTime": [
+          15,
+          15,
+          13.5,
+          12,
+          10.5,
+          9,
+          7.5
+        ]
+      },
+      {
+        "values": [
+          22,
+          22,
+          20,
+          18,
+          16,
+          14,
+          10
+        ],
+        "cooldownTime": [
+          22,
+          22,
+          20,
+          18,
+          16,
+          14,
+          10
+        ]
+      },
+      {
+        "values": [
+          100,
+          100,
+          90,
+          80,
+          80,
+          80,
+          80
+        ],
+        "cooldownTime": [
+          100,
+          100,
+          90,
+          80,
+          80,
+          80,
+          80
+        ]
+      }
+    ],
+    "Zed": [
+      {
+        "values": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          20,
+          20,
+          19,
+          18,
+          17,
+          16,
+          16
+        ],
+        "cooldownTime": [
+          20,
+          20,
+          19,
+          18,
+          17,
+          16,
+          16
+        ]
+      },
+      {
+        "values": [
+          5,
+          5,
+          4.5,
+          4,
+          3.5,
+          3,
+          3
+        ],
+        "cooldownTime": [
+          5,
+          5,
+          4.5,
+          4,
+          3.5,
+          3,
+          3
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          110,
+          100,
+          100,
+          100,
+          100
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          110,
+          100,
+          100,
+          100,
+          100
+        ]
+      }
+    ],
+    "XinZhao": [
+      {
+        "values": [
+          7,
+          7,
+          6.5,
+          6,
+          5.5,
+          5,
+          5
+        ],
+        "cooldownTime": [
+          7,
+          7,
+          6.5,
+          6,
+          5.5,
+          5,
+          5
+        ]
+      },
+      {
+        "values": [
+          12,
+          12,
+          11,
+          10,
+          9,
+          8,
+          7
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          11,
+          10,
+          9,
+          8,
+          7
+        ]
+      },
+      {
+        "values": [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "cooldownTime": [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          110,
+          100,
+          100,
+          100,
+          100
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          110,
+          100,
+          100,
+          100,
+          100
+        ]
+      }
+    ],
+    "JarvanIV": [
+      {
+        "values": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "cooldownTime": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "values": [
+          12,
+          12,
+          11.5,
+          11,
+          10.5,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          11.5,
+          11,
+          10.5,
+          10,
+          10
+        ]
+      },
+      {
+        "values": [
+          0,
+          120,
+          105,
+          90,
+          8,
+          5,
+          0
+        ],
+        "cooldownTime": [
+          0,
+          120,
+          105,
+          90,
+          8,
+          5,
+          0
+        ]
+      }
+    ],
+    "Aatrox": [
+      {
+        "values": [
+          14,
+          14,
+          12,
+          10,
+          8,
+          6,
+          4
+        ],
+        "cooldownTime": [
+          14,
+          14,
+          12,
+          10,
+          8,
+          6,
+          4
+        ]
+      },
+      {
+        "values": [
+          20,
+          20,
+          18,
+          16,
+          14,
+          12,
+          12
+        ],
+        "cooldownTime": [
+          20,
+          20,
+          18,
+          16,
+          14,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          9,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4
+        ],
+        "cooldownTime": [
+          9,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ]
+      }
+    ],
+    "MonkeyKing": [
+      {
+        "values": [
+          8,
+          8,
+          7.5,
+          7,
+          6.5,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          8,
+          8,
+          7.5,
+          7,
+          6.5,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          22,
+          22,
+          21,
+          20,
+          19,
+          18,
+          18
+        ],
+        "cooldownTime": [
+          22,
+          22,
+          21,
+          20,
+          19,
+          18,
+          18
+        ]
+      },
+      {
+        "values": [
+          10,
+          10,
+          9.25,
+          8.5,
+          7.75,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          10,
+          10,
+          9.25,
+          8.5,
+          7.75,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          10,
+          130,
+          110,
+          90,
+          90,
+          90,
+          10
+        ],
+        "cooldownTime": [
+          10,
+          130,
+          110,
+          90,
+          90,
+          90,
+          10
+        ]
+      }
+    ],
+    "Fiora": [
+      {
+        "values": [
+          13,
+          13,
+          11.25,
+          9.5,
+          7.75,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          13,
+          13,
+          11.25,
+          9.5,
+          7.75,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          26,
+          24,
+          22,
+          20,
+          18,
+          16,
+          14
+        ],
+        "cooldownTime": [
+          26,
+          24,
+          22,
+          20,
+          18,
+          16,
+          14
+        ]
+      },
+      {
+        "values": [
+          11,
+          11,
+          10,
+          9,
+          8,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          11,
+          11,
+          10,
+          9,
+          8,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          10,
+          110,
+          90,
+          70,
+          10,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          10,
+          110,
+          90,
+          70,
+          10,
+          10,
+          10
+        ]
+      }
+    ],
+    "Singed": [
+      {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cooldownTime": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "values": [
+          17,
+          17,
+          16,
+          15,
+          14,
+          13,
+          13
+        ],
+        "cooldownTime": [
+          17,
+          17,
+          16,
+          15,
+          14,
+          13,
+          13
+        ]
+      },
+      {
+        "values": [
+          10,
+          10,
+          9.5,
+          9,
+          8.5,
+          8,
+          8
+        ],
+        "cooldownTime": [
+          10,
+          10,
+          9.5,
+          9,
+          8.5,
+          8,
+          8
+        ]
+      },
+      {
+        "values": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "cooldownTime": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ]
+      }
+    ],
+    "Renekton": [
+      {
+        "values": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "cooldownTime": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "values": [
+          0,
+          16,
+          14,
+          12,
+          10,
+          8,
+          0
+        ],
+        "cooldownTime": [
+          0,
+          16,
+          14,
+          12,
+          10,
+          8,
+          0
+        ]
+      },
+      {
+        "values": [
+          16,
+          16,
+          14.5,
+          13,
+          11.5,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          16,
+          16,
+          14.5,
+          13,
+          11.5,
+          10,
+          10
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ]
+      }
+    ],
+    "Nasus": [
+      {
+        "values": [
+          8.5,
+          7.5,
+          6.5,
+          5.5,
+          4.5,
+          3.5,
+          2.5
+        ],
+        "cooldownTime": [
+          8.5,
+          7.5,
+          6.5,
+          5.5,
+          4.5,
+          3.5,
+          2.5
+        ]
+      },
+      {
+        "values": [
+          16,
+          15,
+          14,
+          13,
+          12,
+          11,
+          11
+        ],
+        "cooldownTime": [
+          16,
+          15,
+          14,
+          13,
+          12,
+          11,
+          11
+        ]
+      },
+      {
+        "values": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "cooldownTime": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          80
+        ]
+      }
+    ],
+    "Camille": [
+      {
+        "values": [
+          9,
+          9,
+          8,
+          7,
+          6,
+          5,
+          5
+        ],
+        "cooldownTime": [
+          9,
+          9,
+          8,
+          7,
+          6,
+          5,
+          5
+        ]
+      },
+      {
+        "values": [
+          12.5,
+          12,
+          11.5,
+          11,
+          10.5,
+          10,
+          9.5
+        ],
+        "cooldownTime": [
+          15,
+          15,
+          14,
+          13,
+          12,
+          11,
+          11
+        ]
+      },
+      {
+        "values": [
+          16,
+          16,
+          15,
+          14,
+          13,
+          12,
+          12
+        ],
+        "cooldownTime": [
+          16,
+          16,
+          15,
+          14,
+          13,
+          12,
+          12
+        ]
+      },
+      {
+        "values": [
+          140,
+          140,
+          115,
+          90,
+          0,
+          0,
+          70
+        ],
+        "cooldownTime": [
+          140,
+          140,
+          115,
+          90,
+          0,
+          0,
+          70
+        ]
+      }
+    ],
+    "Yuumi": [
+      {
+        "values": [
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5
+        ],
+        "cooldownTime": [
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5
+        ]
+      },
+      {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cooldownTime": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      null,
+      {
+        "values": [
+          120,
+          120,
+          110,
+          100,
+          100,
+          100,
+          100
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          110,
+          100,
+          100,
+          100,
+          100
+        ]
+      }
+    ],
+    "Mel": [
+      {
+        "values": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ],
+        "cooldownTime": [
+          10,
+          10,
+          9,
+          8,
+          7,
+          6,
+          6
+        ]
+      },
+      {
+        "values": [
+          38,
+          38,
+          35,
+          33,
+          29,
+          26,
+          26
+        ],
+        "cooldownTime": [
+          38,
+          38,
+          35,
+          33,
+          29,
+          26,
+          26
+        ]
+      },
+      {
+        "values": [
+          11,
+          11,
+          10.5,
+          10,
+          9.5,
+          9,
+          9
+        ],
+        "cooldownTime": [
+          11,
+          11,
+          10.5,
+          10,
+          9.5,
+          9,
+          9
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          60
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          100,
+          80,
+          80,
+          80,
+          60
+        ]
+      }
+    ],
+    "Karthus": [
+      {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cooldownTime": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "values": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "cooldownTime": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      {
+        "values": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "cooldownTime": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "values": [
+          200,
+          200,
+          180,
+          160,
+          180,
+          180,
+          200
+        ],
+        "cooldownTime": [
+          200,
+          200,
+          180,
+          160,
+          180,
+          180,
+          200
+        ]
+      }
+    ],
+    "Alistar": [
+      {
+        "values": [
+          15,
+          14,
+          13,
+          12,
+          11,
+          10,
+          9
+        ],
+        "cooldownTime": [
+          15,
+          14,
+          13,
+          12,
+          11,
+          10,
+          9
+        ]
+      },
+      {
+        "values": [
+          15,
+          14,
+          13,
+          12,
+          11,
+          10,
+          10
+        ],
+        "cooldownTime": [
+          15,
+          14,
+          13,
+          12,
+          11,
+          10,
+          10
+        ]
+      },
+      {
+        "values": [
+          12.5,
+          12,
+          11.5,
+          11,
+          10.5,
+          10,
+          9.5
+        ],
+        "cooldownTime": [
+          12.5,
+          12,
+          11.5,
+          11,
+          10.5,
+          10,
+          9.5
+        ]
+      },
+      {
+        "values": [
+          120,
+          120,
+          100,
+          80,
+          120,
+          120,
+          120
+        ],
+        "cooldownTime": [
+          120,
+          120,
+          100,
+          80,
+          120,
+          120,
+          120
+        ]
+      }
+    ],
+    "TahmKench": [
+      {
+        "values": [
+          7.5,
+          7,
+          6.5,
+          6,
+          5.5,
+          5,
+          4.5
+        ],
+        "cooldownTime": [
+          7.5,
+          7,
+          6.5,
+          6,
+          5.5,
+          5,
+          4.5
+        ]
+      },
+      {
+        "values": [
+          22,
+          21,
+          20,
+          19,
+          18,
+          17,
+          16
+        ],
+        "cooldownTime": [
+          22,
+          21,
+          20,
+          19,
+          18,
+          17,
+          16
+        ]
+      },
+      {
+        "values": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "cooldownTime": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cooldownTime": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "p1Comparison": {
+    "equal": 160,
+    "onlyBundle": 39,
+    "conflict": 0,
+    "bothMissing": 5,
+    "examples": []
+  }
+}

@@ -1,0 +1,2352 @@
+{
+  "meta": {
+    "name": "嚎哭深渊 Map12（Howling Abyss）",
+    "game": "海克斯大乱斗 (lol.hanyue.io)",
+    "extractedAt": "2026-10-17T10:40:22.826Z",
+    "sources": {
+      "bundle": "game-20261017.js",
+      "bundleBytes": 4553489,
+      "ceOffsetChar": 2543429,
+      "ceOffsetByte": 2543463,
+      "cannonOffsetChar": 3166528,
+      "cannonOffsetByte": 3166705,
+      "entryModelSetOffsetByte": 4402086,
+      "snapshot": "live-state-snapshot.json",
+      "navgridBin": "navigation.bin"
+    },
+    "note": "建筑/圣物/兵线点/边界/加农炮全部来自主包静态常量；泉水塔与英雄出生点来自实测首帧快照（包内无静态定义）。"
+  },
+  "assetSource": {
+    "host": "hanyue",
+    "archive": "Map12.wad.client",
+    "mesh": "data/maps/mapgeometry/map12/base.mapgeo",
+    "materials": "data/maps/mapgeometry/map12/base.materials.bin",
+    "navigation": "assets/maps/navgrid/map12/aipath.aimesh_ngrid",
+    "geometrySha256": "88120caf94578d1fa1d4d66e1274383fb6b457890e4295ee798f376deecb17e6"
+  },
+  "coordinateSystem": {
+    "logical": {
+      "plane": "x 沿桥方向（0 → 3200），y 垂直桥方向（实测只有 ±70 左右，夹取到 ±400）",
+      "usedBy": "unit.x / unit.y、dest、所有技能范围与射程"
+    },
+    "native": {
+      "frame": "LoL 原始 3D 世界（右手系，单位与 LoL 一致，约 0~12900）",
+      "usedBy": "nativeTransform 平移列、Ce.bounds、navgrid 网格、worldY"
+    },
+    "constants": {
+      "origin": [
+        936,
+        -106,
+        1060
+      ],
+      "end": [
+        11860,
+        -114,
+        11596
+      ],
+      "direction": [
+        0.719773742778708,
+        0.694208728846253
+      ],
+      "scale": 4.742809854137102
+    },
+    "logicalToNative": "nx = origin[0] + (x*direction[0] - y*direction[1]) * scale ; nz = origin[2] + (x*direction[1] + y*direction[0]) * scale",
+    "nativeToLogical": "x = ((nx-origin[0])*direction[0] + (nz-origin[2])*direction[1]) / scale ; y = (-(nx-origin[0])*direction[1] + (nz-origin[2])*direction[0]) / scale",
+    "sourceFunctions": {
+      "logicalToNative": "function Oe(i,e){let[t,a]=Ce.direction,n=Ce.scale,l=Ce.origin;return{x:l[0]+(i*t-e*a)*n,z:l[2]+(i*a+e*t)*n}}",
+      "nativeToLogical": "function Ss(i,e){let[t,a]=Ce.direction,n=Ce.scale,l=Ce.origin,s=i-l[0],o=e-l[2];return{x:(s*t+o*a)/n,y:(-s*a+o*t)/n}}"
+    },
+    "worldY": "渲染用的 3D 高度（three.js 的 y 轴），等于 nativeTransform 平移列的 y 分量；map 底面约 -180，建筑在 -155 ~ -201",
+    "verification": "本脚本用 Oe/Ss 的逆运算从 14 个 nativeTransform 平移列反解逻辑 (x,y)，与 Ce.structures 的 x/y 全部一致（见各建筑 logicalFromNativeTransform.agrees）"
+  },
+  "bounds": {
+    "min": [
+      -28.429981231689453,
+      -19.02829360961914
+    ],
+    "max": [
+      12849.095703125,
+      12858.4970703125
+    ],
+    "frame": "native (x,z) 轴对齐 AABB，来自地图几何",
+    "usage": "小地图投影：u=(nx-min[0])/(max[0]-min[0])*224, v=224-(nz-min[1])/(max[1]-min[1])*224"
+  },
+  "navgrid": {
+    "const": {
+      "minX": 403.4114074707031,
+      "minZ": 318.9910888671875,
+      "cellSize": 50,
+      "columns": 248,
+      "rows": 237
+    },
+    "gridOriginNative": {
+      "x": 403.4114074707031,
+      "z": 318.9910888671875
+    },
+    "gridEndNativeExclusive": {
+      "x": 12803.411407470703,
+      "z": 12168.991088867188
+    },
+    "cells": 58776,
+    "bufferLayout": "ArrayBuffer：偏移 0 起 Float32Array(count) = 每格高度; 偏移 count*4 起 Uint16Array(count) = 每格 flags。合计 count*6 字节",
+    "expectedByteSize": 352656,
+    "cellOrder": "row-major，idx = row * columns + col（col 沿 native x，row 沿 native z）",
+    "heightFallback": -180,
+    "blockedFlagMask": 2,
+    "snap": {
+      "ringStep": 5,
+      "ringRadiusFrom": 4,
+      "ringRadiusTo": 340,
+      "angles": 16,
+      "logicalXLimit": [
+        5,
+        3195
+      ],
+      "fallback": "{x: clamp(x,5,3195), y: 0}"
+    },
+    "runtimePath": {
+      "url": "new URL(\"assets/map/navigation.bin\", document.baseURI) → https://lol.hanyue.io/lol-assets/r20260923-webp-fountain5000-1/assets/map/navigation.bin",
+      "local": "navigation.bin",
+      "present": false,
+      "localSize": null,
+      "encoding": "可能是 gzip（加载器检测 1F 8B 魔数后 DecompressionStream(\"gzip\") 解压，解压后应 >= 352656 字节）"
+    },
+    "upstreamSource": {
+      "archive": "Map12.wad.client",
+      "grid": "assets/maps/navgrid/map12/aipath.aimesh_ngrid",
+      "mesh": "data/maps/mapgeometry/map12/base.mapgeo",
+      "materials": "data/maps/mapgeometry/map12/base.materials.bin",
+      "geometrySha256": "88120caf94578d1fa1d4d66e1274383fb6b457890e4295ee798f376deecb17e6",
+      "note": "aipath.aimesh_ngrid 是 LoL 原始导航网格；navigation.bin 是本站导出的等价高度场+flag 栅格（镜像尝试的 URL 拼错，得 404）"
+    }
+  },
+  "structures": [
+    {
+      "index": 0,
+      "kind": "inhibitor",
+      "team": 1,
+      "stage": 2,
+      "order": -1,
+      "model": "RedInhibitor",
+      "label": "召唤水晶",
+      "x": 2571.4023,
+      "y": 5.4223,
+      "worldY": -190,
+      "nativeTransform": [
+        [
+          -0.9993907809257507,
+          0,
+          0.034899450838565826,
+          0
+        ],
+        [
+          0,
+          0.9999999403953552,
+          0,
+          0
+        ],
+        [
+          -0.03489944711327553,
+          0,
+          -0.999390721321106,
+          0
+        ],
+        [
+          9696.271484375,
+          -190,
+          9544.8525390625,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 9696.271484375,
+        "y": -190,
+        "z": 9544.8525390625
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 2571.402283610107,
+        "y": 5.422342080182797,
+        "deltaX": -0.000016389893062296323,
+        "deltaY": 0.00004208018279694414,
+        "agrees": true
+      },
+      "modelHeadingDeg": 178.0000025340413,
+      "hp": 12000,
+      "maxHp": 12000,
+      "radius": 38,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 9,
+        "dx": 0.0003000000001520675,
+        "dy": 0.000300000000000189,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 1,
+      "kind": "tower",
+      "team": 1,
+      "stage": 0,
+      "order": 1,
+      "model": "RedTurret",
+      "label": "外塔",
+      "x": 2037.3274,
+      "y": 1.758,
+      "worldY": -159,
+      "nativeTransform": [
+        [
+          -0.6946582198143005,
+          0,
+          0.7193398475646973,
+          0
+        ],
+        [
+          0,
+          0.9999999403953552,
+          0,
+          0
+        ],
+        [
+          -0.7193397879600525,
+          0,
+          -0.6946581602096558,
+          0
+        ],
+        [
+          7885.13818359375,
+          -159,
+          7773.90185546875,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 7885.13818359375,
+        "y": -159,
+        "z": 7773.90185546875
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 2037.327400706679,
+        "y": 1.758004728527165,
+        "deltaX": 7.066792022669688e-7,
+        "deltaY": 0.000004728527164932217,
+        "agrees": true
+      },
+      "modelHeadingDeg": 133.99999191151448,
+      "hp": 34000,
+      "maxHp": 34000,
+      "radius": 35,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 10,
+        "dx": 0.0003999999998995918,
+        "dy": 0,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 2,
+      "kind": "nexus",
+      "team": 1,
+      "stage": 4,
+      "order": -1,
+      "model": "RedNexus",
+      "label": "水晶枢纽",
+      "x": 2931.6938,
+      "y": 2.4509,
+      "worldY": -180,
+      "nativeTransform": [
+        [
+          0.14296451210975647,
+          0,
+          0.989727795124054,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.989727795124054,
+          0,
+          0.14296451210975647,
+          0
+        ],
+        [
+          10936,
+          -180,
+          10720.96875,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 10936,
+        "y": -180,
+        "z": 10720.96875
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 2931.6938040472437,
+        "y": 2.4509410983377715,
+        "deltaX": 0.000004047243692184566,
+        "deltaY": 0.000041098337771661164,
+        "agrees": true
+      },
+      "modelHeadingDeg": 81.7805735287381,
+      "hp": 30000,
+      "maxHp": 30000,
+      "radius": 65,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 11,
+        "dx": 0.0001999999999497959,
+        "dy": 0.00010000000000021103,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 3,
+      "kind": "tower",
+      "team": 1,
+      "stage": 3,
+      "order": -1,
+      "model": "RedTurret",
+      "label": "门牙塔",
+      "x": 2819.4292,
+      "y": 67.747,
+      "worldY": -177,
+      "nativeTransform": [
+        [
+          -0.6904496550559998,
+          0,
+          0.7233803868293762,
+          0
+        ],
+        [
+          0,
+          0.9999999403953552,
+          0,
+          0
+        ],
+        [
+          -0.7233803272247314,
+          0,
+          -0.690449595451355,
+          0
+        ],
+        [
+          10337.76953125,
+          -177,
+          10574.2421875,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 10337.76953125,
+        "y": -177,
+        "z": 10574.2421875
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 2819.429247728777,
+        "y": 67.74701994961619,
+        "deltaX": 0.00004772877719005919,
+        "deltaY": 0.00001994961618834168,
+        "agrees": true
+      },
+      "modelHeadingDeg": 133.6657159627507,
+      "hp": 24000,
+      "maxHp": 24000,
+      "radius": 35,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 12,
+        "dx": 0.0001999999999497959,
+        "dy": 0,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 4,
+      "kind": "tower",
+      "team": 1,
+      "stage": 3,
+      "order": -1,
+      "model": "RedTurret",
+      "label": "门牙塔",
+      "x": 2819.1737,
+      "y": -68.1051,
+      "worldY": -169,
+      "nativeTransform": [
+        [
+          -0.7021459937095642,
+          -6.181723932741079e-8,
+          0.7120329141616821,
+          0
+        ],
+        [
+          -1.496685229085415e-7,
+          0.9999998807907104,
+          -6.07723791290482e-8,
+          0
+        ],
+        [
+          -0.7120327949523926,
+          -1.492400087954593e-7,
+          -0.7021459937095642,
+          0
+        ],
+        [
+          10784.1904296875,
+          -169,
+          10109.6357421875,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 10784.1904296875,
+        "y": -169,
+        "z": 10109.6357421875
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 2819.173743306622,
+        "y": -68.10510659818407,
+        "deltaX": 0.00004330662204665714,
+        "deltaY": -0.000006598184072004187,
+        "agrees": true
+      },
+      "modelHeadingDeg": 134.5994356994321,
+      "hp": 24000,
+      "maxHp": 24000,
+      "radius": 35,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 13,
+        "dx": 0.0003000000001520675,
+        "dy": 0.0000999999999891088,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 5,
+      "kind": "tower",
+      "team": 1,
+      "stage": 1,
+      "order": 0,
+      "model": "RedTurret",
+      "label": "内塔",
+      "x": 2364.5672,
+      "y": 1.6439,
+      "worldY": -161,
+      "nativeTransform": [
+        [
+          -0.6946582198143005,
+          0,
+          0.7193398475646973,
+          0
+        ],
+        [
+          0,
+          0.9999999403953552,
+          0,
+          0
+        ],
+        [
+          -0.7193397879600525,
+          0,
+          -0.6946581602096558,
+          0
+        ],
+        [
+          9002.62890625,
+          -161,
+          8850.94921875,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 9002.62890625,
+        "y": -161,
+        "z": 8850.94921875
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 2364.567203412165,
+        "y": 1.6438525127643204,
+        "deltaX": 0.0000034121649150620215,
+        "deltaY": -0.00004748723567948865,
+        "agrees": true
+      },
+      "modelHeadingDeg": 133.99999191151448,
+      "hp": 34000,
+      "maxHp": 34000,
+      "radius": 35,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 14,
+        "dx": 0.0001999999999497959,
+        "dy": 0.00009999999999998899,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 6,
+      "kind": "tower",
+      "team": 0,
+      "stage": 3,
+      "order": -1,
+      "model": "Turret",
+      "label": "门牙塔",
+      "x": 392.1449,
+      "y": -70.3778,
+      "worldY": -182,
+      "nativeTransform": [
+        [
+          0.6856194138526917,
+          0,
+          -0.7279600501060486,
+          0
+        ],
+        [
+          0,
+          0.9999999403953552,
+          0,
+          0
+        ],
+        [
+          0.7279599905014038,
+          0,
+          0.6856193542480469,
+          0
+        ],
+        [
+          2506.403564453125,
+          -182,
+          2110.884765625,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 2506.403564453125,
+        "y": -182,
+        "z": 2110.884765625
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 392.1448857886491,
+        "y": -70.37781642889114,
+        "deltaX": -0.00001421135090140524,
+        "deltaY": -0.000016428891143505098,
+        "agrees": true
+      },
+      "modelHeadingDeg": 313.2843450130627,
+      "hp": 24000,
+      "maxHp": 24000,
+      "radius": 35,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 15,
+        "dx": 0.00009999999997489795,
+        "dy": 0.0002000000000066393,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 7,
+      "kind": "tower",
+      "team": 0,
+      "stage": 0,
+      "order": 1,
+      "model": "Turret",
+      "label": "外塔",
+      "x": 1174.415,
+      "y": 0.6558,
+      "worldY": -159,
+      "nativeTransform": [
+        [
+          0.6946581602096558,
+          6.072895075703855e-8,
+          -0.719339907169342,
+          0
+        ],
+        [
+          -2.4536085163617827e-8,
+          0.9999998807907104,
+          6.072895075703855e-8,
+          0
+        ],
+        [
+          0.7193397879600525,
+          -2.4536085163617827e-8,
+          0.6946581602096558,
+          0
+        ],
+        [
+          4943,
+          -159,
+          4929,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 4943,
+        "y": -159,
+        "z": 4929
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 1174.4149840546024,
+        "y": 0.6557788356563262,
+        "deltaX": -0.000015945397535688244,
+        "deltaY": -0.000021164343673829578,
+        "agrees": true
+      },
+      "modelHeadingDeg": 313.99998708257664,
+      "hp": 34000,
+      "maxHp": 34000,
+      "radius": 35,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 16,
+        "dx": 0,
+        "dy": 0.00019999999999997797,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 8,
+      "kind": "tower",
+      "team": 0,
+      "stage": 1,
+      "order": 0,
+      "model": "Turret",
+      "label": "内塔",
+      "x": 845.8467,
+      "y": -1.1445,
+      "worldY": -155,
+      "nativeTransform": [
+        [
+          0.6946581602096558,
+          6.072895075703855e-8,
+          -0.719339907169342,
+          0
+        ],
+        [
+          -2.4536085163617827e-8,
+          0.9999998807907104,
+          6.072895075703855e-8,
+          0
+        ],
+        [
+          0.7193397879600525,
+          -2.4536085163617827e-8,
+          0.6946581602096558,
+          0
+        ],
+        [
+          3827.27734375,
+          -155,
+          3841.04345703125,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 3827.27734375,
+        "y": -155,
+        "z": 3841.04345703125
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 845.8467199132425,
+        "y": -1.1444506138705244,
+        "deltaX": 0.00001991324245409487,
+        "deltaY": 0.00004938612947569254,
+        "agrees": true
+      },
+      "modelHeadingDeg": 313.99998708257664,
+      "hp": 34000,
+      "maxHp": 34000,
+      "radius": 35,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 17,
+        "dx": 0.00029999999992469384,
+        "dy": 0.000500000000000167,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 9,
+      "kind": "inhibitor",
+      "team": 0,
+      "stage": 2,
+      "order": -1,
+      "model": "Inhibitor",
+      "label": "召唤水晶",
+      "x": 640.9071,
+      "y": 7.5616,
+      "worldY": -201,
+      "nativeTransform": [
+        [
+          0.9998477101325989,
+          0,
+          -0.017452405765652657,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0.017452405765652657,
+          0,
+          0.9998477101325989,
+          0
+        ],
+        [
+          3099,
+          -201,
+          3196,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 3099,
+        "y": -201,
+        "z": 3196
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 640.9070875557965,
+        "y": 7.561600651055366,
+        "deltaX": -0.000012444203548511723,
+        "deltaY": 6.510553660632468e-7,
+        "agrees": true
+      },
+      "modelHeadingDeg": 359.0000000534512,
+      "hp": 12000,
+      "maxHp": 12000,
+      "radius": 38,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 18,
+        "dx": 0.00009999999997489795,
+        "dy": 0.00039999999999995595,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 10,
+      "kind": "nexus",
+      "team": 0,
+      "stage": 4,
+      "order": -1,
+      "model": "Nexus",
+      "label": "水晶枢纽",
+      "x": 276.097,
+      "y": 3.5007,
+      "worldY": -180,
+      "nativeTransform": [
+        [
+          0.9702957272529602,
+          0,
+          0.24192187190055847,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.24192187190055847,
+          0,
+          0.9702957272529602,
+          0
+        ],
+        [
+          1867,
+          -180,
+          1981,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 1867,
+        "y": -180,
+        "z": 1981
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 276.0970045324787,
+        "y": 3.500728693317874,
+        "deltaX": 0.00000453247872655993,
+        "deltaY": 0.00002869331787369589,
+        "agrees": true
+      },
+      "modelHeadingDeg": 13.999998668933472,
+      "hp": 30000,
+      "maxHp": 30000,
+      "radius": 65,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 19,
+        "dx": 0,
+        "dy": 0.0002999999999997449,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    },
+    {
+      "index": 11,
+      "kind": "tower",
+      "team": 0,
+      "stage": 3,
+      "order": -1,
+      "model": "Turret",
+      "label": "门牙塔",
+      "x": 392.695,
+      "y": 65.278,
+      "worldY": -179,
+      "nativeTransform": [
+        [
+          0.7071067690849304,
+          0,
+          -0.7071067690849304,
+          0
+        ],
+        [
+          0,
+          0.9999999403953552,
+          0,
+          0
+        ],
+        [
+          0.7071067094802856,
+          0,
+          0.7071067094802856,
+          0
+        ],
+        [
+          2061.634521484375,
+          -179,
+          2575.791015625,
+          1
+        ]
+      ],
+      "transformTranslation": {
+        "x": 2061.634521484375,
+        "y": -179,
+        "z": 2575.791015625
+      },
+      "nativeTransformYMatchesWorldY": true,
+      "logicalFromNativeTransform": {
+        "x": 392.69496015293794,
+        "y": 65.27802543286766,
+        "deltaX": -0.0000398470620552871,
+        "deltaY": 0.00002543286765899211,
+        "agrees": true
+      },
+      "modelHeadingDeg": 315,
+      "hp": 24000,
+      "maxHp": 24000,
+      "radius": 35,
+      "period": 1.2,
+      "alive": true,
+      "attack": null,
+      "attackNote": "射程/伤害/攻速在包内无静态常量（客户端只渲染服务端下发的攻击），需实测或按官方数值补齐",
+      "snapshotMatch": {
+        "id": 20,
+        "dx": 0,
+        "dy": 0,
+        "dWorldY": 0,
+        "hpEqual": true
+      }
+    }
+  ],
+  "structureRules": {
+    "stage": "0 外塔 → 1 内塔 → 2 召唤水晶 → 3 门牙塔 → 4 水晶枢纽",
+    "targetableRule": "mapConfig 启用时：目标建筑可被攻击 当且仅当 同队没有「stage 更小且存活」的建筑（canHit 实现）",
+    "legacyOrderRule": "非 mapConfig 的合成地图分支：内塔(order=0)需先拆同队外塔(order=1)；水晶枢纽需先拆光同队塔",
+    "fountainImmune": "canHit 对 unit.fountain===true 直接返回 false（泉水防御塔不可被选中/攻击）",
+    "fountainDefenseOption": "房间选项 room.fountainDefense（默认 true）控制泉水是否攻击进入的敌方英雄，规则在服务端",
+    "count": 12
+  },
+  "fountain": {
+    "towers": [
+      {
+        "id": 21,
+        "kind": "tower",
+        "team": 0,
+        "x": 60,
+        "y": 60,
+        "worldY": null,
+        "hp": 1,
+        "maxHp": 1,
+        "radius": 28,
+        "period": 0.25,
+        "model": "Turret",
+        "label": "泉水防御塔",
+        "nativeTransform": [
+          [
+            0.686,
+            0,
+            -0.728,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0.728,
+            0,
+            0.686,
+            0
+          ],
+          [
+            2506.404,
+            -182,
+            2110.885,
+            1
+          ]
+        ],
+        "source": "live-state-snapshot.json（服务端下发；包内未找到静态常量，坐标为实测值）",
+        "note": "nativeTransform 借用同阵营外塔/门牙塔的矩阵，不是真实泉水塔几何；hp 恒为 1（免疫/不参与结算）"
+      },
+      {
+        "id": 22,
+        "kind": "tower",
+        "team": 1,
+        "x": 3140,
+        "y": 60,
+        "worldY": null,
+        "hp": 1,
+        "maxHp": 1,
+        "radius": 28,
+        "period": 0.25,
+        "model": "RedTurret",
+        "label": "泉水防御塔",
+        "nativeTransform": [
+          [
+            -0.695,
+            0,
+            0.719,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            -0.719,
+            0,
+            -0.695,
+            0
+          ],
+          [
+            7885.138,
+            -159,
+            7773.902,
+            1
+          ]
+        ],
+        "source": "live-state-snapshot.json（服务端下发；包内未找到静态常量，坐标为实测值）",
+        "note": "nativeTransform 借用同阵营外塔/门牙塔的矩阵，不是真实泉水塔几何；hp 恒为 1（免疫/不参与结算）"
+      }
+    ],
+    "shopZone": {
+      "team0MaxX": 210,
+      "team1MinX": 2990,
+      "synthetic": {
+        "team0MaxX": 480,
+        "team1MinX": 2720
+      }
+    },
+    "note": "泉水本体没有独立 unit；只有「泉水防御塔」两个 unit"
+  },
+  "relics": {
+    "points": [
+      {
+        "index": 0,
+        "x": 1362.4921,
+        "y": -104.0221,
+        "worldY": -194,
+        "initialReady": 0,
+        "nativeXZ": {
+          "x": 5929.7001706249985,
+          "z": 5190.8997953749995
+        },
+        "spriteHeightAboveGround": 60,
+        "spriteScale": {
+          "x": 200,
+          "y": 150
+        }
+      },
+      {
+        "index": 1,
+        "x": 1005.6309,
+        "y": -127.9355,
+        "worldY": -188.5,
+        "initialReady": 0,
+        "nativeXZ": {
+          "x": 4790.200118625,
+          "z": 3934.2999251249994
+        },
+        "spriteHeightAboveGround": 60,
+        "spriteScale": {
+          "x": 200,
+          "y": 150
+        }
+      },
+      {
+        "index": 2,
+        "x": 2207.2652,
+        "y": -128.4279,
+        "worldY": -187.6999969482422,
+        "initialReady": 0,
+        "nativeXZ": {
+          "x": 8893.900437249999,
+          "z": 7888.999927374999
+        },
+        "spriteHeightAboveGround": 60,
+        "spriteScale": {
+          "x": 200,
+          "y": 150
+        }
+      },
+      {
+        "index": 3,
+        "x": 1849.0657,
+        "y": -102.3761,
+        "worldY": -193.80006408691406,
+        "initialReady": 0,
+        "nativeXZ": {
+          "x": 7585.321342625,
+          "z": 6798.562405875
+        },
+        "spriteHeightAboveGround": 60,
+        "spriteScale": {
+          "x": 200,
+          "y": 150
+        }
+      }
+    ],
+    "liveMatch": [
+      {
+        "x": 1362.492,
+        "y": -104.022,
+        "ready": 0,
+        "worldY": -194
+      },
+      {
+        "x": 1005.631,
+        "y": -127.935,
+        "ready": 0,
+        "worldY": -188.5
+      },
+      {
+        "x": 2207.265,
+        "y": -128.428,
+        "ready": 0,
+        "worldY": -187.7
+      },
+      {
+        "x": 1849.066,
+        "y": -102.376,
+        "ready": 0,
+        "worldY": -193.8
+      }
+    ],
+    "readySemantics": "单位 state 里的 relics[i].ready 是「可拾取的时间戳(秒)」；time >= ready 才显示/可拾取，拾取后服务端把它推后",
+    "refreshRule": null,
+    "pickupRadius": null,
+    "healAmount": null,
+    "ruleNote": "刷新间隔/拾取半径/治疗量均为服务端逻辑，包内只有视觉层（可见性由 time>=ready 决定），未找到常量",
+    "vfx": {
+      "idle": "ARAMHealthPickup_AOE",
+      "pickup": "HA_HealthPickup_AOE_Cast",
+      "coreEmitter": "healthIcon"
+    },
+    "asset": "health-relic-glow.png（本地有）；sprite color 7405520 = 0x70FFD0、opacity 0.7、additive blending、depthWrite false",
+    "spriteMonitors": "validation 只在 !nativeHealthRelics 时显示 2D 精灵（原生 VFX 可用时改为 3D 特效）"
+  },
+  "spawns": {
+    "heroes": [
+      {
+        "team": 0,
+        "x": 40,
+        "y": -56,
+        "worldY": null,
+        "source": "live-state-snapshot.json（开局首帧实测）"
+      },
+      {
+        "team": 1,
+        "x": 3160,
+        "y": -56,
+        "worldY": null,
+        "source": "live-state-snapshot.json（开局首帧实测）"
+      }
+    ],
+    "respawn": null,
+    "note": "包内无出生点/复活点静态常量；服务端开局把英雄分别放在 (40,-56) 与 (3160,-56)，复活点未知（推测同出生点）"
+  },
+  "minions": {
+    "models": [
+      "BlueMelee",
+      "RedMelee",
+      "BlueCaster",
+      "RedCaster"
+    ],
+    "modelRule": "models 目录 entry-r20261003-1/<Blue|Red><Melee|Caster>.glb；名称规则见 Af(): (team?\"Red\":\"Blue\")+(caster?\"Caster\":\"Melee\")",
+    "kinds": [
+      "melee",
+      "caster"
+    ],
+    "casterFlag": "unit.caster=true 即远程兵（RedCaster/BlueCaster），false 为近战兵",
+    "sandboxWaveFields": "state 顶层 wave / nextWave（服务端权威，客户端只透传，不做任何本地推演）",
+    "spawnPoints": null,
+    "spawnTiming": null,
+    "siegeOrSuperMinion": false,
+    "siegeNote": "包内模型名单只有 Blue/Red + Melee/Caster 四种，没有炮车/超级兵模型；本版本未实现",
+    "lanes": [
+      {
+        "name": "主兵线（嚎哭深渊唯一兵线，沿桥对角）",
+        "waypoints": [
+          {
+            "index": 2,
+            "x": 461.9849,
+            "y": 51.4217
+          },
+          {
+            "index": 3,
+            "x": 642.6316,
+            "y": 68.8789
+          },
+          {
+            "index": 4,
+            "x": 862.7715,
+            "y": 66.298
+          },
+          {
+            "index": 6,
+            "x": 1167.3026,
+            "y": 47.6474
+          },
+          {
+            "index": 7,
+            "x": 1279.0159,
+            "y": 18.635
+          },
+          {
+            "index": 8,
+            "x": 1458.1494,
+            "y": 2.3561
+          },
+          {
+            "index": 9,
+            "x": 1601.8143,
+            "y": 12.1575
+          },
+          {
+            "index": 10,
+            "x": 1718.0583,
+            "y": 33.7089
+          },
+          {
+            "index": 11,
+            "x": 1863.5564,
+            "y": 29.0708
+          },
+          {
+            "index": 12,
+            "x": 1964.8608,
+            "y": 14.7437
+          },
+          {
+            "index": 13,
+            "x": 2162.4873,
+            "y": 56.2463
+          },
+          {
+            "index": 14,
+            "x": 2344.7868,
+            "y": 59.9896
+          },
+          {
+            "index": 15,
+            "x": 2561.3283,
+            "y": 66.7379
+          },
+          {
+            "index": 16,
+            "x": 2752.1625,
+            "y": 43.7949
+          }
+        ],
+        "missingIndices": [
+          0,
+          1,
+          5
+        ],
+        "missingNote": "waypoints 只有 index 2..16（缺 0/1/5）；两个版本的包（r20261010 与 r20261017）完全一致，不是抽取遗漏",
+        "usage": "服务端推兵线时按 index 递增走点；客户端只在「撞墙」兜底里用它：取 x 最接近的 waypoint，把 y 朝它推"
+      }
+    ],
+    "spawnNote": "兵线生成点/首波时间/波间隔在包内均无静态常量（客户端 0 处单位生成代码），需实测服务端或按官方 ARAM 数值补齐"
+  },
+  "cannon": {
+    "range": 1500,
+    "speed": 900,
+    "minFlight": 0.65,
+    "maxFlight": 4,
+    "damage": 200,
+    "apRatio": 0.3,
+    "adRatio": 0.5,
+    "radius": 85,
+    "cooldown": 10,
+    "aimTimeout": 20,
+    "useRange": 255,
+    "units": "range/speed/radius/useRange 为逻辑坐标单位；damage 为原生单位",
+    "launchPoint": {
+      "team0": {
+        "x": 190,
+        "y": 100,
+        "raw": true
+      },
+      "team1": {
+        "x": 3010,
+        "y": 100,
+        "raw": true
+      },
+      "source": "var km=(i,e)=>{let t={x:e?3010:190,y:100}; return i.navigation?i.navigation.snap(t.x,t.y):t}",
+      "note": "必须先经 navgrid.snap() 落到可行走格；snap 不可行时的兜底为 {x:clamp(x,5,3195), y:0}"
+    },
+    "overextender": {
+      "augmentId": "Overextender",
+      "rangeIncreaseNative": 12000,
+      "damageIncrease": 0.5,
+      "speedMultiplier": 1.5,
+      "note": "射程增量为原生单位，换算逻辑坐标要除以 mapConfig.scale；包内实现为 12e3/i.map.scale"
+    },
+    "model": "assets/map/cannon.glb（镜像中 404，未取到）",
+    "vfx": {
+      "land": "BW_Feeneypult_Land",
+      "landEnhanced": "Bilgewater_Barrel_Explosion_Overextender"
+    },
+    "landing": null,
+    "landingNote": "落点为玩家点选，无静态配置；服务端只回传 cannonFlights/cannonLandings 数组"
+  },
+  "walkRules": {
+    "logicalClamp": {
+      "x": [
+        5,
+        3195
+      ],
+      "y": [
+        -400,
+        400
+      ]
+    },
+    "syntheticClamp": {
+      "x": [
+        65,
+        3135
+      ],
+      "y": [
+        -212,
+        212
+      ]
+    },
+    "syntheticNote": "当 mapConfig 未启用（合成地图）时用合成边界；嚎哭深渊走 navigation 分支",
+    "navgridCanWalk": "flags[idx] & 2 === 0（bit1 为「不可行走」）",
+    "navgridIndex": "idx = row * columns + col; col = floor((nativeX - minX)/cellSize); row = floor((nativeZ - minZ)/cellSize)；行列均需落在 [0,columns)/[0,rows)",
+    "slideFallback": "目标格不可走时依次尝试：只动 x → 只动 y → 沿最近 waypoint 只动 y",
+    "shopZone": "mapConfig 启用时：team1 可购买当且仅当 x >= 2990；team0 当且仅当 x <= 210（非 mapConfig 时为 2720 / 480）",
+    "groundPlaneY": -180,
+    "groundPlaneNote": "渲染层地面平面 new THREE.Plane(new Vector3(0,1,0), 180) → 平面方程 y = -180；navgrid.height() 查不到格点时同样返回 -180",
+    "heightFallback": -180
+  },
+  "decorations": [
+    {
+      "model": "Viking",
+      "name": "{c2600930}",
+      "transform": [
+        [
+          -0.6427876353263855,
+          0,
+          -0.7660444378852844,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0.7660444378852844,
+          0,
+          -0.6427876353263855,
+          0
+        ],
+        [
+          515,
+          -96,
+          1918,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 515,
+        "y": -96,
+        "z": 1918
+      }
+    },
+    {
+      "model": "Hermit",
+      "name": "{bbf2fb18}",
+      "transform": [
+        [
+          -0.7193397879600525,
+          0,
+          -0.6946583986282349,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0.6946583986282349,
+          0,
+          -0.7193397879600525,
+          0
+        ],
+        [
+          11217,
+          -163,
+          12037,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 11217,
+        "y": -163,
+        "z": 12037
+      }
+    },
+    {
+      "model": "LargePoro",
+      "name": "LevelProp_HA_AP_Poro_Large",
+      "transform": [
+        [
+          0.010439361445605755,
+          -0.12477583438158035,
+          0.9921300411224365,
+          0
+        ],
+        [
+          -0.09284917265176773,
+          0.9877766370773315,
+          0.12520530819892883,
+          0
+        ],
+        [
+          -0.9956254363059998,
+          -0.09342551231384277,
+          -0.00127357617020607,
+          0
+        ],
+        [
+          6837,
+          29,
+          5486,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 6837,
+        "y": 29,
+        "z": 5486
+      }
+    },
+    {
+      "model": "Chain",
+      "name": "LevelProp_HA_AP_Chains1",
+      "transform": [
+        [
+          0.6946583986282349,
+          0,
+          0.7193397879600525,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.7193397879600525,
+          0,
+          0.6946583986282349,
+          0
+        ],
+        [
+          3930,
+          88,
+          6102,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 3930,
+        "y": 88,
+        "z": 6102
+      }
+    },
+    {
+      "model": "Poro",
+      "name": "LevelProp_HA_AP_Poro5",
+      "transform": [
+        [
+          -0.6779683828353882,
+          0,
+          0.7350910305976868,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.7350910305976868,
+          0,
+          -0.6779683828353882,
+          0
+        ],
+        [
+          12843,
+          -902,
+          9700,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 12843,
+        "y": -902,
+        "z": 9700
+      }
+    },
+    {
+      "model": "BridgeStatue",
+      "name": "LevelProp_HA_AP_BridgeLaneStatue3",
+      "transform": [
+        [
+          -0.7193397879600525,
+          0,
+          -0.6946583986282349,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0.6946583986282349,
+          0,
+          -0.7193397879600525,
+          0
+        ],
+        [
+          7776,
+          84,
+          6377,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 7776,
+        "y": 84,
+        "z": 6377
+      }
+    },
+    {
+      "model": "Chain",
+      "name": "LevelProp_HA_AP_Chains5",
+      "transform": [
+        [
+          0.7193397879600525,
+          0,
+          0.6946583986282349,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.6946583986282349,
+          0,
+          0.7193397879600525,
+          0
+        ],
+        [
+          8958,
+          88,
+          6577,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 8958,
+        "y": 88,
+        "z": 6577
+      }
+    },
+    {
+      "model": "BridgeStatue",
+      "name": "LevelProp_HA_AP_BridgeLaneStatue5",
+      "transform": [
+        [
+          0.7193397879600525,
+          0,
+          0.6946583986282349,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.6946583986282349,
+          0,
+          0.7193397879600525,
+          0
+        ],
+        [
+          7918,
+          78,
+          9123,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 7918,
+        "y": 78,
+        "z": 9123
+      }
+    },
+    {
+      "model": "Chain",
+      "name": "LevelProp_HA_AP_Chains3",
+      "transform": [
+        [
+          0.7193397879600525,
+          0,
+          0.6946583986282349,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.6946583986282349,
+          0,
+          0.7193397879600525,
+          0
+        ],
+        [
+          6770,
+          66,
+          8887,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 6770,
+        "y": 66,
+        "z": 8887
+      }
+    },
+    {
+      "model": "Chain",
+      "name": "LevelProp_HA_AP_Chains_Long",
+      "transform": [
+        [
+          0.80901700258255,
+          0,
+          0.5877852439880371,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.5877852439880371,
+          0,
+          0.80901700258255,
+          0
+        ],
+        [
+          2883,
+          86,
+          5173,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 2883,
+        "y": 86,
+        "z": 5173
+      }
+    },
+    {
+      "model": "Chain",
+      "name": "LevelProp_HA_AP_Chains2",
+      "transform": [
+        [
+          0.7193397879600525,
+          0,
+          0.6946583986282349,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.6946583986282349,
+          0,
+          0.7193397879600525,
+          0
+        ],
+        [
+          5465.31396484375,
+          77.0001220703125,
+          7567.35302734375,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 5465.31396484375,
+        "y": 77.0001220703125,
+        "z": 7567.35302734375
+      }
+    },
+    {
+      "model": "Chain",
+      "name": "LevelProp_HA_AP_Chains6",
+      "transform": [
+        [
+          0.7431448101997375,
+          0,
+          0.6691306233406067,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.6691306233406067,
+          0,
+          0.7431448101997375,
+          0
+        ],
+        [
+          6074,
+          88,
+          3867,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 6074,
+        "y": 88,
+        "z": 3867
+      }
+    },
+    {
+      "model": "Chain",
+      "name": "LevelProp_HA_AP_Chains4",
+      "transform": [
+        [
+          0.7660444378852844,
+          0,
+          0.6427876353263855,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.6427876353263855,
+          0,
+          0.7660444378852844,
+          0
+        ],
+        [
+          7491,
+          77,
+          5249,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 7491,
+        "y": 77,
+        "z": 5249
+      }
+    },
+    {
+      "model": "Chain",
+      "name": "LevelProp_HA_AP_Chains_Long3",
+      "transform": [
+        [
+          0.6946583986282349,
+          0,
+          0.7193397879600525,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.7193397879600525,
+          0,
+          0.6946583986282349,
+          0
+        ],
+        [
+          7723,
+          86,
+          9868,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 7723,
+        "y": 86,
+        "z": 9868
+      }
+    },
+    {
+      "model": "Chain",
+      "name": "LevelProp_HA_AP_Chains_Long2",
+      "transform": [
+        [
+          0.6946583986282349,
+          0,
+          0.7193397879600525,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.7193397879600525,
+          0,
+          0.6946583986282349,
+          0
+        ],
+        [
+          5139,
+          97,
+          2800,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 5139,
+        "y": 97,
+        "z": 2800
+      }
+    },
+    {
+      "model": "Poro",
+      "name": "LevelProp_HA_AP_Poro_Small",
+      "transform": [
+        [
+          -0.9679567217826843,
+          0,
+          -0.251117080450058,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0.251117080450058,
+          0,
+          -0.9679567217826843,
+          0
+        ],
+        [
+          10392,
+          -384,
+          8395,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 10392,
+        "y": -384,
+        "z": 8395
+      }
+    },
+    {
+      "model": "BridgeStatue",
+      "name": "LevelProp_HA_AP_BridgeLaneStatue6",
+      "transform": [
+        [
+          0.7193397879600525,
+          0,
+          0.6946583986282349,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.6946583986282349,
+          0,
+          0.7193397879600525,
+          0
+        ],
+        [
+          6488,
+          88,
+          7745,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 6488,
+        "y": 88,
+        "z": 7745
+      }
+    },
+    {
+      "model": "Chain",
+      "name": "LevelProp_HA_AP_Chains_Long1",
+      "transform": [
+        [
+          0.7660444378852844,
+          0,
+          0.6427876353263855,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.6427876353263855,
+          0,
+          0.7660444378852844,
+          0
+        ],
+        [
+          9939,
+          70,
+          7627,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 9939,
+        "y": 70,
+        "z": 7627
+      }
+    },
+    {
+      "model": "BridgeStatue",
+      "name": "LevelProp_HA_AP_BridgeLaneStatue2",
+      "transform": [
+        [
+          -0.6946583986282349,
+          0,
+          -0.7193397879600525,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0.7193397879600525,
+          0,
+          -0.6946583986282349,
+          0
+        ],
+        [
+          6321,
+          89,
+          5004,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 6321,
+        "y": 89,
+        "z": 5004
+      }
+    },
+    {
+      "model": "BridgeStatue",
+      "name": "LevelProp_HA_AP_BridgeLaneStatue4",
+      "transform": [
+        [
+          -0.6946583986282349,
+          0,
+          -0.7193397879600525,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0.7193397879600525,
+          0,
+          -0.6946583986282349,
+          0
+        ],
+        [
+          9188,
+          80,
+          7740,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 9188,
+        "y": 80,
+        "z": 7740
+      }
+    },
+    {
+      "model": "Poro",
+      "name": "LevelProp_HA_AP_Poro2",
+      "transform": [
+        [
+          -0.7071067690849304,
+          0,
+          0.7071067690849304,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.7071067690849304,
+          0,
+          -0.7071067690849304,
+          0
+        ],
+        [
+          5892,
+          -742,
+          7636,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 5892,
+        "y": -742,
+        "z": 7636
+      }
+    },
+    {
+      "model": "Poro",
+      "name": "LevelProp_HA_AP_Poro4",
+      "transform": [
+        [
+          -0.8488429188728333,
+          0,
+          0.5286450982093811,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.5286450982093811,
+          0,
+          -0.8488429188728333,
+          0
+        ],
+        [
+          10538,
+          -385,
+          8395,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 10538,
+        "y": -385,
+        "z": 8395
+      }
+    },
+    {
+      "model": "Poro",
+      "name": "LevelProp_HA_AP_Poro1",
+      "transform": [
+        [
+          -0.9931376576423645,
+          0,
+          0.11695104092359543,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.11695104092359543,
+          0,
+          -0.9931376576423645,
+          0
+        ],
+        [
+          2151,
+          -116,
+          4355,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 2151,
+        "y": -116,
+        "z": 4355
+      }
+    },
+    {
+      "model": "Poro",
+      "name": "LevelProp_HA_AP_Poro",
+      "transform": [
+        [
+          -0.7140052318572998,
+          0.19821636378765106,
+          -0.6714959740638733,
+          0
+        ],
+        [
+          0.051197350025177,
+          0.9713014364242554,
+          0.23227640986442566,
+          0
+        ],
+        [
+          0.6982659697532654,
+          0.13146774470806122,
+          -0.7036624550819397,
+          0
+        ],
+        [
+          437,
+          726,
+          570,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 437,
+        "y": 726,
+        "z": 570
+      }
+    },
+    {
+      "model": "Poro",
+      "name": "LevelProp_HA_AP_Poro3",
+      "transform": [
+        [
+          -0.9781659245491028,
+          0,
+          0.2078254669904709,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.2078254669904709,
+          0,
+          -0.9781659245491028,
+          0
+        ],
+        [
+          11110,
+          -781,
+          12578,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 11110,
+        "y": -781,
+        "z": 12578
+      }
+    },
+    {
+      "model": "BridgeStatue",
+      "name": "LevelProp_HA_AP_BridgeLaneStatue7",
+      "transform": [
+        [
+          0.7431448101997375,
+          0,
+          0.6691306233406067,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.6691306233406067,
+          0,
+          0.7431448101997375,
+          0
+        ],
+        [
+          5076.6435546875,
+          86,
+          6352,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 5076.6435546875,
+        "y": 86,
+        "z": 6352
+      }
+    },
+    {
+      "model": "BridgeStatue",
+      "name": "LevelProp_HA_AP_BridgeLaneStatue8",
+      "transform": [
+        [
+          0.7193397879600525,
+          0,
+          0.6946583986282349,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          -0.6946583986282349,
+          0,
+          0.7193397879600525,
+          0
+        ],
+        [
+          3653.6435546875,
+          87,
+          4998,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 3653.6435546875,
+        "y": 87,
+        "z": 4998
+      }
+    },
+    {
+      "model": "BridgeStatue",
+      "name": "LevelProp_HA_AP_BridgeLaneStatue1",
+      "transform": [
+        [
+          -0.6946583986282349,
+          0,
+          -0.7193397879600525,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0.7193397879600525,
+          0,
+          -0.6946583986282349,
+          0
+        ],
+        [
+          4924.6435546875,
+          92,
+          3607,
+          1
+        ]
+      ],
+      "translation": {
+        "x": 4924.6435546875,
+        "y": 92,
+        "z": 3607
+      }
+    }
+  ],
+  "camera": {
+    "pitch": 56,
+    "fov": 40,
+    "height": 2250,
+    "note": "Recreated standard gameplay perspective; not an extracted camera configuration."
+  },
+  "geometry": {
+    "meshes": 342,
+    "materials": 392,
+    "textures": 63,
+    "chunks": 4,
+    "sourceGlbBytes": 53311656,
+    "entryModelSet": [
+      "BlueMelee",
+      "RedMelee",
+      "BlueCaster",
+      "RedCaster",
+      "Nexus",
+      "RedNexus",
+      "Inhibitor",
+      "RedInhibitor",
+      "BridgeStatue",
+      "Chain",
+      "Poro",
+      "LargePoro",
+      "Viking",
+      "Hermit"
+    ],
+    "minionModels": [
+      "BlueMelee",
+      "RedMelee",
+      "BlueCaster",
+      "RedCaster"
+    ]
+  },
+  "knownGaps": [
+    "建筑攻击数值（射程/伤害/攻速/成长）包内无静态常量 —— 客户端只渲染服务端攻击",
+    "小兵出生点、首波时间、波次间隔、每个 wave 的兵种构成：包内 0 处单位生成代码，全部未知",
+    "炮车/超级兵：本版本未实现（模型名单里没有）",
+    "治疗圣物的刷新间隔、拾取半径、治疗量：服务端独占，包内只有视觉层",
+    "waypoints 缺 index 0/1/5（两版包一致，非抽取遗漏），缺失点的位置未知",
+    "泉水防御塔的坐标只在实测快照里出现，包内无静态常量；其 nativeTransform 是借用的，不是真实几何",
+    "加农炮落点为玩家点选，无静态配置",
+    "navigation.bin 与 map12-entry-r20261003-1.gltf / assets/map/*.glb 本地未镜像（镜像脚本拼错 URL 致 404）",
+    "英雄复活点未知（只有开局出生点实测值）"
+  ]
+}

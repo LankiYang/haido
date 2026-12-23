@@ -1,0 +1,219 @@
+import type {WebSocket} from 'ws'
+import {Store,type Peer} from '../../tools/server/src/store.ts'
+import {sanitizeName} from '../../tools/server/src/ids.ts'
+import {equipBots,finishChallenge} from '../engine/challenge.ts'
+import type {Session} from '../engine/session.ts'
+import type {ClientMessage,ClientHello,Team} from '../shared/network.ts'
+import type {PartyState,RoomListing} from '../shared/party.ts'
+import type {Sender} from '../../tools/server/src/sender.ts'
+
+export type Seat={peer:Peer,hero:string,ws:WebSocket,team:Team,ready:boolean,lastSeen:number}
+type Reservation={id:number,hero:string,expires:number}
+export const graceMs=90000
+const allowed=new Set(['move','steer','stop','attack','attackMove','cast','buy','sell','undo','useItem','upgrade','augment','augmentReroll','cannonEnter','cannonLaunch','cannonCancel','mapPing','mastery'])
+export class Match{
+ readonly code:string
+ private changed:()=>void
+ constructor(code:string,changed:()=>void){this.code=code;this.changed=changed}
+ listing():RoomListing|undefined{
+  if(this.world||this.finished)return
+  const [owner]=this.seats
+  if(!owner)return
+  const blue=[...this.seats].filter(s=>s.team===0).length
+  return {code:this.code,owner:owner.peer.name,hero:owner.hero,blue,red:this.seats.size-blue}
+ }
+ store=new Store()
+ seats=new Set<Seat>()
+ // Only a started match issues a ticket. A reservation never retains a
+ // closed WebSocket. The token is delivered only to that seat, never in
+ // the room, URL or shared snapshot.
+ private tickets=new Map<string,Reservation>()
+ private participants=new Set<number>()
+ get disposable(){return !this.seats.size&&(this.finished||!this.tickets.size)}
+ owns(token:string){return this.tickets.has(token)}
+ world?:Session
+ running=false
+ finished=false
+ deadline=0
+ shop=0
+ join(ws:WebSocket,sender:Sender,hero:string,hello:ClientHello){
+  const token=hello.token
+  const reservation=token?this.tickets.get(token):undefined
+  const old=reservation&&this.store.peers.get(reservation.id)
+  const room=this.world&&this.store.rooms.get(this.world.roomId)
+  const player=old&&room?.players.get(old.id)
+  if(token){
+   if(!reservation||!old||!player||reservation.hero!==hero||reservation.expires<=Date.now()||
+    !this.running||this.finished||room?.phase!=='playing'){
+    ws.close(4003,'原对局已结束或席位已失效')
+    return
+   }
+   const prior=[...this.seats].find(s=>s.peer===old)
+   // A half-open socket can outlive a network handover. Give a healthy
+   // client priority. Ignore late input and close callbacks from its old link.
+   if(prior&&prior.ws.readyState===1&&Date.now()-prior.lastSeen<5000){
+    ws.close(4004,'原连接仍在线')
+    return
+   }
+   if(prior){
+    this.drop(prior)
+    prior.ws.close(4001,'对局已在新连接恢复')
+   }
+  }
+  const {peer,resumed}=this.store.login({type:'hello',name:old?.name||sanitizeName(hello.name)||'冰桥旅人',
+    token,deltaState:hello.deltaState},msg=>sender.send(msg),(code,reason)=>sender.close(code,reason))
+  if(token&&(!resumed||peer.id!==reservation?.id))throw Error('恢复席位失败')
+  const blue=[...this.seats].filter(s=>s.team===0).length
+  const team=player?.team??(blue*2<=this.seats.size?0:1)
+  const seat:Seat={ws,peer,hero,team,ready:false,lastSeen:Date.now()}
+  this.seats.add(seat)
+  peer.send({type:'welcome',id:peer.id,name:peer.name,token:'',resumed,protocol:15,roomPresenceVersion:1,customStatsVersion:1,analyticsVersion:2,customMode:1})
+  if(resumed&&player&&room){
+   player.connected=true
+   player.presence={state:'playing'}
+   this.store.pushRoom(room)
+   this.store.pushStateNow(peer)
+  }else this.status()
+  return seat
+ }
+ private claim(s:Seat){
+  const {id,token}=s.peer
+  const actor=this.world!.heroOf(id)!
+  // Until the client has loaded the scene it only receives snapshots.
+  // A returning client must never inject actions while AI is in control.
+  s.ready=true
+  if(actor._bot){
+   // Discard the stand-in's route without interrupting a cast or dash.
+   actor.dest=null
+   actor.target=null
+   delete actor._attackPath
+   actor.order='idle'
+   if(actor._alpha)actor._alpha.resume=false
+  }
+  actor.player=true
+  actor._bot=false
+  this.tickets.set(token,{id,hero:s.hero,expires:Infinity})
+  if(s.ws.readyState===1)s.ws.send(JSON.stringify({type:'battleSeat',token}))
+ }
+ status(){
+  const seats=[...this.seats]
+  if(!this.world){
+   this.changed()
+   const members=seats.map(s=>({id:s.peer.id,hero:s.hero,name:s.peer.name,team:s.team}))
+   const owner=members[0]?.id
+   if(!owner)return
+   for(const s of seats)if(s.ws.readyState===1){
+    const msg:PartyState={type:'party',self:s.peer.id,owner,code:this.code,members,canStart:this.canStart()}
+    s.ws.send(JSON.stringify(msg))
+   }
+   return
+  }
+  const count=seats.filter(s=>s.ready).length
+  for(const s of seats)if(s.ws.readyState===1)s.ws.send(JSON.stringify({type:'loading',count,total:seats.length}))
+ }
+ private canStart(){
+  const seats=[...this.seats]
+  return seats.length>=2&&seats.every(s=>s.ws.readyState===1)
+ }
+ private start(){
+  this.world=this.store.startFive([...this.seats],true)
+  this.changed()
+  this.deadline=Date.now()+90000
+  this.status()
+ }
+ abort(reason:string){
+  this.finished=true
+  this.changed()
+  this.tickets.clear()
+  for(const {ws} of this.seats)ws.close(4000,reason)
+ }
+ receive(s:Seat,m:ClientMessage){
+  if(!this.seats.has(s))return
+  s.lastSeen=Date.now()
+  const {peer}=s
+  if(m.type==='ping'||m.type==='stateAck'||m.type==='stateResync')return this.store.handle(peer,m)
+  if(m.type==='leave'){
+   this.tickets.delete(peer.token)
+   return s.ws.close(1000,'已退出')
+  }
+  if(!this.world){
+   if(m.type==='team'&&(m.team===0||m.team===1)&&s.team!==m.team&&[...this.seats].filter(x=>x.team===m.team).length<5){
+    s.team=m.team
+    this.status()
+   }
+   if(m.type==='start'&&s===this.seats.values().next().value&&this.canStart())this.start()
+   return
+  }
+  if(!this.running){
+   if(m.type==='battleReady'&&!s.ready){
+    s.ready=true
+    this.running=[...this.seats].every(x=>x.ready)
+    if(this.running)for(const seat of this.seats)this.claim(seat)
+    this.status()
+   }
+   return
+  }
+  if(!s.ready){
+   if(m.type==='battleReady'&&this.tickets.has(peer.token)){
+    this.claim(s)
+    this.store.pushStateNow(peer)
+   }
+   return
+  }
+  if(!allowed.has(m.type))return
+  if(m.type==='move'||m.type==='cast'||m.type==='attack'||m.type==='attackMove'||
+    m.type==='steer'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&(m.x!==0||m.y!==0)){
+   this.participants.add(peer.id)
+  }
+  this.store.handle(peer,m)
+ }
+ drop(seat:Seat){
+  if(!this.seats.delete(seat))return
+  const ticket=this.tickets.get(seat.peer.token)
+  if(ticket&&seat.ready)ticket.expires=Date.now()+graceMs
+  if(this.world)this.store.logout(seat.peer,this.running&&!this.finished&&this.tickets.size>0)
+  else this.store.forgetQueued(seat.peer)
+  if(this.finished)return
+  if(!this.world){this.status();return}
+  if(!this.running){this.abort('有人在加载时离开，请返回房间大厅');return}
+  const slot=this.world.players.get(seat.peer.id),hero=this.world.heroOf(seat.peer.id)
+  if(slot&&hero){
+   // A stand-in can fight but cannot spend the player's gold, skill
+   // points or draft choices while their ticket is valid.
+   slot.bot=!ticket
+   hero.player=false
+   hero._bot=true
+   if(hero.cannonState?.phase==='aim')this.world.cannonCancel(slot.peerId)
+  }
+ }
+ tick(now=Date.now()){
+  const world=this.world
+  if(!world||this.finished)return
+  if(!this.running){
+   if(now>this.deadline)this.abort('加载超时，请返回房间大厅')
+   return
+  }
+  for(const [key,r] of this.tickets){
+   if(now<r.expires)continue
+   this.tickets.delete(key)
+   const slot=world.players.get(r.id)
+   if(slot)slot.bot=true
+   const waiting=[...this.seats].find(s=>s.peer.id===r.id)
+   if(waiting)waiting.ws.close(4003,'重连时间已过')
+  }
+  if(!this.seats.size)return
+  if(world.time>=this.shop){equipBots(world);this.shop=world.time+1}
+  this.store.advance()
+  if(this.store.rooms.get(world.roomId)?.phase!=='ended')return
+  this.finished=true
+  this.tickets.clear()
+  for(const {peer,ws} of this.seats){
+   const result=finishChallenge(world,peer.id,world.roomId,10)
+   if(result&&ws.readyState===1){
+    result.participated=this.participants.has(peer.id)
+    ws.send(JSON.stringify({type:'result',result}))
+    ws.close(1000,'对局已结束')
+   }
+  }
+ }
+}

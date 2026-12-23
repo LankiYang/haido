@@ -1,0 +1,2497 @@
+{
+  "meta": {
+    "generatedBy": "tools/server/tools/extract-augments.ts",
+    "generatedAt": "2026-10-18T10:22:54.500Z",
+    "source": "site/lol-assets/bootstrap/game-fiora-fix-20261017.js",
+    "bundleBytes": 4553489,
+    "bundleFnv1aUtf16": "37f7cef1",
+    "sourceNote": "上面的 source / bundleBytes / bundleFnv1aUtf16 记录的是**本次抽取读入的原始版本**（抽取发生在改写之前）。⚠ 2026-10-20（R12-d）：为本地化 2 处绝对 CDN URL（resources.hanyue.io → 同源 /lol-assets/…），该路径下的 site/lol-assets/bootstrap/game-fiora-fix-20261017.js 已被有意改写，4553489 → 4553451 字节（−38，fnv1a 37f7cef1 → c7c8dfde）。原始副本见 _recon2/game-20261017.js 及同目录的 game-fiora-fix-20261017.js.bak-r12d（两者 md5 相同）。本文件所有偏移/锚点继续以原始版本为基准。",
+    "anchors": {
+      "literal": 2196224,
+      "pushOverextender": 2303768,
+      "pushTwo": 2304561,
+      "V1": 2194058,
+      "O9": 2192084,
+      "W9": 2195194,
+      "pg": 2554793,
+      "rarityCn": 4371460,
+      "rarityEn": 4371514,
+      "Xe": 1080799,
+      "Ka": 33726,
+      "mergeXeKa": 1814295
+    },
+    "literalCount": 142,
+    "pushedCount": 3,
+    "count": 145,
+    "rarityHistogram": {
+      "0": 46,
+      "1": 61,
+      "2": 38
+    },
+    "valuesKeyCount": 277,
+    "emptyValuesIds": [
+      "ARAM_InfernalSoul",
+      "ARAM_OceanSoul",
+      "ARAM_MountainSoul",
+      "ARAM_WindspeakersBlessing",
+      "WarlockJuicebox",
+      "Overloaded",
+      "LittleExtraHelp",
+      "SnapBack",
+      "ItsGoTime",
+      "ARAM_LightemUp"
+    ],
+    "missingIcons": [
+      "Overextender"
+    ],
+    "assetRoot": "site/lol-assets/r20260923-webp-fountain5000-1",
+    "notes": [
+      "目录 = `var Da` 字面量(142) + `Da.push({id:\"Overextender\"})`(+1) + `Da.push({id:\"ARAM_Purist_Caster\"},{id:\"ARAM_EtherealWeapon\"})`(+2) = 145；不排序、不改写，字面量顺序 + push 顺序即最终顺序（extract-augments.ts）。",
+      "145 条里 142 条在字面量内；push 段的对象里没有箭头函数，可安全 `new Function` 求值。",
+      "稀有度：0=白银/silver，1=黄金/gold，2=棱彩/prismatic（v6/oS/kA 三处同值表）。",
+      "`sourceKey` 有 GUID 形态取值（例 `\"{fb203aa3}\"`），**原样保留、未规范化**。",
+      "`Overextender` 是唯一缺 `sourceKey`/`rootSpell` 的条目，也是唯一 `icon` 为绝对 URL（CDN）的条目；本地 `assets/augments/overextender.png` 不存在（缺口，未伪造）。",
+      "`needsBinding` 由脚本派生：`needsBinding = id in V1`（20 条）；`bindingKind` 不在此文件，见 augment-bindings.json 的 `kinds`。",
+      "⚠ 施工图 R4b-spec.md §1.1 把第 10 个空 values 的 id 写作 `ARAM_LightEmUp`，bundle 里实际是 `ARAM_LightemUp`（小写 em）；集合本身相同。"
+    ]
+  },
+  "augments": [
+    {
+      "id": "ARAM_BluntForce",
+      "platformId": 1007,
+      "name": "大力",
+      "description": "获得20%攻击力。",
+      "tooltip": "获得20% () 攻击力。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_bluntforce.png",
+      "values": {
+        "ADAmp": 0.20000000298023224
+      },
+      "sourceKey": "{f6dc8b52}",
+      "rootSpell": "{e194dce1}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_WitchfulThinking",
+      "platformId": 1097,
+      "name": "巫师式思考",
+      "description": "获得法术强度。",
+      "tooltip": "获得法术强度。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_witchfulthinking.png",
+      "values": {
+        "APFlat": 70
+      },
+      "sourceKey": "{40171fa2}",
+      "rootSpell": "{783890ed}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Deft",
+      "platformId": 1022,
+      "name": "灵巧",
+      "description": "获得 60%攻击速度。",
+      "tooltip": "获得 60%攻击速度。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_deft.png",
+      "values": {
+        "AttackSpeed": 0.6000000238418579
+      },
+      "sourceKey": "{9ff1e41d}",
+      "rootSpell": "{9d61e8fd}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Goredrink",
+      "platformId": 1138,
+      "name": "渴血",
+      "description": "获得15%全能吸血。",
+      "tooltip": "获得15%全能吸血。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_goredrink.png",
+      "values": {
+        "Omnivamp": 0.15000000596046448
+      },
+      "sourceKey": "{c0b586e3}",
+      "rootSpell": "{ac1d03d5}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_MindtoMatter",
+      "platformId": 1056,
+      "name": "由心及物",
+      "description": "使你的最大生命值提升，数额相当于你一半的法力值。",
+      "tooltip": "获得生命值。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_mindtomatter.png",
+      "values": {
+        "ConvertCap": 99999
+      },
+      "sourceKey": "{213fba10}",
+      "rootSpell": "{4200df29}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_HeavyHitter",
+      "platformId": 1181,
+      "name": "重量级打击手",
+      "description": "你的攻击造成相当于你3.5%最大生命值的额外物理伤害。",
+      "tooltip": "你的攻击造成额外物理伤害。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_heavyhitter.png",
+      "values": {
+        "HealthPercent": 0.03500000014901161
+      },
+      "sourceKey": "{562b8faf}",
+      "rootSpell": "{f8948335}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ScopedWeapons",
+      "platformId": 1170,
+      "name": "万用瞄准镜",
+      "description": "获得攻击距离：近战 +75，远程 +50。",
+      "tooltip": "获得攻击距离。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_scopedweapons.png",
+      "values": {
+        "MeleeRangeIncrease": 75,
+        "RangedRangeIncrease": 50
+      },
+      "sourceKey": "{0794b599}",
+      "rootSpell": "{e14bbf75}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_InfernalSoul",
+      "platformId": 1046,
+      "name": "炼狱龙魂",
+      "description": "你获得炼狱龙魂，使用技能或攻击命中敌人时造成额外伤害。",
+      "tooltip": "你获得炼狱龙魂，使用技能或攻击命中敌人时造成额外伤害。\n\n已造成的伤害：",
+      "rarity": 0,
+      "icon": "assets/augments/aram_infernalsoul.png",
+      "values": {},
+      "sourceKey": "{9388a164}",
+      "rootSpell": "{abf4a409}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_OceanSoul",
+      "platformId": 1060,
+      "name": "海洋龙魂",
+      "description": "获得【海洋龙魂】，在对敌方英雄造成伤害后提供高额的生命和法力回复。",
+      "tooltip": "获得【海洋龙魂】，在对敌方英雄造成伤害后提供高额的生命和法力回复。\n\n已造成的治疗效果：",
+      "rarity": 0,
+      "icon": "assets/augments/aram_oceansoul.png",
+      "values": {},
+      "sourceKey": "{a39f899d}",
+      "rootSpell": "{c21f927d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_MountainSoul",
+      "platformId": 1057,
+      "name": "山脉龙魂",
+      "description": "你获得山脉龙魂，在脱离战斗之后获得一个持续一小段时间的护盾。",
+      "tooltip": "你获得【山脉龙魂】，在脱离战斗之后获得持续一小段时间的护盾值。\n\n已生成的护盾值总和：",
+      "rarity": 0,
+      "icon": "assets/augments/aram_mountainsoul.png",
+      "values": {},
+      "sourceKey": "{46373460}",
+      "rootSpell": "{f566d3a9}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_FirstAidKit",
+      "platformId": 1037,
+      "name": "急救用具",
+      "description": "获得20%治疗和护盾强度。",
+      "tooltip": "获得20%治疗和护盾强度。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_firstaidkit.png",
+      "values": {
+        "HealShieldAmp": 0.20000000298023224
+      },
+      "sourceKey": "{bda75ce8}",
+      "rootSpell": "{e9a778a3}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Homeguard",
+      "platformId": 1105,
+      "name": "家园卫士",
+      "description": "获得100%移动速度，在受到伤害后失效6秒。",
+      "tooltip": "获得100%移动速度，在受到伤害后失效6秒。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_homeguard.png",
+      "values": {
+        "MovementSpeed": 1,
+        "Duration": 10,
+        "DisableCooldown": 6
+      },
+      "sourceKey": "{c71dae90}",
+      "rootSpell": "{837206f3}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ItsCritical",
+      "platformId": 1047,
+      "name": "关键暴击",
+      "description": "获得50%暴击几率。",
+      "tooltip": "获得50%暴击几率。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_itscritical.png",
+      "values": {
+        "CritChance": 0.5
+      },
+      "sourceKey": "{75f5262b}",
+      "rootSpell": "{b2c93d35}",
+      "needsBinding": false
+    },
+    {
+      "id": "SnowballUpgrade",
+      "platformId": 1334,
+      "name": "升级：雪球",
+      "description": "雪球获得 50 技能急速；没有雪球时自动获得雪球，命中会造成范围伤害和减速。",
+      "tooltip": "你的雪球获得50技能急速。\n击中时会产生一片区域，使其中的敌人受到减速效果，以及在2秒的持续时间里每秒造成魔法伤害(总计魔法伤害)。",
+      "rarity": 1,
+      "icon": "assets/augments/snowballupgrade.png",
+      "values": {
+        "AbilityHaste": 50,
+        "BaseDamagePerSecond": 100,
+        "BaseDuration": 2,
+        "BaseSlowAmount": 0.5,
+        "APRatioPerSecond": 0.6000000238418579,
+        "TicksPerSecond": 4,
+        "CastDelay": 0.25,
+        "SlowPer100AP": 0.0006000000284984708,
+        "BonusADRatio": 1
+      },
+      "sourceKey": "{d73aac64}",
+      "rootSpell": "{be71142d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_TankEngine",
+      "platformId": 1353,
+      "name": "坦克引擎",
+      "description": "参与击杀获得1层，每层使最大生命值和体型增加5%。死亡后保留35%层数（向下取整）。",
+      "tooltip": "参与击杀时，获得一个层数，使你的体型增大5%并提升5%最大生命值。阵亡时损失65%层数。\n\n已获得生命值的总和：",
+      "rarity": 1,
+      "icon": "assets/augments/aram_tankengine.png",
+      "values": {
+        "SizeIncrement": 0.05000000074505806,
+        "MaxHPIncrement": 0.05000000074505806,
+        "PercentOfStacksLost": 0.6499999761581421
+      },
+      "sourceKey": "{947da5be}",
+      "rootSpell": "{38cb9fd5}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Perseverance",
+      "platformId": 1064,
+      "name": "坚韧",
+      "description": "获得巨幅提升的生命回复，这个数额会在低生命值时进一步提升。",
+      "tooltip": "获得1000%基础生命回复，在低于25%生命值时提升至2000%基础生命回复。\n\n已造成治疗效果的总和：",
+      "rarity": 1,
+      "icon": "assets/augments/aram_perseverance.png",
+      "values": {
+        "BaseRegen": 10,
+        "AmpedRegen": 20,
+        "AmpedHPThreshold": 0.25
+      },
+      "sourceKey": "{133403fb}",
+      "rootSpell": "{1ce8c241}",
+      "needsBinding": false
+    },
+    {
+      "id": "SoulEater",
+      "platformId": 1375,
+      "name": "吞噬灵魂",
+      "description": "定身一个敌方英雄时会提供20最大生命值。\n\n如果是你的第二个强化符文，会自带生命值。",
+      "tooltip": "定身一个敌方英雄时会提供20最大生命值。\n\n总生命值获取：\n如果是你的第二个强化符文，会自带生命值。",
+      "rarity": 1,
+      "icon": "assets/augments/souleater.png",
+      "values": {
+        "HealthGainPerStack": 20,
+        "SpellIDCD": 5
+      },
+      "sourceKey": "{e3e0a5aa}",
+      "rootSpell": "{eff3d949}",
+      "needsBinding": false
+    },
+    {
+      "id": "Vampirism",
+      "platformId": 1346,
+      "name": "吸血习性",
+      "description": "你不再能够被友军治疗或获得生命回复。获得25%全能吸血。",
+      "tooltip": "你不再能够被友军治疗或获得生命回复。获得25%全能吸血。",
+      "rarity": 1,
+      "icon": "assets/augments/vampirism.png",
+      "values": {
+        "OmniVamp": 0.25
+      },
+      "sourceKey": "{eda94f88}",
+      "rootSpell": "{5d351fd9}",
+      "needsBinding": false
+    },
+    {
+      "id": "CritNCast",
+      "platformId": 2024,
+      "name": "由暴生急",
+      "description": "获得相当于你40%暴击几率的技能急速。",
+      "tooltip": "获得技能急速(40%)。",
+      "rarity": 0,
+      "icon": "assets/augments/critncast.png",
+      "values": {
+        "CritToHasteConversion": 0.4000000059604645
+      },
+      "sourceKey": "{9d7e6653}",
+      "rootSpell": "{1fd7e665}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_SpinToWin",
+      "platformId": 1214,
+      "name": "旋转至胜",
+      "description": "旋转类技能获得30技能急速并造成30%额外伤害。当前网页已实现：盖伦E；不强化盖伦R。",
+      "tooltip": "已造成的伤害：",
+      "rarity": 0,
+      "icon": "assets/augments/aram_spintowin.png",
+      "values": {
+        "SpinHaste": 30
+      },
+      "sourceKey": "{5003b011}",
+      "rootSpell": "{00e527f5}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Goliath",
+      "platformId": 1041,
+      "name": "歌利亚巨人",
+      "description": "体型增大 50%，最大生命值提高 35%，适应之力提高 15%。",
+      "tooltip": "体型变大，获得35%生命值和15%适应之力。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_goliath.png",
+      "values": {
+        "SizeAmp": 0.5,
+        "HealthAmp": 0.3499999940395355,
+        "ADAmp": 0.15000000596046448,
+        "APAmp": 0.15000000596046448,
+        "AFAmp": 0.15000000596046448
+      },
+      "sourceKey": "{44760d14}",
+      "rootSpell": "{d10dedf3}",
+      "needsBinding": false
+    },
+    {
+      "id": "GlassCannon",
+      "platformId": 1325,
+      "name": "玻璃大炮",
+      "description": "最大生命值降低 30%；造成额外真实伤害：近战 25%，远程 15%。",
+      "tooltip": "已造成的伤害：",
+      "rarity": 2,
+      "icon": "assets/augments/glasscannon.png",
+      "values": {
+        "TrueDamagePerc": 0.25,
+        "HPReductionPerc": 0.30000001192092896,
+        "MaxLevel": 3,
+        "RangedTrueDamagePercDisplay": 0.15000000596046448
+      },
+      "sourceKey": "{ee0be02b}",
+      "rootSpell": "{5f69dfc1}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_JeweledGauntlet",
+      "platformId": 1048,
+      "name": "珠光护手",
+      "description": "你的技能可以造成暴击。\n\n获得 暴击几率。",
+      "tooltip": "你的技能可以造成暴击，造成145%总伤害。\n\n获得 暴击几率。\n\n额外伤害：",
+      "rarity": 2,
+      "icon": "assets/augments/aram_jeweledgauntlet.png",
+      "values": {
+        "CritDamage": 1.4500000476837158,
+        "CritChance": 0.25,
+        "CritConverRatio": 0.00044999999227002263
+      },
+      "sourceKey": "{75718734}",
+      "rootSpell": "{62f37933}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_SymphonyofWar",
+      "platformId": 1079,
+      "name": "战争交响乐",
+      "description": "获得致命节奏和征服者基石符文。",
+      "tooltip": "获得致命节奏和征服者基石符文。\n致命节奏 - 攻击英雄提供攻击速度，至多叠加6层。在6层时，你的攻击发射造成额外伤害的一个弩箭。\n征服者：攻击敌方英雄时提供适应之力层数。在达到12层后，将你的一部分伤害转化为等额的治疗效果。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_symphonyofwar.png",
+      "values": {
+        "MinAdaptivePerStack": 3,
+        "MaxAdaptivePerStack": 5.5,
+        "MaxStacks": 12,
+        "BuffDuration": 5,
+        "TimeUntilNextStackFromSameSpell": 5,
+        "HealingPercent": 0.10000000149011612,
+        "RangedHealingPercent": 0.07999999821186066,
+        "Duration": 6,
+        "RangeBonus": 50,
+        "PerCastIDLockout": 10,
+        "ASCap": 10,
+        "StackCap": 6
+      },
+      "sourceKey": "{69e75e2a}",
+      "rootSpell": "{a5034feb}",
+      "needsBinding": false
+    },
+    {
+      "id": "UltimateAwakening",
+      "platformId": 1349,
+      "name": "终极唤醒",
+      "description": "获得 30 终极技能急速；施放终极技能后刷新基础技能并获得 15 秒 300 基础技能急速（20 秒冷却）。",
+      "tooltip": "获得30终极技能急速。\n在施放你的终极技能后，刷新你的所有基础技能并获得持续15秒的300基础技能急速。(20秒冷却时间)",
+      "rarity": 2,
+      "icon": "assets/augments/ultimateawakening.png",
+      "values": {
+        "Cooldown": 20,
+        "AH": 30,
+        "AdditionalHaste": 300,
+        "BuffDuration": 15
+      },
+      "sourceKey": "{2d71ce12}",
+      "rootSpell": "{2cc00a6d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_UltimateRevolution",
+      "platformId": 1088,
+      "name": "终极刷新",
+      "description": "在施放终极技能后刷新你的终极技能(75秒冷却时间或阵亡时重置)。",
+      "tooltip": "在施放终极技能后刷新你的终极技能(75秒冷却时间或阵亡时重置)。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_ultimaterevolution.png",
+      "values": {
+        "Cooldown": 75
+      },
+      "sourceKey": "{d35edb08}",
+      "rootSpell": "{ecde02f1}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_BacktoBasics",
+      "platformId": 1004,
+      "name": "回归基本功",
+      "description": "基础技能伤害、治疗和护盾提高 35%，获得 70 技能急速，但无法使用终极技能。",
+      "tooltip": "你的终极技能已被封印。获得35%技能伤害、治疗效果、护盾和70技能急速。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_backtobasics.png",
+      "values": {
+        "DamageAmp": 0.3499999940395355,
+        "HealingAmp": 0.3499999940395355,
+        "ShieldingAmp": 0.3499999940395355,
+        "Haste": 70
+      },
+      "sourceKey": "{e8ee90c9}",
+      "rootSpell": "{8fe35115}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_MysticPunch",
+      "platformId": 1058,
+      "name": "秘术冲拳",
+      "description": "使你的各个技能的冷却时间缩减1.25秒。",
+      "tooltip": "使你的各个技能的冷却时间缩减1.25秒。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_mysticpunch.png",
+      "values": {
+        "CooldownRefund": 1.25,
+        "MinCDR": 0.5
+      },
+      "sourceKey": "{e753a0e7}",
+      "rootSpell": "{2b315a35}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_FanTheHammer",
+      "platformId": 1220,
+      "name": "连拨击锤",
+      "description": "攻击敌方英雄时发射 5 枚额外飞弹；网页适配为一次随距离提升的额外物理伤害。",
+      "tooltip": "在你攻击敌方英雄时，发射5个额外飞弹，每个造成物理伤害，基于移动的距离至多提升至50%。每个方向都有单独的8秒冷却时间。\n\n每个弹体都能暴击并且施加20%效能的附带攻击特效。\n\n已造成的伤害：",
+      "rarity": 2,
+      "icon": "assets/augments/aram_fanthehammer.png",
+      "values": {
+        "Cooldown": 8,
+        "AdditionalBolts": 5,
+        "OnHitRatio": 0.20000000298023224,
+        "MaxDamageAmp": 0.5,
+        "MaxDamageAmpDistance": 750
+      },
+      "sourceKey": "{adab7e9e}",
+      "rootSpell": "{66e41949}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Earthwake",
+      "platformId": 1027,
+      "name": "大地苏醒",
+      "description": "你的冲刺、闪烁或传送类技能会留下一条在0.75秒后爆炸的轨迹。",
+      "tooltip": "你的冲刺、跳跃、闪烁或传送类技能会留下一条在1秒后爆炸的轨迹，造成物理伤害。\n\n已造成伤害的总和：",
+      "rarity": 2,
+      "icon": "assets/augments/aram_earthwake.png",
+      "values": {
+        "ExplosionRadius": 300,
+        "ExplosionDelayTime": 0.75,
+        "APRatio": 0.6000000238418579,
+        "BonusADRatio": 1.25,
+        "PerwaveDamageCD": 1,
+        "MaxRange": 2000,
+        "MinionMod": 0.699999988079071
+      },
+      "sourceKey": "{21f004b0}",
+      "rootSpell": "{d4611a73}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_CantTouchThis",
+      "platformId": 1011,
+      "name": "你摸不到",
+      "description": "施放你的终极技能会使你进入短时间的免疫伤害状态。",
+      "tooltip": "施放你的终极技能会使你进入持续2秒的的免疫伤害状态(8秒冷却时间)。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_canttouchthis.png",
+      "values": {
+        "Cooldown": 8,
+        "InvulnDuration": 2
+      },
+      "sourceKey": "{3538805d}",
+      "rootSpell": "{6f5a5a7d}",
+      "needsBinding": false
+    },
+    {
+      "id": "InfiniteRecursion",
+      "platformId": 1388,
+      "name": "无限循环往复",
+      "description": "获得60技能急速，外加每次参与击杀3技能急速。",
+      "tooltip": "获得60技能急速，外加每次参与击杀3技能急速。\n\n当前技能急速：",
+      "rarity": 2,
+      "icon": "assets/augments/infiniterecursion.png",
+      "values": {
+        "HastePerStack": 3,
+        "StartingHaste": 60,
+        "MaxLevel": 1
+      },
+      "sourceKey": "{1b49653e}",
+      "rootSpell": "{112d8c31}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ScopiestWeapons",
+      "platformId": 1115,
+      "name": "最万用的瞄准镜",
+      "description": "获得攻击距离：近战 +250，远程 +150。",
+      "tooltip": "获得攻击距离。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_scopiestweapons.png",
+      "values": {
+        "MeleeRangeIncrease": 250,
+        "RangedRangeIncrease": 150
+      },
+      "sourceKey": "{21129c69}",
+      "rootSpell": "{7fa79d55}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_CourageoftheColossus",
+      "platformId": 1018,
+      "name": "巨像的勇气",
+      "description": "定身或缚地一个敌方英雄后获得护盾值。",
+      "tooltip": "定身或缚地一个敌方英雄后获得护盾值。\n\n已生成的护盾值：",
+      "rarity": 2,
+      "icon": "assets/augments/aram_courageofthecolossus.png",
+      "values": {
+        "HealthScalar": 0.03999999910593033,
+        "SpellIDCD": 5
+      },
+      "sourceKey": "{1c514af1}",
+      "rootSpell": "{1a268fc5}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_TapDancer",
+      "platformId": 1081,
+      "name": "踢踏舞",
+      "description": "你的攻击会为你提供移动速度。基于你的移动速度获得攻击速度。",
+      "tooltip": "你的攻击会为你提供10移动速度。获得攻击速度。\n\n这个增益可无限叠加并刷新，但有5秒的持续时间。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_tapdancer.png",
+      "values": {
+        "MSPerHit": 10,
+        "MSToASConversion": 0.0010000000474974513,
+        "MaxStack": 100,
+        "StackDuration": 5
+      },
+      "sourceKey": "{c3f00316}",
+      "rootSpell": "{e2364d3f}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_InfernalConduit",
+      "platformId": 1045,
+      "name": "炼狱导管",
+      "description": "你的技能会施加一层可叠加的灼烧，持续造成魔法伤害。\n\n你的灼烧效果会降低你各基础技能的冷却时间。",
+      "tooltip": "你的技能会施加一层可无限叠加的灼烧，在3秒的持续时间里每秒造成魔法伤害。\n\n你的所有灼烧效果会在对敌方英雄造成伤害时使你的各基础技能的冷却时间缩短0.08秒。\n\n已造成的伤害：",
+      "rarity": 2,
+      "icon": "assets/augments/aram_infernalconduit.png",
+      "values": {
+        "BleedDuration": 3,
+        "FlatCooldownRefundPerTick": 0.07999999821186066,
+        "ProcCooldown": 1
+      },
+      "sourceKey": "{a5fa55e3}",
+      "rootSpell": "{96e02c99}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_MasterofDuality",
+      "platformId": 1054,
+      "name": "物法皆修",
+      "description": "你的每次攻击为你提供可叠加的法术强度，并且你的每次技能在伤害敌人时为你提供可叠加的攻击力。",
+      "tooltip": "你的每次攻击为你提供可叠加的法术强度，并且你的每次技能在伤害敌人时为你提供可叠加的攻击力，\n\n这个增益可无限叠加并刷新，但有5秒的持续时间。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_masterofduality.png",
+      "values": {
+        "StackDuration": 5
+      },
+      "sourceKey": "{22615e43}",
+      "rootSpell": "{df34d54d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_GiantSlayer",
+      "platformId": 1195,
+      "name": "巨人杀手",
+      "description": "体型变小，获得移动速度，并基于敌方英雄体型大于你的程度获得额外伤害。",
+      "tooltip": "体型变小，获得20%移动速度，并基于敌方英雄体型大于你的程度造成10%到30%额外伤害。\n\n已造成的伤害：",
+      "rarity": 2,
+      "icon": "assets/augments/aram_giantslayer.png",
+      "values": {
+        "SizeMod": 0.25,
+        "MovespeedMod": 0.20000000298023224,
+        "SmallBonusDamage": 0.10000000149011612,
+        "MedBonusDamage": 0.15000000596046448,
+        "LargeBonusDamage": 0.25,
+        "XLargeBonusDamage": 0.30000001192092896
+      },
+      "sourceKey": "{d03f3853}",
+      "rootSpell": "{4115527d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Dashing",
+      "platformId": 1019,
+      "name": "全凭身法",
+      "description": "你的冲刺、跳跃、闪烁或传送类技能获得175技能急速。",
+      "tooltip": "你的冲刺、跳跃、闪烁或传送类技能获得175技能急速。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_dashing.png",
+      "values": {
+        "Haste": 175
+      },
+      "sourceKey": "{10c53630}",
+      "rootSpell": "{e35ac10f}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ThreadtheNeedle",
+      "platformId": 1084,
+      "name": "穿针引线",
+      "description": "获得 18% 护甲穿透和法术穿透。",
+      "tooltip": "获得18%护甲穿透和法术穿透。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_threadtheneedle.png",
+      "values": {
+        "PercentPen": 0.18000000715255737
+      },
+      "sourceKey": "{ca442578}",
+      "rootSpell": "{c2436f03}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Recursion",
+      "platformId": 1068,
+      "name": "循环往复",
+      "description": "获得60技能急速。",
+      "tooltip": "获得60技能急速。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_recursion.png",
+      "values": {
+        "AbilityHaste": 60
+      },
+      "sourceKey": "{75d582ec}",
+      "rootSpell": "{0b61e4a7}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_BreadAndButter",
+      "platformId": 1103,
+      "name": "面包和黄油",
+      "description": "Q技能获得100技能急速。",
+      "tooltip": "Q技能获得100技能急速。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_breadandbutter.png",
+      "values": {
+        "QAbilityHaste": 100,
+        "QReducedAbilityHaste": 100
+      },
+      "sourceKey": "{0e7291dd}",
+      "rootSpell": "{4160a3fd}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_BreadAndJam",
+      "platformId": 1150,
+      "name": "面包和果酱",
+      "description": "W技能获得100技能急速。",
+      "tooltip": "W技能获得100技能急速。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_breadandjam.png",
+      "values": {
+        "WAbilityHaste": 100
+      },
+      "sourceKey": "{d6a13ab1}",
+      "rootSpell": "{f19c7005}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_BreadAndCheese",
+      "platformId": 1151,
+      "name": "面包和奶酪",
+      "description": "E技能获得100技能急速。",
+      "tooltip": "E技能获得100技能急速。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_breadandcheese.png",
+      "values": {
+        "EAbilityHaste": 100
+      },
+      "sourceKey": "{eb371f86}",
+      "rootSpell": "{7de9af69}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_CelestialBody",
+      "platformId": 1013,
+      "name": "星界躯体",
+      "description": "获得1500生命值，但造成的伤害降低10%。",
+      "tooltip": "获得1500生命值，但造成的伤害降低10%。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_celestialbody.png",
+      "values": {
+        "Health": 1500,
+        "DamageReduction": 0.10000000149011612
+      },
+      "sourceKey": "{9acb2996}",
+      "rootSpell": "{38fa5617}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Marksmage",
+      "platformId": 1129,
+      "name": "神射法师",
+      "description": "普攻额外造成相当于75%法术强度的物理伤害。",
+      "tooltip": "普攻额外造成相当于75%法术强度的物理伤害。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_marksmage.png",
+      "values": {
+        "APRatio": 0.75
+      },
+      "sourceKey": "{e5e51dbc}",
+      "rootSpell": "{2c4b31bf}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Eureka",
+      "platformId": 1030,
+      "name": "尤里卡",
+      "description": "获得相当于30%法术强度的技能急速。",
+      "tooltip": "获得相当于30%法术强度的技能急速。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_eureka.png",
+      "values": {
+        "APToHasteConversion": 0.30000001192092896
+      },
+      "sourceKey": "{54c98e67}",
+      "rootSpell": "{e86a54d9}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_WithHaste",
+      "platformId": 1098,
+      "name": "急急小子",
+      "description": "获得移动速度，数额相当于70%的技能急速。",
+      "tooltip": "获得移动速度，数额相当于70%的技能急速。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_withhaste.png",
+      "values": {
+        "AbilityHasteToMSConversion": 0.699999988079071
+      },
+      "sourceKey": "{71faa447}",
+      "rootSpell": "{88239155}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_LegDay",
+      "platformId": 1305,
+      "name": "练腿日",
+      "description": "获得50移动速度和40%减速抗性。",
+      "tooltip": "获得50移动速度和40%减速抗性。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_legday.png",
+      "values": {
+        "MovementSpeed": 50,
+        "SlowResist": 0.4000000059604645
+      },
+      "sourceKey": "{0000308a}",
+      "rootSpell": "{82675e65}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ScopierWeapons",
+      "platformId": 1071,
+      "name": "更万用的瞄准镜",
+      "description": "获得攻击距离：近战+150，远程+100。",
+      "tooltip": "获得攻击距离：近战+150，远程+100。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_scopierweapons.png",
+      "values": {
+        "MeleeRangeIncrease": 150,
+        "RangedRangeIncrease": 100
+      },
+      "sourceKey": "{35a8acf0}",
+      "rootSpell": "{041b61d5}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_GetExcited",
+      "platformId": 1322,
+      "name": "罪恶快感",
+      "description": "参与击杀后，获得持续4秒的15%攻击速度和100%移动速度。",
+      "tooltip": "参与击杀后，获得持续4秒的15%攻击速度和100%移动速度。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_getexcited.png",
+      "values": {
+        "BuffDuration": 4,
+        "ASBuff": 0.15000000596046448,
+        "MSBuff": 1,
+        "MaxLevel": 2
+      },
+      "sourceKey": "{4ce8d18e}",
+      "rootSpell": "{6f703849}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_SoulSiphon",
+      "platformId": 1077,
+      "name": "灵魂虹吸",
+      "description": "获得25%暴击几率。暴击对英雄造成伤害的12%治疗自身。",
+      "tooltip": "获得25%暴击几率。暴击对英雄造成伤害的12%治疗自身。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_soulsiphon.png",
+      "values": {
+        "HealPercentage": 0.11999999731779099,
+        "CritChance": 0.25
+      },
+      "sourceKey": "{0a1826aa}",
+      "rootSpell": "{e02141cd}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_TankItOrLeaveIt",
+      "platformId": 1080,
+      "name": "会心防御",
+      "description": "获得25%暴击几率。受到非真实伤害时，按暴击几率（最高50%）使该次伤害降低20%。",
+      "tooltip": "获得25%暴击几率。受到非真实伤害时，按暴击几率（最高50%）使该次伤害降低20%。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_tankitorleaveit.png",
+      "values": {
+        "DamageReduction": 0.20000000298023224,
+        "CritChance": 0.25,
+        "MaxChance": 0.5,
+        "SpellIDCD": 5
+      },
+      "sourceKey": "{1b0c8022}",
+      "rootSpell": "{0746f867}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_DawnbringersResolve",
+      "platformId": 1020,
+      "name": "黎明使者的坚决",
+      "description": "低于50%生命值时，在3秒内回复30%最大生命值，45秒冷却，阵亡重置。",
+      "tooltip": "低于50%生命值时，在3秒内回复30%最大生命值，45秒冷却，阵亡重置。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_dawnbringersresolve.png",
+      "values": {
+        "HealthThreshold": 0.5,
+        "HealAmount": 0.30000001192092896,
+        "Duration": 3,
+        "Cooldown": 45
+      },
+      "sourceKey": "{af7fee56}",
+      "rootSpell": "{dc8a2f93}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_PhenomenalEvil",
+      "platformId": 1390,
+      "name": "超凡邪恶",
+      "description": "技能伤害命中英雄永久获得1法强，每秒至多触发一次，同次施法对同一目标3秒内至多触发一次。作为第二个强化时额外获得40法强。",
+      "tooltip": "技能伤害命中英雄永久获得1法强，每秒至多触发一次，同次施法对同一目标3秒内至多触发一次。作为第二个强化时额外获得40法强。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_phenomenalevil.png",
+      "values": {
+        "ProcCooldown": 1,
+        "StartingAPIfSecondAugment": 40,
+        "APPerProc": 1,
+        "SpellIDCD": 3
+      },
+      "sourceKey": "{ba5b3847}",
+      "rootSpell": "{394a72c9}",
+      "needsBinding": false
+    },
+    {
+      "id": "CriticalRhythm",
+      "platformId": 1328,
+      "name": "暴击律动",
+      "description": "获得25%暴击几率。普攻暴击命中英雄获得6%攻击速度，最多10层，持续6秒。",
+      "tooltip": "获得25%暴击几率。普攻暴击命中英雄获得6%攻击速度，最多10层，持续6秒。",
+      "rarity": 1,
+      "icon": "assets/augments/criticalrhythm.png",
+      "values": {
+        "ASPerStack": 0.05999999865889549,
+        "CritChance": 0.25,
+        "MaxStack": 10,
+        "BuffDuration": 6,
+        "MaxLevel": 2,
+        "Cooldown": 4
+      },
+      "sourceKey": "{8beac99b}",
+      "rootSpell": "{571137d5}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Erosion",
+      "platformId": 1028,
+      "name": "侵蚀",
+      "description": "对英雄造成伤害叠加1.5%护甲和魔抗击碎，最多20层，持续4秒。",
+      "tooltip": "对英雄造成伤害叠加1.5%护甲和魔抗击碎，最多20层，持续4秒。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_erosion.png",
+      "values": {
+        "Shred": 0.014999999664723873,
+        "ShredDuration": 4,
+        "MaxStacks": 20
+      },
+      "sourceKey": "{46d6274d}",
+      "rootSpell": "{8da9755d}",
+      "needsBinding": false
+    },
+    {
+      "id": "Donation",
+      "platformId": 1384,
+      "name": "捐赠",
+      "description": "立即获得1750金币。",
+      "tooltip": "立即获得1750金币。",
+      "rarity": 1,
+      "icon": "assets/augments/donation.png",
+      "values": {
+        "GoldAmount": 1750,
+        "IncFrequency": 10,
+        "MaxLevel": 1
+      },
+      "sourceKey": "{f496ae34}",
+      "rootSpell": "{ba36d3c3}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ADAPt",
+      "platformId": 1205,
+      "name": "物理转魔法",
+      "description": "将额外攻击力按1:1.66666转为法术强度，并获得15%法强。不能与魔法转物理同时选择。",
+      "tooltip": "将额外攻击力按1:1.66666转为法术强度，并获得15%法强。不能与魔法转物理同时选择。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_adapt.png",
+      "values": {
+        "ConversionRate": 1.666659951210022,
+        "InverseRate": 0.6000000238418579,
+        "APAmp": 0.15000000596046448
+      },
+      "sourceKey": "{58642ecc}",
+      "rootSpell": "{12800b9f}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_escAPADe",
+      "platformId": 1206,
+      "name": "魔法转物理",
+      "description": "将法术强度按1:0.6转为额外攻击力，并获得15%攻击力。不能与物理转魔法同时选择。",
+      "tooltip": "将法术强度按1:0.6转为额外攻击力，并获得15%攻击力。不能与物理转魔法同时选择。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_escapade.png",
+      "values": {
+        "ConversionRate": 0.6000000238418579,
+        "InverseRate": 1.666659951210022,
+        "ADAmp": 0.15000000596046448
+      },
+      "sourceKey": "{e3742388}",
+      "rootSpell": "{f0e00169}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Archmage",
+      "platformId": 2087,
+      "name": "大法师",
+      "description": "施放一个英雄技能后，随机一个其他正在冷却的英雄技能返还30%原始冷却时间。",
+      "tooltip": "施放一个英雄技能后，随机一个其他正在冷却的英雄技能返还30%原始冷却时间。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_archmage.png",
+      "values": {
+        "RefundPercent": 0.30000001192092896
+      },
+      "sourceKey": "{36879a62}",
+      "rootSpell": "{81756c91}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_BigBrain",
+      "platformId": 1180,
+      "name": "超强大脑",
+      "description": "获得相当于300%法术强度的护盾；护盾耗尽70秒后或复活时重新生成。",
+      "tooltip": "获得相当于300%法术强度的护盾；护盾耗尽70秒后或复活时重新生成。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_bigbrain.png",
+      "values": {
+        "ShieldBase": 3,
+        "APRatio": 3,
+        "AP": 1
+      },
+      "sourceKey": "{3300751e}",
+      "rootSpell": "{75ae6795}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_DiveBomber",
+      "platformId": 1025,
+      "name": "俯冲轰炸",
+      "description": "阵亡时在周围500范围引爆，对敌方英雄造成相当于自身20%最大生命值的真实伤害。",
+      "tooltip": "阵亡时在周围500范围引爆，对敌方英雄造成相当于自身20%最大生命值的真实伤害。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_divebomber.png",
+      "values": {
+        "ExplosionRadius": 500,
+        "PercentMaxHPDamage": 0.20000000298023224
+      },
+      "sourceKey": "{ef55818d}",
+      "rootSpell": "{83c586fd}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_DontBlink",
+      "platformId": 1026,
+      "name": "唯快不破",
+      "description": "每比敌方英雄多10移动速度，对其造成的伤害提升1%。",
+      "tooltip": "每比敌方英雄多10移动速度，对其造成的伤害提升1%。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_dontblink.png",
+      "values": {
+        "BonusDamagePerMSDifference": 0.0010000000474974513
+      },
+      "sourceKey": "{b0a98253}",
+      "rootSpell": "{ad61ddd9}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Firebrand",
+      "platformId": 1036,
+      "name": "火上浇油",
+      "description": "普攻命中英雄叠加灼烧，每层在5秒内造成其2%最大生命值的魔法伤害；可无限叠层，重新命中刷新持续时间。",
+      "tooltip": "普攻命中英雄叠加灼烧，每层在5秒内造成其2%最大生命值的魔法伤害；可无限叠层，重新命中刷新持续时间。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_firebrand.png",
+      "values": {
+        "PercentMaxHPDamagePer5Seconds": 0.019999999552965164,
+        "BleedDuration": 5
+      },
+      "sourceKey": "{a9d8fc85}",
+      "rootSpell": "{2b1e215d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ItsKillingTime",
+      "platformId": 1211,
+      "name": "杀戮时间到了",
+      "description": "施放终极技能后标记敌方英雄5秒，储存对其造成伤害的40%，结束时引爆，8秒冷却。",
+      "tooltip": "施放终极技能后标记敌方英雄5秒，储存对其造成伤害的40%，结束时引爆，8秒冷却。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_itskillingtime.png",
+      "values": {
+        "MarkDuration": 5,
+        "Cooldown": 8,
+        "DamageStorePercentage": 0.4000000059604645,
+        "VFXHighDamageThreshold": 500
+      },
+      "sourceKey": "{00d95917}",
+      "rootSpell": "{cae2a851}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_MadScientist",
+      "platformId": 1053,
+      "name": "科学狂人",
+      "description": "选择时和每次复活时随机变化：大体型获得30%攻击力和法强、20%生命；小体型获得70技能急速、40%移速。",
+      "tooltip": "选择时和每次复活时随机变化：大体型获得30%攻击力和法强、20%生命；小体型获得70技能急速、40%移速。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_madscientist.png",
+      "values": {
+        "ADAmp": 0.30000001192092896,
+        "APAmp": 0.30000001192092896,
+        "HealthAmp": 0.20000000298023224,
+        "MovespeedAmp": 0.4000000059604645,
+        "Haste": 70,
+        "SizeAmp": 0.4000000059604645
+      },
+      "sourceKey": "{b32b4f00}",
+      "rootSpell": "{0ea877dd}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_MagicMissile",
+      "platformId": 1133,
+      "name": "魔法飞弹",
+      "description": "技能命中英雄时发射3枚追踪飞弹，每枚造成目标0.334%至1%最大生命值的真实伤害，随距离提升，6秒冷却。",
+      "tooltip": "技能命中英雄时发射3枚追踪飞弹，每枚造成目标0.334%至1%最大生命值的真实伤害，随距离提升，6秒冷却。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_magicmissile.png",
+      "values": {
+        "NumberOfMissiles": 3,
+        "MaxHealthDamagePerMissile": 0.0033400000538676977,
+        "Cooldown": 6,
+        "MaxRangeThreshold": 1000,
+        "MaxHealthDamageTooltip": 1
+      },
+      "sourceKey": "{95517211}",
+      "rootSpell": "{e702115d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_OutlawsGrit",
+      "platformId": 1063,
+      "name": "狂徒豪气",
+      "description": "冲刺或闪现后获得12护甲和魔抗，最多5层，持续15秒。",
+      "tooltip": "冲刺或闪现后获得12护甲和魔抗，最多5层，持续15秒。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_outlawsgrit.png",
+      "values": {
+        "MaxStacks": 5,
+        "ResistsPerStack": 12,
+        "Refresh": 15
+      },
+      "sourceKey": "{ad06dbe5}",
+      "rootSpell": "{19b8590d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Quest_SteelYourHeart",
+      "platformId": 1152,
+      "name": "钢化你心",
+      "description": "任务：持有心之钢且已累计至少300永久生命值。奖励：将心之钢已累计永久生命值变为3倍，只触发一次。",
+      "tooltip": "任务：持有心之钢且已累计至少300永久生命值。奖励：将心之钢已累计永久生命值变为3倍，只触发一次。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_quest_steelyourheart.png",
+      "values": {
+        "StackThreshold": 300,
+        "StackMultiplication": 3
+      },
+      "sourceKey": "{b4f2f863}",
+      "rootSpell": "{093950f1}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ShadowRunner",
+      "platformId": 1073,
+      "name": "暗影疾奔",
+      "description": "冲刺或闪现后获得300移动速度，持续2秒。",
+      "tooltip": "冲刺或闪现后获得300移动速度，持续2秒。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_shadowrunner.png",
+      "values": {
+        "MSAmount": 300,
+        "BuffDuration": 2
+      },
+      "sourceKey": "{7c1bea9a}",
+      "rootSpell": "{03eb6999}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_SkilledSniper",
+      "platformId": 1113,
+      "name": "老练狙神",
+      "description": "非终极技能从600范围外命中英雄，返还80%原始冷却；持续伤害返还65%，同次施法不重复返还。",
+      "tooltip": "非终极技能从600范围外命中英雄，返还80%原始冷却；持续伤害返还65%，同次施法不重复返还。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_skilledsniper.png",
+      "values": {
+        "SnipeDistance": 600,
+        "ReducedCooldownPercent": 0.800000011920929,
+        "PeriodicReductionAmount": 0.6499999761581421
+      },
+      "sourceKey": "{460e0ccb}",
+      "rootSpell": "{d57b0c89}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_SlapAround",
+      "platformId": 1136,
+      "name": "扇巴掌",
+      "description": "定身英雄获得10适应之力，同次施法5秒内仅获得一次。阵亡损失50%的累积加成。",
+      "tooltip": "定身英雄获得10适应之力，同次施法5秒内仅获得一次。阵亡损失50%的累积加成。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_slaparound.png",
+      "values": {
+        "AdaptiveForce": 10,
+        "SpellIDCD": 5,
+        "PercentOfStacksLost": 0.5
+      },
+      "sourceKey": "{fbeee1af}",
+      "rootSpell": "{eb8a8fa1}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_SpiritualPurification",
+      "platformId": 1345,
+      "name": "心灵净化",
+      "description": "参与击杀时，以阵亡敌人为中心产生500范围爆炸，对其他敌方英雄造成其15%当前生命值魔法伤害，并减速60%，持续1.5秒。",
+      "tooltip": "参与击杀时，以阵亡敌人为中心产生500范围爆炸，对其他敌方英雄造成其15%当前生命值魔法伤害，并减速60%，持续1.5秒。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_spiritualpurification.png",
+      "values": {
+        "SlowAmount": 0.6000000238418579,
+        "SlowDuration": 1.5,
+        "AoERadius": 500,
+        "PercentCurrentHealthDamage": 0.15000000596046448
+      },
+      "sourceKey": "{583c580c}",
+      "rootSpell": "{ffb87227}",
+      "needsBinding": false
+    },
+    {
+      "id": "VeilOfWarding",
+      "platformId": 1034,
+      "name": "防护面纱",
+      "description": "每30秒获得一次法术护盾，阻挡下一个敌方技能。",
+      "tooltip": "每30秒获得一次法术护盾，阻挡下一个敌方技能。",
+      "rarity": 0,
+      "icon": "assets/augments/veilofwarding.png",
+      "values": {
+        "ShieldDuration": 2500,
+        "Cooldown": 30,
+        "MaxLevel": 2
+      },
+      "sourceKey": "{37084417}",
+      "rootSpell": "{014afaad}",
+      "needsBinding": false
+    },
+    {
+      "id": "Adamant",
+      "platformId": 1327,
+      "name": "坚若磐石",
+      "description": "定身英雄获得10护甲和魔抗，最多10层，持续10秒；同次施法5秒内只叠一次。",
+      "tooltip": "定身英雄获得10护甲和魔抗，最多10层，持续10秒；同次施法5秒内只叠一次。",
+      "rarity": 0,
+      "icon": "assets/augments/adamant.png",
+      "values": {
+        "Resists": 10,
+        "SpellIDCD": 5,
+        "MaxStacks": 10,
+        "AugDuration": 10,
+        "MaxLevel": 2
+      },
+      "sourceKey": "{e13c17aa}",
+      "rootSpell": "{a8b3ec61}",
+      "needsBinding": false
+    },
+    {
+      "id": "EscapePlan",
+      "platformId": 1333,
+      "name": "逃跑计划",
+      "description": "生命值降至35%以下时获得65%最大生命值护盾、150%移动速度并缩小，均在5秒内衰减；75秒冷却。",
+      "tooltip": "生命值降至35%以下时获得65%最大生命值护盾、150%移动速度并缩小，均在5秒内衰减；75秒冷却。",
+      "rarity": 0,
+      "icon": "assets/augments/escapeplan.png",
+      "values": {
+        "SizeMod": 0.20000000298023224,
+        "Duration": 5,
+        "MovespeedModEnhanced": 1.5,
+        "Cooldown": 75,
+        "HealthThreshold": 0.3499999940395355,
+        "ShieldRatio": 0.6499999761581421,
+        "MaxLevel": 1
+      },
+      "sourceKey": "{d045a276}",
+      "rootSpell": "{f4bb32bb}",
+      "needsBinding": false
+    },
+    {
+      "id": "FinalForm",
+      "platformId": 1344,
+      "name": "最终形态",
+      "description": "施放终极技能后获得50%最大生命值护盾、20%全能吸血和30%移速，持续10秒，20秒冷却。",
+      "tooltip": "施放终极技能后获得50%最大生命值护盾、20%全能吸血和30%移速，持续10秒，20秒冷却。",
+      "rarity": 2,
+      "icon": "assets/augments/finalform.png",
+      "values": {
+        "MaxHealthShield": 0.5,
+        "OmniVamp": 0.20000000298023224,
+        "MSBonus": 0.30000001192092896,
+        "AugDuration": 10,
+        "Cooldown": 20,
+        "MaxLevel": 2
+      },
+      "sourceKey": "{90bcba44}",
+      "rootSpell": "{66651199}",
+      "needsBinding": false
+    },
+    {
+      "id": "SwiftAndSafe",
+      "platformId": 1315,
+      "name": "快中求稳",
+      "description": "冲刺或闪现后获得相当于26%法强加65%攻击力的护盾，持续2秒，5秒冷却。",
+      "tooltip": "冲刺或闪现后获得相当于26%法强加65%攻击力的护盾，持续2秒，5秒冷却。",
+      "rarity": 0,
+      "icon": "assets/augments/swiftandsafe.png",
+      "values": {
+        "Cooldown": 5,
+        "APPercent": 0.25999999046325684,
+        "ADPercent": 0.6499999761581421,
+        "ShieldDuration": 2
+      },
+      "sourceKey": "{57e14d17}",
+      "rootSpell": "{05f7cd3d}",
+      "needsBinding": false
+    },
+    {
+      "id": "KillSecured",
+      "platformId": 2026,
+      "name": "杀意翻涌",
+      "description": "朝40%生命值以下的敌方英雄移动时，获得60%额外移动速度。",
+      "tooltip": "朝40%生命值以下的敌方英雄移动时，获得60%额外移动速度。",
+      "rarity": 0,
+      "icon": "assets/augments/killsecured.png",
+      "values": {
+        "MovementSpeed": 0.6000000238418579,
+        "HealthThreshold": 0.4000000059604645,
+        "MaxLevel": 1
+      },
+      "sourceKey": "{b62009f9}",
+      "rootSpell": "{7fcc6375}",
+      "needsBinding": false
+    },
+    {
+      "id": "ShrinkEngine",
+      "platformId": 1373,
+      "name": "缩小引擎",
+      "description": "参与击杀后每层缩小4%、获得8技能急速和1%移速，最小体型20%；阵亡损失65%层数。",
+      "tooltip": "参与击杀后每层缩小4%、获得8技能急速和1%移速，最小体型20%；阵亡损失65%层数。",
+      "rarity": 1,
+      "icon": "assets/augments/shrinkengine.png",
+      "values": {
+        "SizeReductionPerStack": 0.03999999910593033,
+        "MoveSpeedAmpPerStack": 0.009999999776482582,
+        "MinSize": 20,
+        "PercentOfStacksLost": 0.6499999761581421,
+        "HastePerStack": 8,
+        "MaxLevel": 2
+      },
+      "sourceKey": "{445cff31}",
+      "rootSpell": "{327bf81d}",
+      "needsBinding": false
+    },
+    {
+      "id": "SkipTheBasics",
+      "platformId": 2118,
+      "name": "大招工具人",
+      "description": "获得100技能急速。所有技能急速只作用于终极技能，效果提高50%；不影响亚索固定机制。",
+      "tooltip": "获得100技能急速。所有技能急速只作用于终极技能，效果提高50%；不影响亚索固定机制。",
+      "rarity": 2,
+      "icon": "assets/augments/skipthebasics.png",
+      "values": {
+        "Haste": 100,
+        "BasicHaste": 0.5
+      },
+      "sourceKey": "{01b92853}",
+      "rootSpell": "{d07e0631}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Flashy",
+      "platformId": 1116,
+      "name": "闪现向前",
+      "description": "闪现具有3层充能，两次使用之间冷却2秒；耗掉第一层起120秒后恢复全部充能。",
+      "tooltip": "闪现具有3层充能，两次使用之间冷却2秒；耗掉第一层起120秒后恢复全部充能。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_flashy.png",
+      "values": {
+        "FlashCooldown": 2,
+        "FlashAmmoTooltip": 3,
+        "AmmoRechargeTime": 120
+      },
+      "sourceKey": "{39ed283d}",
+      "rootSpell": "{ea21ee3d}",
+      "needsBinding": false
+    },
+    {
+      "id": "Flash2",
+      "platformId": 1348,
+      "name": "闪闪现现",
+      "description": "获得第二个闪现并获得70召唤师技能急速；新闪现基础冷却60秒。",
+      "tooltip": "获得第二个闪现并获得70召唤师技能急速；新闪现基础冷却60秒。",
+      "rarity": 0,
+      "icon": "assets/augments/flash2.png",
+      "values": {
+        "Cooldown": 60,
+        "SummonerHaste": 70
+      },
+      "sourceKey": "{6399b5d2}",
+      "rootSpell": "{be5ac283}",
+      "needsBinding": false
+    },
+    {
+      "id": "GoldenSnowball",
+      "platformId": 1392,
+      "name": "神圣雪球",
+      "description": "雪球获得100技能急速，冲刺后免疫伤害1.5秒；没有雪球则获得雪球。",
+      "tooltip": "雪球获得100技能急速，冲刺后免疫伤害1.5秒；没有雪球则获得雪球。",
+      "rarity": 2,
+      "icon": "assets/augments/goldensnowball.png",
+      "values": {
+        "InvulnerabilityDuration": 1.5,
+        "Haste": 100
+      },
+      "sourceKey": "{46bd7339}",
+      "rootSpell": "{93c5de85}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Snowday",
+      "platformId": 2088,
+      "name": "下雪天",
+      "description": "雪球获得100技能急速；命中造成额外一倍雪球伤害，没有雪球则获得雪球。",
+      "tooltip": "雪球获得100技能急速；命中造成额外一倍雪球伤害，没有雪球则获得雪球。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_snowday.png",
+      "values": {
+        "AH": 100,
+        "DamageAmp": 1
+      },
+      "sourceKey": "{93e88e43}",
+      "rootSpell": "{53877bbd}",
+      "needsBinding": false
+    },
+    {
+      "id": "BiggestSnowballEver",
+      "platformId": 1329,
+      "name": "史上最大雪球",
+      "description": "雪球获得100技能急速，体型变大并穿过小兵；命中英雄额外造成60%法强加100%额外攻击力伤害，击飞0.75秒并减速20%持续2秒。",
+      "tooltip": "雪球获得100技能急速，体型变大并穿过小兵；命中英雄额外造成60%法强加100%额外攻击力伤害，击飞0.75秒并减速20%持续2秒。",
+      "rarity": 2,
+      "icon": "assets/augments/biggestsnowballever.png",
+      "values": {
+        "MoveSpeedMod": -0.20000000298023224,
+        "SlowDuration": 2,
+        "KnockUpDuration": 0.75,
+        "Haste": 100,
+        "MoveSpeedModTooltip": 0.20000000298023224,
+        "APRatio": 0.6000000238418579,
+        "bADRatio": 1
+      },
+      "sourceKey": "{4b2898f9}",
+      "rootSpell": "{b51e1db5}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Juiced",
+      "platformId": 2016,
+      "name": "注魔",
+      "description": "普攻消耗2.5%当前法力，造成4.5%最大法力的魔法伤害，这次额外伤害可以暴击。",
+      "tooltip": "普攻消耗2.5%当前法力，造成4.5%最大法力的魔法伤害，这次额外伤害可以暴击。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_juiced.png",
+      "values": {
+        "ManaPercentReduction": 0.02500000037252903,
+        "ManaPercentDamagePercent": 0.04500000178813934,
+        "MaxLevel": 2,
+        "MaxLevelManaSpendThreshold": 300,
+        "MaxLevelPerTriggerDamageAmp": 0.10000000149011612
+      },
+      "sourceKey": "{142f2464}",
+      "rootSpell": "{b0ef2279}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_IceCold",
+      "platformId": 1044,
+      "name": "冰寒",
+      "description": "对英雄施加减速后，额外降低75移动速度，持续1秒。",
+      "tooltip": "对英雄施加减速后，额外降低75移动速度，持续1秒。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_icecold.png",
+      "values": {
+        "ExtraSlowAmount": 75,
+        "SlowDuration": 1
+      },
+      "sourceKey": "{d6733fdd}",
+      "rootSpell": "{4e7cae7d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_AllForYou",
+      "platformId": 1141,
+      "name": "全心为你",
+      "description": "对友方英雄提供的治疗和护盾提升30%，不强化对自己的效果。",
+      "tooltip": "对友方英雄提供的治疗和护盾提升30%，不强化对自己的效果。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_allforyou.png",
+      "values": {
+        "HealShieldAmp": 0.30000001192092896
+      },
+      "sourceKey": "{183cd165}",
+      "rootSpell": "{3c2d5e6d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_CriticalHealing",
+      "platformId": 1118,
+      "name": "会心治疗",
+      "description": "获得25%暴击几率。治疗和护盾可以暴击，数额提高40%；同一次施法使用相同的暴击判定。",
+      "tooltip": "获得25%暴击几率。治疗和护盾可以暴击，数额提高40%；同一次施法使用相同的暴击判定。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_criticalhealing.png",
+      "values": {
+        "CritHeal": 0.4000000059604645,
+        "CritChance": 0.25,
+        "SpellIDCD": 5,
+        "CriticalMissleTriggerRange": 550
+      },
+      "sourceKey": "{37922fcd}",
+      "rootSpell": "{b466681d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_CircleofDeath",
+      "platformId": 1015,
+      "name": "死亡之环",
+      "description": "有效治疗和生命回复会对1000范围内最近的敌方英雄造成等于有效治疗量70%的魔法伤害。过量治疗不触发。",
+      "tooltip": "有效治疗和生命回复会对1000范围内最近的敌方英雄造成等于有效治疗量70%的魔法伤害。过量治疗不触发。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_circleofdeath.png",
+      "values": {
+        "HealToDamageConversion": 0.699999988079071,
+        "DamageRange": 1000
+      },
+      "sourceKey": "{2328a3a1}",
+      "rootSpell": "{6fe19a85}",
+      "needsBinding": false
+    },
+    {
+      "id": "Equilibrium",
+      "platformId": 2082,
+      "name": "我们的治疗",
+      "description": "1000范围内其他英雄获得有效治疗时，你获得其治疗量的15%；如果是敌方英雄，则获得30%。同一条治疗连锁不会重复反馈。",
+      "tooltip": "1000范围内其他英雄获得有效治疗时，你获得其治疗量的15%；如果是敌方英雄，则获得30%。同一条治疗连锁不会重复反馈。",
+      "rarity": 1,
+      "icon": "assets/augments/equilibrium.png",
+      "values": {
+        "AllyHealingRatio": 0.15000000596046448,
+        "EnemyHealingRatio": 0.30000001192092896
+      },
+      "sourceKey": "{ebc6f0be}",
+      "rootSpell": "{98bb636d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_WindspeakersBlessing",
+      "platformId": 1095,
+      "name": "风语者的祝福",
+      "description": "治疗和护盾使目标获得30至60护甲和魔抗（随施法者等级提升），持续3秒；同类效果不叠加。",
+      "tooltip": "治疗和护盾使目标获得30至60护甲和魔抗（随施法者等级提升），持续3秒；同类效果不叠加。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_windspeakersblessing.png",
+      "values": {},
+      "sourceKey": "{c28c35b9}",
+      "rootSpell": "{28abb0fd}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_SonicBoom",
+      "platformId": 1076,
+      "name": "天音爆",
+      "description": "为友方英雄提供治疗、护盾或增益时，对其450范围内的敌方英雄造成30至150魔法伤害并减速30%持续1秒，2秒冷却。",
+      "tooltip": "为友方英雄提供治疗、护盾或增益时，对其450范围内的敌方英雄造成30至150魔法伤害并减速30%持续1秒，2秒冷却。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_sonicboom.png",
+      "values": {
+        "Radius": 450,
+        "ProcCooldown": 2,
+        "SlowAmount": -0.30000001192092896
+      },
+      "sourceKey": "{3ab48afb}",
+      "rootSpell": "{633d7591}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ProteinShake",
+      "platformId": 1324,
+      "name": "蛋白粉奶昔",
+      "description": "获得25%治疗和护盾强度；每点额外护甲与魔抗额外提供0.35%治疗和护盾强度。",
+      "tooltip": "获得25%治疗和护盾强度；每点额外护甲与魔抗额外提供0.35%治疗和护盾强度。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_proteinshake.png",
+      "values": {
+        "ConversionRate": 0.3499999940395355,
+        "InitialHS": 25,
+        "MaxLevel": 1
+      },
+      "sourceKey": "{26ebec2f}",
+      "rootSpell": "{f2dc9ef5}",
+      "needsBinding": false
+    },
+    {
+      "id": "WarlockJuicebox",
+      "platformId": 2132,
+      "name": "术士果汁盒",
+      "description": "获得10%全能吸血，每100法术强度再获得3.5%全能吸血。",
+      "tooltip": "获得10%全能吸血，每100法术强度再获得3.5%全能吸血。",
+      "rarity": 1,
+      "icon": "assets/augments/warlockjuicebox.png",
+      "values": {},
+      "sourceKey": "{6765bb6e}",
+      "rootSpell": "{0e520691}",
+      "needsBinding": false
+    },
+    {
+      "id": "MightyShield",
+      "platformId": 1314,
+      "name": "强力护盾",
+      "description": "获得护盾时，获得40至100适应之力（随等级提升），持续3秒，5秒冷却。",
+      "tooltip": "获得护盾时，获得40至100适应之力（随等级提升），持续3秒，5秒冷却。",
+      "rarity": 0,
+      "icon": "assets/augments/mightyshield.png",
+      "values": {
+        "ShieldDuration": 3,
+        "Cooldown": 5
+      },
+      "sourceKey": "{c3bb39e1}",
+      "rootSpell": "{0da2a69d}",
+      "needsBinding": false
+    },
+    {
+      "id": "PatOnTheBack",
+      "platformId": 2137,
+      "name": "轻拍背部",
+      "description": "经过200范围内的友方英雄时，获得50至150加25%额外生命值的护盾和30%移动速度，持续3秒，9秒冷却。",
+      "tooltip": "经过200范围内的友方英雄时，获得50至150加25%额外生命值的护盾和30%移动速度，持续3秒，9秒冷却。",
+      "rarity": 1,
+      "icon": "assets/augments/patontheback.png",
+      "values": {
+        "Trigger_Radius": 200,
+        "Buff_Duration": 3
+      },
+      "sourceKey": "{6406ea8e}",
+      "rootSpell": "{0cc613a3}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_WeeWooWeeWoo",
+      "platformId": 1005,
+      "name": "喂呜喂呜",
+      "description": "朝2000范围内低于50%生命值的友方英雄移动时，获得50%移动速度，持续到离开追赶状态2秒后。治疗和护盾基于目标已损失生命值提升，最高50%。",
+      "tooltip": "朝2000范围内低于50%生命值的友方英雄移动时，获得50%移动速度，持续到离开追赶状态2秒后。治疗和护盾基于目标已损失生命值提升，最高50%。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_weewooweewoo.png",
+      "values": {
+        "VFX_Health_Threshold": 0.5,
+        "MS_Linger_Duration": 2
+      },
+      "sourceKey": "{1a045ea8}",
+      "rootSpell": "{f57b3235}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_RabbleRousing",
+      "platformId": 1067,
+      "name": "活力焕发",
+      "description": "绑定一个技能。施放它时回复30至100生命值，加25%额外攻击力、15%法强和5%额外生命值。",
+      "tooltip": "绑定一个技能。施放它时回复30至100生命值，加25%额外攻击力、15%法强和5%额外生命值。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_rabblerousing.png",
+      "values": {
+        "MaxHealthPercentageHeal": 0.014999999664723873,
+        "BonusPercentMax": 0.5,
+        "BonusPercentMin": 0,
+        "bAD": 0.25,
+        "AP": 0.15000000596046448,
+        "BonusHealthPercentageHeal": 0.05000000074505806
+      },
+      "sourceKey": "{e687e2b3}",
+      "rootSpell": "{5caeb27d}",
+      "needsBinding": true
+    },
+    {
+      "id": "ARAM_SustainingStrike",
+      "platformId": 2073,
+      "name": "虹吸",
+      "description": "绑定一个伤害技能。该技能对英雄造成有效伤害的30%治疗你。",
+      "tooltip": "绑定一个伤害技能。该技能对英雄造成有效伤害的30%治疗你。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_sustainingstrike.png",
+      "values": {
+        "Lifesteal": 0.30000001192092896
+      },
+      "sourceKey": "{99bf0c99}",
+      "rootSpell": "{ce0b7f6d}",
+      "needsBinding": true
+    },
+    {
+      "id": "DoubleDefense",
+      "platformId": 2144,
+      "name": "加固护盾",
+      "description": "绑定一个护盾技能。该技能的护盾根据目标已损失生命值变强，目标生命值不高于30%时达到60%最大增幅。",
+      "tooltip": "绑定一个护盾技能。该技能的护盾根据目标已损失生命值变强，目标生命值不高于30%时达到60%最大增幅。",
+      "rarity": 0,
+      "icon": "assets/augments/doubledefense.png",
+      "values": {
+        "BonusRatioMax": 0.6000000238418579,
+        "MinHealthThreshold": 0.30000001192092896
+      },
+      "sourceKey": "{12a6b2e1}",
+      "rootSpell": "{99ee973d}",
+      "needsBinding": true
+    },
+    {
+      "id": "ARAM_Terror",
+      "platformId": 2065,
+      "name": "惊惧",
+      "description": "绑定一个技能。施放时恐惧450范围内的敌方英雄，恐惧时长为技能基础冷却的1/20秒，最多1.75秒。",
+      "tooltip": "绑定一个技能。施放时恐惧450范围内的敌方英雄，恐惧时长为技能基础冷却的1/20秒，最多1.75秒。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_terror.png",
+      "values": {
+        "FearDurationCDDenominator": 20,
+        "FearRange": 450,
+        "MaximumFearDuration": 1.75
+      },
+      "sourceKey": "{c34c7856}",
+      "rootSpell": "{da603ff5}",
+      "needsBinding": true
+    },
+    {
+      "id": "ARAM_Quickstep",
+      "platformId": 2064,
+      "name": "快步",
+      "description": "绑定一个非位移技能。施放它时，朝鼠标位置额外冲刺，最远350范围。",
+      "tooltip": "绑定一个非位移技能。施放它时，朝鼠标位置额外冲刺，最远350范围。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_quickstep.png",
+      "values": {
+        "ChargeRange": 350
+      },
+      "sourceKey": "{e9c9ca39}",
+      "rootSpell": "{1fa14945}",
+      "needsBinding": true
+    },
+    {
+      "id": "Bonk",
+      "platformId": 2111,
+      "name": "邦！",
+      "description": "绑定一个伤害或强化普攻技能。它命中英雄时，对目标及300范围内的敌方英雄造成该次伤害30%的同类型额外伤害。",
+      "tooltip": "绑定一个伤害或强化普攻技能。它命中英雄时，对目标及300范围内的敌方英雄造成该次伤害30%的同类型额外伤害。",
+      "rarity": 1,
+      "icon": "assets/augments/bonk.png",
+      "values": {
+        "DamageMultiplier": 0.30000001192092896,
+        "AoERange": 300
+      },
+      "sourceKey": "{9c53f38a}",
+      "rootSpell": "{1cc9085f}",
+      "needsBinding": true
+    },
+    {
+      "id": "Overloaded",
+      "platformId": 2123,
+      "name": "超负荷",
+      "description": "绑定一个技能。施放另一个英雄技能时，立即重置被绑定技能的冷却时间。",
+      "tooltip": "绑定一个技能。施放另一个英雄技能时，立即重置被绑定技能的冷却时间。",
+      "rarity": 2,
+      "icon": "assets/augments/overloaded.png",
+      "values": {},
+      "sourceKey": "{4a403511}",
+      "rootSpell": "{1e6a6e9d}",
+      "needsBinding": true
+    },
+    {
+      "id": "WardingWeapon",
+      "platformId": 2138,
+      "name": "自适应防护",
+      "description": "绑定一个伤害技能。命中英雄时获得7至12护甲（物理伤害）或魔抗（魔法伤害），可叠加、每层持续6秒，4秒冷却；真实伤害不触发。",
+      "tooltip": "绑定一个伤害技能。命中英雄时获得7至12护甲（物理伤害）或魔抗（魔法伤害），可叠加、每层持续6秒，4秒冷却；真实伤害不触发。",
+      "rarity": 0,
+      "icon": "assets/augments/wardingweapon.png",
+      "values": {
+        "Buff_Duration": 6,
+        "Cooldown": 4
+      },
+      "sourceKey": "{dd99e544}",
+      "rootSpell": "{e36a306d}",
+      "needsBinding": true
+    },
+    {
+      "id": "DarkWind",
+      "platformId": 2077,
+      "name": "贪欲束缚",
+      "description": "绑定一个控制技能。定身英雄时造成15至90加10%法强、0.5%最大生命值的额外魔法伤害，并治疗自身50至200加5%法强、10%额外生命值；生命值越低，治疗额外提升25%至50%。每次施法对同一目标仅触发一次。",
+      "tooltip": "绑定一个控制技能。定身英雄时造成15至90加10%法强、0.5%最大生命值的额外魔法伤害，并治疗自身50至200加5%法强、10%额外生命值；生命值越低，治疗额外提升25%至50%。每次施法对同一目标仅触发一次。",
+      "rarity": 1,
+      "icon": "assets/augments/darkwind.png",
+      "values": {
+        "BounceRangeCheck": 500,
+        "Heal_APRatio": 0.05000000074505806,
+        "Heal_bHPRatio": 0.10000000149011612,
+        "Damage_APRatio": 0.10000000149011612,
+        "Damage_HPRatio": 0.004999999888241291,
+        "BonusHealingPercent_Min": 0.15000000596046448,
+        "BonusHealingPercent_Max": 0.5
+      },
+      "sourceKey": "{938f1f98}",
+      "rootSpell": "{5dffdad7}",
+      "needsBinding": true
+    },
+    {
+      "id": "KeepGoing",
+      "platformId": 2126,
+      "name": "装填",
+      "description": "绑定一个持续强化技能。在其生效期间，普攻命中英雄会削减该技能15%至35%的基础冷却时间，削减比例随等级提升。",
+      "tooltip": "绑定一个持续强化技能。在其生效期间，普攻命中英雄会削减该技能15%至35%的基础冷却时间，削减比例随等级提升。",
+      "rarity": 1,
+      "icon": "assets/augments/keepgoing.png",
+      "values": {
+        "Buff_Duration": 6,
+        "Radius": 300
+      },
+      "sourceKey": "{3b8209af}",
+      "rootSpell": "{45f4d96d}",
+      "needsBinding": true
+    },
+    {
+      "id": "LittleExtraHelp",
+      "platformId": 2096,
+      "name": "小小的额外帮助",
+      "description": "绑定一个持续强化技能。在其生效期间，近战获得150攻击距离和75%攻速，远程获得约100攻击距离和40%攻速。",
+      "tooltip": "绑定一个持续强化技能。在其生效期间，近战获得150攻击距离和75%攻速，远程获得约100攻击距离和40%攻速。",
+      "rarity": 1,
+      "icon": "assets/augments/littleextrahelp.png",
+      "values": {},
+      "sourceKey": "{e626eacb}",
+      "rootSpell": "{381b7bb5}",
+      "needsBinding": true
+    },
+    {
+      "id": "Missile_Split",
+      "platformId": 2072,
+      "name": "咒语裂变",
+      "description": "绑定飞弹技能。命中或飞到最远处时分裂为两个垂直飞弹，各造成70%伤害；发射0.15秒后可再次按该技能键提前分裂。分裂后的飞弹不会继续分裂。亚索仅Q3适用。",
+      "tooltip": "绑定飞弹技能。命中或飞到最远处时分裂为两个垂直飞弹，各造成70%伤害；发射0.15秒后可再次按该技能键提前分裂。分裂后的飞弹不会继续分裂。亚索仅Q3适用。",
+      "rarity": 2,
+      "icon": "assets/augments/missile_split.png",
+      "values": {
+        "DelayTime": 0.25,
+        "AHMin": 10,
+        "AHMax": 50,
+        "RecastDelay": 0.15000000596046448,
+        "DamageDeductionRatio": 0.30000001192092896
+      },
+      "sourceKey": "{018a1ca5}",
+      "rootSpell": "{7371c37d}",
+      "needsBinding": true
+    },
+    {
+      "id": "SpellVolley",
+      "platformId": 2054,
+      "name": "三重射击",
+      "description": "绑定飞弹技能，额外朝前方两个不同敌方英雄发射该技能的飞弹，额外飞弹造成80%伤害。",
+      "tooltip": "绑定飞弹技能，额外朝前方两个不同敌方英雄发射该技能的飞弹，额外飞弹造成80%伤害。",
+      "rarity": 2,
+      "icon": "assets/augments/spellvolley.png",
+      "values": {
+        "FuzzyRange": 150,
+        "BonusRadiusAroundPrimaryTarget": 0.5,
+        "Bolt": 2,
+        "AHMin": 10,
+        "AHMax": 50,
+        "ReducedDamageIndex": 0.800000011920929
+      },
+      "sourceKey": "{dd4df49d}",
+      "rootSpell": "{d5f511bd}",
+      "needsBinding": true
+    },
+    {
+      "id": "ARAM_Multishot",
+      "platformId": 2055,
+      "name": "多重射击",
+      "description": "绑定飞弹技能。累计命中英雄50/250/700/2000/4000/8000次时，分别永久多发射1至6枚70%伤害的飞弹。同次施法对同一英雄仅计一次。",
+      "tooltip": "绑定飞弹技能。累计命中英雄50/250/700/2000/4000/8000次时，分别永久多发射1至6枚70%伤害的飞弹。同次施法对同一英雄仅计一次。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_multishot.png",
+      "values": {
+        "DamageDeductionRatio": 0.30000001192092896
+      },
+      "sourceKey": "{38ff3491}",
+      "rootSpell": "{2518130d}",
+      "needsBinding": true
+    },
+    {
+      "id": "SnapBack",
+      "platformId": 2109,
+      "name": "复位",
+      "description": "绑定一个有冷却的技能。施放后，在其40%基础冷却时长内再次按技能键，可返回原位置并在离开的位置375范围引爆，造成100至400加30%攻击力和法强的魔法伤害，返还10%基础冷却。",
+      "tooltip": "绑定一个有冷却的技能。施放后，在其40%基础冷却时长内再次按技能键，可返回原位置并在离开的位置375范围引爆，造成100至400加30%攻击力和法强的魔法伤害，返还10%基础冷却。",
+      "rarity": 1,
+      "icon": "assets/augments/snapback.png",
+      "values": {},
+      "sourceKey": "{218f09a1}",
+      "rootSpell": "{07e41b15}",
+      "needsBinding": true
+    },
+    {
+      "id": "VoidDash",
+      "platformId": 2097,
+      "name": "虚空冲刺",
+      "description": "绑定位移技能。在落点250范围生成虚空地带，0.3秒后造成80至400加100%技能急速的魔法伤害，并在1秒内使敌方英雄减速35%。6秒冷却。",
+      "tooltip": "绑定位移技能。在落点250范围生成虚空地带，0.3秒后造成80至400加100%技能急速的魔法伤害，并在1秒内使敌方英雄减速35%。6秒冷却。",
+      "rarity": 1,
+      "icon": "assets/augments/voiddash.png",
+      "values": {
+        "BaseDamage": 25,
+        "DelayBeforeKnockUp": 0.30000001192092896,
+        "SlowAmount": 0.3499999940395355,
+        "SlowDuration": 1,
+        "KnockUpRadius": 250,
+        "Haste": 1
+      },
+      "sourceKey": "{66dfd2c4}",
+      "rootSpell": "{f908fa97}",
+      "needsBinding": true
+    },
+    {
+      "id": "Terraind",
+      "platformId": 2129,
+      "name": "地形专家",
+      "description": "绑定地形技能（当前为亚索W）。地形周围300范围每0.25秒造成5至45加5%法强的魔法伤害，随地形消失停止。",
+      "tooltip": "绑定地形技能（当前为亚索W）。地形周围300范围每0.25秒造成5至45加5%法强的魔法伤害，随地形消失停止。",
+      "rarity": 1,
+      "icon": "assets/augments/terraind.png",
+      "values": {
+        "AHMin": 20,
+        "AHMax": 60,
+        "MinDamagePerTick": 40,
+        "MaxDamagePerTick": 70,
+        "APRatio": 0.05000000074505806
+      },
+      "sourceKey": "{61e6c379}",
+      "rootSpell": "{fbb038bd}",
+      "needsBinding": true
+    },
+    {
+      "id": "SpecializedEmpowerment",
+      "platformId": 2116,
+      "name": "威能之追求",
+      "description": "绑定伤害技能。累计命中英雄10次后，该技能永久增伤30%。同次施法对同一英雄只计一次。",
+      "tooltip": "绑定伤害技能。累计命中英雄10次后，该技能永久增伤30%。同次施法对同一英雄只计一次。",
+      "rarity": 1,
+      "icon": "assets/augments/specializedempowerment.png",
+      "values": {
+        "DamageAmpReward": 30
+      },
+      "sourceKey": "{8e7eed66}",
+      "rootSpell": "{5cbf5eb7}",
+      "needsBinding": true
+    },
+    {
+      "id": "ARAM_SpecializedRecursion",
+      "platformId": 2100,
+      "name": "急速之追求",
+      "description": "绑定伤害技能。累计命中英雄10/30次后，该技能分别永久获得80/160技能急速。同次施法对同一英雄只计一次。",
+      "tooltip": "绑定伤害技能。累计命中英雄10/30次后，该技能分别永久获得80/160技能急速。同次施法对同一英雄只计一次。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_specializedrecursion.png",
+      "values": {
+        "AbilityHastePer10CD": 1,
+        "AbilityHasteReward": 80,
+        "QuestNumerator": 250
+      },
+      "sourceKey": "{f44371ab}",
+      "rootSpell": "{8df5909d}",
+      "needsBinding": true
+    },
+    {
+      "id": "CriticalMissile",
+      "platformId": 1356,
+      "name": "暴击飞弹",
+      "description": "获得25%暴击几率。暴击命中英雄时发射追踪飞弹，造成15至65魔法伤害；每50%暴击几率额外增加一枚，4秒冷却。",
+      "tooltip": "获得25%暴击几率。暴击命中英雄时发射追踪飞弹，造成15至65魔法伤害；每50%暴击几率额外增加一枚，4秒冷却。",
+      "rarity": 1,
+      "icon": "assets/augments/criticalmissile.png",
+      "values": {
+        "ADRatio": 0.07000000029802322,
+        "CrtiChance": 0.25,
+        "AdditionalMisDivision": 2,
+        "APRatio": 0.10000000149011612,
+        "Cooldown": 4,
+        "MaxLevel": 1
+      },
+      "sourceKey": "{c6895335}",
+      "rootSpell": "{350824dd}",
+      "needsBinding": false
+    },
+    {
+      "id": "Twinfire",
+      "platformId": 1415,
+      "name": "双生火焰",
+      "description": "获得25%暴击几率。技能命中英雄时发射追踪飞弹，造成10至30加7%额外攻击力、7%法强的魔法伤害；每约33%暴击几率额外增加一枚，5秒冷却。",
+      "tooltip": "获得25%暴击几率。技能命中英雄时发射追踪飞弹，造成10至30加7%额外攻击力、7%法强的魔法伤害；每约33%暴击几率额外增加一枚，5秒冷却。",
+      "rarity": 0,
+      "icon": "assets/augments/twinfire.png",
+      "values": {
+        "ADRatio": 0.07000000029802322,
+        "CrtiChance": 0.25,
+        "AdditionalMisDivision": 3,
+        "APRatio": 0.07000000029802322,
+        "Cooldown": 5,
+        "MaxLevel": 3
+      },
+      "sourceKey": "{6e0eee74}",
+      "rootSpell": "{e090f2fb}",
+      "needsBinding": false
+    },
+    {
+      "id": "Goldrend",
+      "platformId": 1335,
+      "name": "夺金",
+      "description": "攻击或技能命中英雄消耗一层充能，造成50至150加20%法强和40%额外攻击力的魔法伤害，获得10金币和持续1.5秒的25%移速。3次充能，30秒后回满。",
+      "tooltip": "攻击或技能命中英雄消耗一层充能，造成50至150加20%法强和40%额外攻击力的魔法伤害，获得10金币和持续1.5秒的25%移速。3次充能，30秒后回满。",
+      "rarity": 2,
+      "icon": "assets/augments/goldrend.png",
+      "values": {
+        "MovementSpeedDuration": 1.5,
+        "PercentMovespeedGain": 0.25,
+        "TimerDuration": 30,
+        "APRatio": 0.20000000298023224,
+        "GoldPerProc": 10,
+        "TotalLoops": 3,
+        "BonusADRatio": 0.4000000059604645
+      },
+      "sourceKey": "{b2d64fbf}",
+      "rootSpell": "{20a0f89d}",
+      "needsBinding": false
+    },
+    {
+      "id": "BloodMoneyBurn",
+      "platformId": 2128,
+      "name": "炽燃利息",
+      "description": "对英雄造成的灼烧和持续伤害会提供相当于有效伤害0.75%的金币。",
+      "tooltip": "对英雄造成的灼烧和持续伤害会提供相当于有效伤害0.75%的金币。",
+      "rarity": 1,
+      "icon": "assets/augments/bloodmoneyburn.png",
+      "values": {
+        "PercentGoldFromDamage": 0.007499999832361937
+      },
+      "sourceKey": "{ef2d009f}",
+      "rootSpell": "{b4ffa1b5}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ShrinkRay",
+      "platformId": 1074,
+      "name": "缩小射线",
+      "description": "普攻使敌方英雄的体型和伤害降低15%，持续3秒，重新命中刷新，不重复叠加。",
+      "tooltip": "普攻使敌方英雄的体型和伤害降低15%，持续3秒，重新命中刷新，不重复叠加。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_shrinkray.png",
+      "values": {
+        "DamageReduction": 0.15000000596046448
+      },
+      "sourceKey": "{7d3a69c7}",
+      "rootSpell": "{f4e51d19}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_ApexInventor",
+      "platformId": 1002,
+      "name": "尖端发明家",
+      "description": "获得100装备急速，使装备主动和已实现的被动触发冷却缩短50%。不缩短金身、复活等待、增益持续时间、持续伤害跳伤间隔、心之钢蓄力及脱战条件；正在冷却的装备不追溯改写。",
+      "tooltip": "获得100装备急速，使装备主动和已实现的被动触发冷却缩短50%。不缩短金身、复活等待、增益持续时间、持续伤害跳伤间隔、心之钢蓄力及脱战条件；正在冷却的装备不追溯改写。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_apexinventor.png",
+      "values": {
+        "ItemHaste": 100,
+        "TooltipCDR": 50
+      },
+      "sourceKey": "{39d2d345}",
+      "rootSpell": "{bd7e4b5d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_StackosaurusRex",
+      "platformId": 1204,
+      "name": "叠角龙",
+      "description": "获得永久技能层数时额外获得100%层数。当前适用维迦被动和科加斯盛宴（包括塞拉斯窃取）；装备与海克斯自身层数不翻倍。网页版盛宴仍最多通过小兵触发6次，每次额外获得一层及对应生命。已有层数不追溯翻倍。",
+      "tooltip": "获得永久技能层数时额外获得100%层数。当前适用维迦被动和科加斯盛宴（包括塞拉斯窃取）；装备与海克斯自身层数不翻倍。网页版盛宴仍最多通过小兵触发6次，每次额外获得一层及对应生命。已有层数不追溯翻倍。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_stackosaurusrex.png",
+      "values": {
+        "StackModifier": 1
+      },
+      "sourceKey": "{0b8940a9}",
+      "rootSpell": "{41362235}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Zealot",
+      "platformId": 2009,
+      "name": "狂热者",
+      "description": "获得35%攻击速度和25%暴击几率；每100法术强度额外获得5%攻击速度和5%暴击几率。根据当前最终法强更新，暴击上限100%；兼容烬和羊刀的属性转换。",
+      "tooltip": "获得35%攻击速度和25%暴击几率；每100法术强度额外获得5%攻击速度和5%暴击几率。根据当前最终法强更新，暴击上限100%；兼容烬和羊刀的属性转换。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_zealot.png",
+      "values": {
+        "ASAPRatio": 0.0005000000237487257,
+        "CritAPRatio": 0.0005000000237487257,
+        "MaxLevel": 1,
+        "BaseAttackSpd": 0.3499999940395355,
+        "BaseCritChance": 0.25
+      },
+      "sourceKey": "{2ca881b3}",
+      "rootSpell": "{20eb7d29}",
+      "needsBinding": false
+    },
+    {
+      "id": "BrushPower",
+      "platformId": 2042,
+      "name": "藏身草丛",
+      "description": "进入草丛后造成的伤害提高20%，持续2秒；留在草丛中刷新持续时间，离开后到期失效。死亡时清除增伤。草丛范围按当前嚎哭深渊原始导航网格判定。",
+      "tooltip": "进入草丛后造成的伤害提高20%，持续2秒；留在草丛中刷新持续时间，离开后到期失效。死亡时清除增伤。草丛范围按当前嚎哭深渊原始导航网格判定。",
+      "rarity": 1,
+      "icon": "assets/augments/brushpower.png",
+      "values": {
+        "DamageAmplification": 0.20000000298023224,
+        "BuffDuration": 2
+      },
+      "sourceKey": "{1330f547}",
+      "rootSpell": "{5938d2c5}",
+      "needsBinding": false
+    },
+    {
+      "id": "NatureIsHealing",
+      "platformId": 2043,
+      "name": "自然即是治愈",
+      "description": "进入草丛时回复40至300（随等级提高）加15%已损失生命值。每片草丛独立20秒冷却；需要重新进入才会再次触发，死亡不重置冷却。网页版以原始导航网格的四个可行走连通草丛判定。",
+      "tooltip": "进入草丛时回复40至300（随等级提高）加15%已损失生命值。每片草丛独立20秒冷却；需要重新进入才会再次触发，死亡不重置冷却。网页版以原始导航网格的四个可行走连通草丛判定。",
+      "rarity": 1,
+      "icon": "assets/augments/natureishealing.png",
+      "values": {
+        "BrushCooldown": 20,
+        "MissingHealthHeal": 0.15,
+        "FlatHealMin": 40,
+        "FlatHealMax": 300
+      },
+      "sourceKey": "{6b4089f1}",
+      "rootSpell": "{75783e15}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Quest_UrfsChampion",
+      "platformId": 1154,
+      "name": "海牛阿福的勇士",
+      "description": "任务：获得此强化后参与击杀18名敌方英雄。奖励：一件金铲铲。网页版满六格或已持有金铲铲时暂存奖励，腾出空间且无同名装备后自动领取；仅奖励一次，死亡不清除任务进度。",
+      "tooltip": "任务：获得此强化后参与击杀18名敌方英雄。奖励：一件金铲铲。网页版满六格或已持有金铲铲时暂存奖励，腾出空间且无同名装备后自动领取；仅奖励一次，死亡不清除任务进度。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_quest_urfschampion.png",
+      "values": {
+        "QuestRequirement": 18
+      },
+      "sourceKey": "{c8e78bb0}",
+      "rootSpell": "{69931af9}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Flashbang",
+      "platformId": 1187,
+      "name": "闪光弹",
+      "description": "成功闪现后在落点300范围爆炸，对敌方英雄和小兵造成70至240（随等级提高）+60%法强+70%攻击力的魔法伤害，并减速35%，持续1.25秒。阵亡时重置闪现；兼容第二个闪现和闪现向前充能。网页版不影响建筑。",
+      "tooltip": "成功闪现后在落点300范围爆炸，对敌方英雄和小兵造成70至240（随等级提高）+60%法强+70%攻击力的魔法伤害，并减速35%，持续1.25秒。阵亡时重置闪现；兼容第二个闪现和闪现向前充能。网页版不影响建筑。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_flashbang.png",
+      "values": {
+        "Range": 300,
+        "SlowAmount": 0.35,
+        "SlowDuration": 1.25
+      },
+      "sourceKey": "{0b68dc04}",
+      "rootSpell": "{2bf45cbf}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_SearingDawn",
+      "platformId": 1072,
+      "name": "炽烈黎明",
+      "description": "伤害技能命中敌方英雄或小兵会留下标记。另一名友方英雄的下一次普攻或伤害技能引爆，造成40至200（按施加标记时的等级）魔法伤害，伤害归属标记者。网页版每个来源对每个目标有0.75秒触发冷却，标记持续至消耗或目标死亡；派生装备与海克斯伤害不触发。",
+      "tooltip": "伤害技能命中敌方英雄或小兵会留下标记。另一名友方英雄的下一次普攻或伤害技能引爆，造成40至200（按施加标记时的等级）魔法伤害，伤害归属标记者。网页版每个来源对每个目标有0.75秒触发冷却，标记持续至消耗或目标死亡；派生装备与海克斯伤害不触发。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_searingdawn.png",
+      "values": {
+        "ProcCooldown": 0.75,
+        "DamageMin": 40,
+        "DamageMax": 200
+      },
+      "sourceKey": "{8114ef97}",
+      "rootSpell": "{87272915}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_DivineIntervention",
+      "platformId": 1301,
+      "name": "神圣干预",
+      "description": "获得后15秒开始首次护体星星预警，此后每35秒再次触发。预警2.5秒后，你和当前400范围内的友方英雄获得2.5秒伤害免疫。网页版预警跟随施加者，死亡取消尚未落下的星星，不刷新周期；不会免疫控制。",
+      "tooltip": "获得后15秒开始首次护体星星预警，此后每35秒再次触发。预警2.5秒后，你和当前400范围内的友方英雄获得2.5秒伤害免疫。网页版预警跟随施加者，死亡取消尚未落下的星星，不刷新周期；不会免疫控制。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_divineintervention.png",
+      "values": {
+        "BaseCD": 35,
+        "InvulnerabilityDuration": 2.5,
+        "Radius": 400,
+        "InitalDelay": 15,
+        "WarningDelay": 2.5
+      },
+      "sourceKey": "{173d41ea}",
+      "rootSpell": "{4936d0e5}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Firefox",
+      "platformId": 1308,
+      "name": "火狐",
+      "description": "每7秒自动召唤3道环绕火焰，获得25%移速，持续2秒。火焰持续2.5秒，在550范围优先追踪可见敌方英雄，无英雄时寻找小兵。每道造成35至160（随等级）+25%法强+25%额外攻击力魔法伤害；同波对同一目标后续命中只造成30%，对低于20%生命的小兵翻倍。原版特效尚未核实，当前不显示替代特效。",
+      "tooltip": "每7秒自动召唤3道环绕火焰，获得25%移速，持续2秒。火焰持续2.5秒，在550范围优先追踪可见敌方英雄，无英雄时寻找小兵。每道造成35至160（随等级）+25%法强+25%额外攻击力魔法伤害；同波对同一目标后续命中只造成30%，对低于20%生命的小兵翻倍。原版特效尚未核实，当前不显示替代特效。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_firefox.png",
+      "values": {
+        "MovementSpeed": 0.25,
+        "MovementSpeedDuration": 2,
+        "MinionBonusDamageMultiplier": 2,
+        "MinionBonusDamageThreshold": 0.20000000298023224,
+        "BaseDamage": 20,
+        "RepeatDamageMod": 0.30000001192092896,
+        "AcquisitionRange": 550,
+        "BonusAcquisitionRange": 725,
+        "InitialDelay": 0.25,
+        "SecondaryDelay": 0.4000000059604645,
+        "FlameDuration": 2.5,
+        "OrbitRadius": 150,
+        "Cooldown": 7,
+        "MaxLevel": 1
+      },
+      "sourceKey": "{486b6b05}",
+      "rootSpell": "{70913c8d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_OkBoomerang",
+      "platformId": 1061,
+      "name": "回力OK镖",
+      "description": "每7秒向1500范围内最近的可选中敌人投掷回力镖，去程直线穿透，回程追踪你的位置。每段对每个英雄或小兵至多造成一次40至200（随等级）+30%额外攻击力+20%法强的物理伤害。网页版风墙会拦截，施法者死亡或离开后消散，原版特效尚未核实，当前不显示替代特效。",
+      "tooltip": "每7秒向1500范围内最近的可选中敌人投掷回力镖，去程直线穿透，回程追踪你的位置。每段对每个英雄或小兵至多造成一次40至200（随等级）+30%额外攻击力+20%法强的物理伤害。网页版风墙会拦截，施法者死亡或离开后消散，原版特效尚未核实，当前不显示替代特效。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_okboomerang.png",
+      "values": {
+        "BaseCooldown": 7
+      },
+      "sourceKey": "{1181a302}",
+      "rootSpell": "{ca36284b}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Cruelty",
+      "platformId": 1323,
+      "name": "残忍",
+      "description": "技能定身或缚地敌方英雄时，在命中位置召唤彗星。1秒后对300范围的敌方英雄和小兵造成50至150（随等级）+40%法强+4%最大生命值魔法伤害。每个技能独立6秒触发冷却。网页版彗星落点固定，可躲避；减速不触发，来源离开后取消。",
+      "tooltip": "技能定身或缚地敌方英雄时，在命中位置召唤彗星。1秒后对300范围的敌方英雄和小兵造成50至150（随等级）+40%法强+4%最大生命值魔法伤害。每个技能独立6秒触发冷却。网页版彗星落点固定，可躲避；减速不触发，来源离开后取消。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_cruelty.png",
+      "values": {
+        "DelayTime": 1,
+        "PerSpellLockout": 6,
+        "Radius": 300
+      },
+      "sourceKey": "{ecec0ffa}",
+      "rootSpell": "{7a2b0ef7}",
+      "needsBinding": false
+    },
+    {
+      "id": "Sonata",
+      "platformId": 1420,
+      "name": "咏叹奏鸣",
+      "description": "每10秒交替施放治疗和加速光环。网页版固定采用基础值：治疗自己及1000范围最低生命比例的受伤友军60+60%法强；400范围光环持续3秒，每个友军获得一次80+40%法强护盾，持续1.5秒。加速自身30%、友军20%，均额外加每100法强2%，友军持续3秒；自身每接触一位友军延长1秒，最多7秒。同类加速取最强，各自到期。",
+      "tooltip": "每10秒交替施放治疗和加速光环。网页版固定采用基础值：治疗自己及1000范围最低生命比例的受伤友军60+60%法强；400范围光环持续3秒，每个友军获得一次80+40%法强护盾，持续1.5秒。加速自身30%、友军20%，均额外加每100法强2%，友军持续3秒；自身每接触一位友军延长1秒，最多7秒。同类加速取最强，各自到期。",
+      "rarity": 1,
+      "icon": "assets/augments/sonata.png",
+      "values": {
+        "Cooldown": 10,
+        "BaseHeal": 60,
+        "HealRatio": 0.6,
+        "BaseShield": 80,
+        "ShieldRatio": 0.4,
+        "AuraRange": 400,
+        "HealRange": 1000,
+        "AuraDuration": 3,
+        "ShieldDuration": 1.5
+      },
+      "sourceKey": "{0729448a}",
+      "rootSpell": "{f963ecaf}",
+      "needsBinding": false
+    },
+    {
+      "id": "DontChangeTheChannel",
+      "platformId": 2131,
+      "name": "别停止引导",
+      "description": "在已接入的引导技能期间，每完整1秒获得50至200（随等级）+50%攻击力+25%法强+10%额外生命值的护盾。离开引导后按每秒两次授盾量持续衰减，只衰减本强化护盾。适用剑圣W、厄运小姐R、烬R，以及塞拉斯窃取的对应大招；普通施法前摇不算引导。",
+      "tooltip": "在已接入的引导技能期间，每完整1秒获得50至200（随等级）+50%攻击力+25%法强+10%额外生命值的护盾。离开引导后按每秒两次授盾量持续衰减，只衰减本强化护盾。适用剑圣W、厄运小姐R、烬R，以及塞拉斯窃取的对应大招；普通施法前摇不算引导。",
+      "rarity": 0,
+      "icon": "assets/augments/dontchangethechannel.png",
+      "values": {
+        "Shield_Interval": 1
+      },
+      "sourceKey": "{cb9bdfcb}",
+      "rootSpell": "{538acf7d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ItsGoTime",
+      "platformId": 2125,
+      "name": "前进时间到",
+      "description": "绑定一个已接入的持续强化技能。该技能生效期间获得25%至45%移动速度（随等级提升）；技能到期或强化攻击次数耗尽后移除。普通施法前摇不算强化。塞拉斯绑定R时仅在窃取并激活兼容的持续强化大招期间生效。",
+      "tooltip": "绑定一个已接入的持续强化技能。该技能生效期间获得25%至45%移动速度（随等级提升）；技能到期或强化攻击次数耗尽后移除。普通施法前摇不算强化。塞拉斯绑定R时仅在窃取并激活兼容的持续强化大招期间生效。",
+      "rarity": 0,
+      "icon": "assets/augments/itsgotime.png",
+      "values": {},
+      "sourceKey": "{07228d9f}",
+      "rootSpell": "{851b72ed}",
+      "needsBinding": true
+    },
+    {
+      "id": "SurgeField",
+      "platformId": 2134,
+      "name": "电涌力场",
+      "description": "施放终极技能在当前位置生成300范围、持续6秒的电涌地带。在其中获得50技能急速和40%移速；你的非派生伤害额外发射追踪飞弹，造成有效生命伤害20%的魔法伤害。网页版第一次离开时地带重新居中到你的位置，第二次离开后0.5秒消散；再次施放大招替换旧地带。",
+      "tooltip": "施放终极技能在当前位置生成300范围、持续6秒的电涌地带。在其中获得50技能急速和40%移速；你的非派生伤害额外发射追踪飞弹，造成有效生命伤害20%的魔法伤害。网页版第一次离开时地带重新居中到你的位置，第二次离开后0.5秒消散；再次施放大招替换旧地带。",
+      "rarity": 2,
+      "icon": "assets/augments/surgefield.png",
+      "values": {
+        "Buff_Duration": 6,
+        "Radius": 300,
+        "MissileDamagePercent": 0.20000000298023224,
+        "ZoneMovementSpeed": 0.4000000059604645,
+        "ZoneAbilityHaste": 50
+      },
+      "sourceKey": "{b06a7688}",
+      "rootSpell": "{0018e6b3}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_FeyMagic",
+      "platformId": 1194,
+      "name": "精怪魔法",
+      "description": "终极技能伤害将敌方英雄变形2秒，禁用普攻和基础技能，降低60移动速度但仍可移动；受韧性影响，可用水银解除。同一来源对同一目标15秒冷却，不触发于不可阻挡目标。网页版使用临时魄罗外观，不改变英雄身份；终止正在进行的引导。",
+      "tooltip": "终极技能伤害将敌方英雄变形2秒，禁用普攻和基础技能，降低60移动速度但仍可移动；受韧性影响，可用水银解除。同一来源对同一目标15秒冷却，不触发于不可阻挡目标。网页版使用临时魄罗外观，不改变英雄身份；终止正在进行的引导。",
+      "rarity": 2,
+      "icon": "assets/augments/aram_feymagic.png",
+      "values": {
+        "PolyCooldown": 15,
+        "PolyDuration": 2,
+        "WEnemySlow": 60
+      },
+      "sourceKey": "{11afd833}",
+      "rootSpell": "{503cbd5d}",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_LightemUp",
+      "platformId": 1051,
+      "name": "点亮他们！",
+      "description": "每第4次主普攻命中英雄或小兵时，向仍存活的目标发射4枚追踪飞弹。每枚造成11至80（随等级）+35%额外攻击力+19%法强的魔法伤害。网页版寒冰附加箭、幻影及派生伤害不重复计数，死亡清空计数，飞弹不再次触发攻击特效。",
+      "tooltip": "每第4次主普攻命中英雄或小兵时，向仍存活的目标发射4枚追踪飞弹。每枚造成11至80（随等级）+35%额外攻击力+19%法强的魔法伤害。网页版寒冰附加箭、幻影及派生伤害不重复计数，死亡清空计数，飞弹不再次触发攻击特效。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_lightemup.png",
+      "values": {},
+      "sourceKey": "{fb203aa3}",
+      "rootSpell": "{ff92f349}",
+      "needsBinding": false
+    },
+    {
+      "id": "Overextender",
+      "platformId": 2119,
+      "name": "过量延伸者",
+      "description": "加农炮射程增加12000原生单位，落地伤害提高50%。本版本飞行速度提高50%；点击泉水旁加农炮使用。",
+      "tooltip": "强化加农炮射程、飞行速度与落地伤害。射程与伤害增量来自安装文件，飞行速度为本版本适配。",
+      "rarity": 1,
+      "icon": "https://resources.hanyue.io/lol-assets/cannon-r20260924-1/augments/overextender.png",
+      "values": {
+        "DamageIncrease": 0.5,
+        "CannonRangeIncrease": 12000,
+        "WebSpeedMultiplier": 1.5
+      },
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_Purist_Caster",
+      "platformId": 2018,
+      "name": "纯粹主义者 - 术师",
+      "description": "获得10%独立冷却缩减，额外攻击速度每1%转为0.65技能急速，保留基础攻速。",
+      "tooltip": "获得10%独立冷却缩减，额外攻击速度每1%转为0.65技能急速，保留基础攻速。",
+      "rarity": 0,
+      "icon": "assets/augments/aram_purist_caster.png",
+      "values": {
+        "Haste_Per_AS": 0.65,
+        "MaxLevel": 1,
+        "FlatCDR": 0.1
+      },
+      "sourceKey": "Maps/ModeSpecificData/Augments/ARAM_Purist_Caster",
+      "rootSpell": "Maps/ModeSpecificData/Augments/ARAM_Purist_Caster/Augment_ARAM_Purist_Caster",
+      "needsBinding": false
+    },
+    {
+      "id": "ARAM_EtherealWeapon",
+      "platformId": 1029,
+      "name": "虚幻武器",
+      "description": "技能伤害施加攻击特效；每个目标有1.5秒冷却。不会重复触发已经施加攻击特效的命中。",
+      "tooltip": "技能伤害施加攻击特效；每个目标有1.5秒冷却。不会重复触发已经施加攻击特效的命中。",
+      "rarity": 1,
+      "icon": "assets/augments/aram_etherealweapon.png",
+      "values": {
+        "Cooldown": 1.5
+      },
+      "sourceKey": "Maps/ModeSpecificData/Augments/ARAM_EtherealWeapon",
+      "rootSpell": "Maps/ModeSpecificData/Augments/ARAM_EtherealWeapon/Augment_ARAM_EtherealWeapon",
+      "needsBinding": false
+    }
+  ]
+}
