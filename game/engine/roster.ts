@@ -10,6 +10,10 @@ export const launchRoles = {
 } as const
 export const launchPool:readonly string[] = Object.values(launchRoles).flat()
 
+// Bots need independent lane movement. Exclude attachment-only roles here.
+const manualOnly=new Set<string>(['Yuumi'])
+export const botPool=launchPool.filter(id=>!manualOnly.has(id))
+
 // A solo pick screen can predict exactly which files its worker will
 // need. The worker still constructs the teams and enforces the role pool.
 export function lineup(hero:string,random=Math.random,size:6|10=6,draws?:readonly number[]){
@@ -25,7 +29,7 @@ export function lineup(hero:string,random=Math.random,size:6|10=6,draws?:readonl
  }
  const front=[...launchRoles.fighter,...launchRoles.tank]
  const carry=[...launchRoles.marksman,...launchRoles.mage]
- const flex=[...launchRoles.assassin,...launchRoles.skirmisher,...launchRoles.support.filter(h=>h!=='Yuumi')]
+ const flex=[...launchRoles.assassin,...launchRoles.skirmisher,...launchRoles.support.filter(h=>!manualOnly.has(h))]
  if(size===10){
   // Two frontline slots, one marksman, one mage and one flexible pick per
   // team. The player's pick replaces a matching slot, including supports.

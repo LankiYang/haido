@@ -171,12 +171,12 @@ export class Sender {
         this.watchStall();
         return false;
       }
-      this.ws.send(JSON.stringify(msg));
+      this.ws.send(JSON.stringify(msg), {compress: msg.type === 'state' || msg.type === 'stateDelta'});
       this.watchStall();
       return true;
     }
     this.clearStall();
-    this.ws.send(JSON.stringify(msg));
+    this.ws.send(JSON.stringify(msg), {compress: msg.type === 'state' || msg.type === 'stateDelta'});
     return true;
   }
 

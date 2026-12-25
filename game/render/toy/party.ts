@@ -1,9 +1,10 @@
-import type {PartyState,RoomListing,Directory} from '../../shared/party.ts'
+import {roomEndpoint} from './online.ts'
+import type {PartyState,RoomListing,Directory,PartyCommand} from '../../shared/party.ts'
 import {button,element,heroFor,image,portrait,tag,toast} from './elements.ts'
 import {dialog,panel} from './panels.ts'
 
 export function showRooms(join:(code:string)=>void){
- const sheet=panel('房间大厅 · 5V5','rooms')
+ const sheet=panel('联机房间大厅','rooms')
  const bar=tag('div')
  bar.className='room-tools'
  const enter=(code:string)=>{
@@ -29,11 +30,11 @@ export function showRooms(join:(code:string)=>void){
  list.id='room-list'
  const note=tag('div')
  note.className='room-note'
- note.append(status,tag('span','2 人起开局 · 空位由人机补齐'))
+ note.append(status,tag('span','房主可添加人机 · 空位自动补齐'))
  sheet.append(bar,note,list)
  let rooms:RoomListing[]=[]
  const render=()=>{
-  const shown=availableOnly?rooms.filter(r=>r.blue+r.red<10):rooms
+  const shown=availableOnly?rooms.filter(r=>r.blue+r.red<r.rules.capacity):rooms
   const rows=document.createDocumentFragment()
   status.textContent='等待开局　'+shown.length
   for(const room of shown){
@@ -44,18 +45,18 @@ export function showRooms(join:(code:string)=>void){
    desc.append(tag('b',room.owner+' 的房间'),tag('small','房间码　'+room.code))
    const n=room.blue+room.red
    const counts=tag('div')
-   counts.append(tag('b',n+' / 10'),tag('small','蓝 '+room.blue+' · 红 '+room.red))
-   const action=button(n===10?'已满':'加入',()=>enter(room.code))
-   action.disabled=n===10
-   action.setAttribute('aria-label',(n===10?'已满 ':'加入 ')+room.code)
+   counts.append(tag('b',n+' / '+room.rules.capacity),tag('small',room.bots?'人机 '+room.bots+' · 真人 '+(n-room.bots):'蓝 '+room.blue+' · 红 '+room.red))
+   const action=button(n>=room.rules.capacity?'已满':'加入',()=>enter(room.code))
+   action.disabled=n>=room.rules.capacity
+   action.setAttribute('aria-label',(n>=room.rules.capacity?'已满 ':'加入 ')+room.code)
    row.append(image(portrait(room.hero)),desc,counts,action)
    rows.append(row)
   }
   if(!shown.length)rows.append(tag('p',rooms.length?'当前房间均已满员':'暂无等待中的房间，创建一间邀请朋友吧'))
   list.replaceChildren(rows)
  }
- const url=new URL('./pvp?directory=1',location.href)
- url.protocol=location.protocol==='https:'?'wss:':'ws:'
+ const url=roomEndpoint()
+ url.searchParams.set('directory','1')
  let ws:WebSocket|undefined,timer=0,closed=false
  function connect(){
   if(closed)return
@@ -84,9 +85,9 @@ export function showRooms(join:(code:string)=>void){
 
 export function hideParty(){document.getElementById('party-lobby')?.remove()}
 
-type Command={type:'start'}|{type:'team',team:0|1}
-export function renderParty(state:PartyState,send:(action:Command)=>void,exit:()=>void){
- const {members,owner,self,code}=state
+export function renderParty(state:PartyState,send:(action:PartyCommand)=>void,exit:()=>void){
+ const {members,owner,self,code,rules}=state
+ const teamSize=rules.capacity/2
  const me=members.find(m=>m.id===self)
  if(!me)return
  const room=element('party-lobby')??tag('section')
@@ -99,24 +100,40 @@ export function renderParty(state:PartyState,send:(action:Command)=>void,exit:()
  })
  const codeLabel=tag('strong',code)
  codeLabel.id='party-number'
- head.append(tag('h2','冰桥对战房'),codeLabel,copy)
+ head.append(tag('h2',rules.title),codeLabel,copy)
  const teams=tag('div')
  teams.className='party-teams'
  for(const team of [0,1] as const){
   const side=tag('section')
   const players=members.filter(p=>p.team===team)
   const title=tag('h3',team?'红方':'蓝方')
-  title.append(tag('small',players.length+' / 5'))
+  title.append(tag('small',players.length+' / '+teamSize))
   side.append(title)
-  for(let i=0;i<5;i++){
+  for(let i=0;i<teamSize;i++){
    const p=players[i],row=tag('div')
    if(p){
     row.className=p.id===self?'mine':'occupied'
     row.append(image(portrait(p.hero)),tag('b',p.name),tag('small',heroFor(p.hero)?.name??p.hero))
+    if(p.bot){
+     row.classList.add('bot')
+     row.dataset.hero=p.hero
+     row.append(tag('em','人机'))
+     row.querySelector('b')!.textContent=heroFor(p.hero)?.name??p.hero
+     row.querySelector('small')!.remove()
+     if(owner===self){
+      const remove=button('移除',()=>send({type:'removeBot',team,id:p.id}),'bot-remove')
+      remove.setAttribute('aria-label','移除'+(team?'红方':'蓝方')+'人机 '+(heroFor(p.hero)?.name??p.hero))
+      row.append(remove)
+     }
+    }
     if(p.id===owner||p.id===self)row.append(tag('em',p.id===owner?'房主':'我'))
    }else{
     row.className='empty'
-    row.append(tag('span','＋'),tag('small','等待加入'))
+    if(owner===self&&i===players.length){
+     const add=button('＋ 添加人机',()=>send({type:'addBot',team}),'bot-add')
+     add.setAttribute('aria-label',(team?'红方':'蓝方')+'添加人机')
+     row.append(add)
+    }else row.append(tag('span','＋'),tag('small','等待加入'))
    }
    side.append(row)
   }
@@ -125,13 +142,13 @@ export function renderParty(state:PartyState,send:(action:Command)=>void,exit:()
  const foot=tag('footer')
  const next=me.team===0?1:0
  const swap=button(next?'换到红方':'换到蓝方',()=>send({type:'team',team:next}))
- swap.disabled=members.filter(m=>m.team===next).length>=5
+ swap.disabled=members.filter(m=>m.team===next).length>=teamSize
  swap.id='party-swap'
  const start=button('开始对局',()=>send({type:'start'}),'sea-primary')
  start.id='party-start'
  start.disabled=!state.canStart
- const note=tag('span',members.length<2?'再来 1 人即可开局':owner!==self?'等待房主开局':
-  members.length===10?'十人已齐':(10-members.length)+' 名人机补位')
+ const empty=rules.capacity-members.length
+ const note=tag('span',owner!==self?'等待房主开局':members.length<rules.minimum?'邀请玩家或添加人机':empty?'开局自动补 '+empty+' 名人机':'阵容已满')
  note.role='status'
  foot.append(button('退出房间',exit),swap,note)
  if(owner===self)foot.append(start)

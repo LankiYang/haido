@@ -750,7 +750,7 @@ export type ClientMessage =
   | { type: 'enter'; hero: string; summoners: [string, string] }
   | { type: 'battleReady'; roomId: RoomId; round: number }
   | { type: 'addBot'; team: Team }
-  | { type: 'removeBot'; team: Team }
+  | { type: 'removeBot'; team: Team; id?:number }
   | { type: 'quickAddBot' }
   | { type: 'entryMode'; mode: 'custom' | 'random'; hero: string; summoners: [string, string] }
   | { type: 'entryMetrics'; stage: string; reason?: string; roomId: RoomId; round: number }

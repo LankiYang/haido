@@ -82,7 +82,13 @@ function strip(parts:Tile[],Attr:Attribute):Strip{
  mesh.updateMatrix()
  mesh.frustumCulled=false
  first.parent!.add(mesh)
- for(const item of parts)item.mesh.visible=false
+ for(const item of parts){
+  item.mesh.visible=false
+  // The merged strip owns rendering. Keep source meshes for disposal,
+  // but stop recomposing their immutable transforms on every scene pass.
+  item.mesh.matrixAutoUpdate=false
+  item.mesh.matrixWorldAutoUpdate=false
+ }
  return {mesh,sections}
 }
 const tiles=new WeakMap<Object3D,Strip[]>()

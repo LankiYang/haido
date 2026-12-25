@@ -6,6 +6,9 @@
     "node": ">=24"
   },
   "scripts": {
+    "build:online": "cd game && node tools/toy/build.ts --online",
+    "test:party": "npm run build && cd game && node pvp/public-check.ts",
+    "online": "npm run build:online && cd game && node tools/toy/serve.ts 15219",
     "build": "cd game && node tools/toy/build.ts",
     "start": "npm run build && cd game && node tools/toy/serve.ts",
     "pvp": "npm run build && cd game && node pvp/server.ts",

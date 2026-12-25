@@ -1,3 +1,4 @@
+import {pruneRestTracks} from './hero-animation.ts'
 import type {BufferGeometry,Camera,Material,Mesh,Object3D,Scene,SkinnedMesh,Sprite,Texture,WebGLRenderer} from 'three'
 import {trackActor,cullBridge,cullDecorations} from './mobile-scene.ts'
 
@@ -18,8 +19,16 @@ const meaningful=/signal|warn|indicator|timer|target|team|range|outline|marker|c
 // the lifetime of this arena. The temporary group never enters the scene.
 // A real particle can still use any other variant on demand.
 export class MobileEffects{
+ pruneRestTracks=pruneRestTracks
  private mobile:boolean
  constructor(mobile=false){this.mobile=mobile}
+ // Apply the offset to the shared projection so picking and aiming use
+ // the same camera. Leave overview and manually panned views unchanged.
+ followTeam:number|null=null
+ viewOffset(overview:boolean){
+  if(!this.mobile||overview||this.followTeam===null)return .05
+  return this.followTeam===0?-.09:.13
+ }
  trackActor=trackActor
  cullBridge=cullBridge
  cullDecorations=cullDecorations
@@ -47,8 +56,8 @@ export class MobileEffects{
    // unrelated spells must never exhaust a shared quota for new missiles.
    if(count>=(total>=34?1:2))return true
    if(e.primitive?.__type?.includes('Ray')||meaningful.test(e.emitterName??''))return false
-   if(total>=26&&this.accent(e))return true
-   if(total>=38&&!e.isGroundLayer&&!e.meshUrl){
+   if(total>=18&&this.accent(e))return true
+   if(total>=30&&!e.isGroundLayer&&!e.meshUrl){
     if(active.size>=(total>=50?2:3))return true
    }
   }
@@ -117,6 +126,23 @@ export class MobileEffects{
    if(seen.size%24===0)await new Promise<void>(resolve=>setTimeout(resolve,0))
    if(!this.warmed)return
   }
+ }
+ private pendingTime=0
+ private phase=0
+ // Keep input on RAF. Only decimate very fast displays, carrying elapsed
+ // animation time forward separately from the fractional refresh phase.
+ sceneStep(dt:number){
+  if(!this.mobile||dt<=0){
+   this.pendingTime=this.phase=0
+   return dt
+  }
+  this.pendingTime+=dt
+  this.phase+=dt
+  if(dt<.012&&this.phase<1/60-.0006)return null
+  this.phase=dt>=.012?0:Math.max(-.0006,this.phase-1/60)
+  const step=this.pendingTime
+  this.pendingTime=0
+  return step
  }
  private pixels=0
  private level=0

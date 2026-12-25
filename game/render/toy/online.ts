@@ -1,6 +1,13 @@
 import type {BattleResult,WorkerInput} from '../../shared/toy-match.ts'
 import type {PartyState} from '../../shared/party.ts'
 
+export function roomEndpoint(){
+ const remote=document.documentElement.dataset.pvp
+ if(remote)return new URL(remote)
+ const local=new URL('./pvp',location.href)
+ local.protocol=location.protocol==='https:'?'wss:':'ws:'
+ return local
+}
 export const roomsAvailable=document.documentElement.hasAttribute('data-pvp')
 type Ticket={hero:string,token:string,owner?:string}
 type Events={
@@ -11,7 +18,7 @@ type Events={
 }
 // Keep the credential tab-local. Two players testing in one browser must
 // never overwrite each other's seat. The standalone Worker has no ticket.
-const key='haido.seat.five'
+const key='haido.seat.'+(document.documentElement.dataset.pvp||'five')
 export function savedSeat():Ticket|undefined{
  if(!roomsAvailable)return
  try{
@@ -51,8 +58,7 @@ export class OnlineLink{
   this.events=events
   const ticket=savedSeat()
   if(ticket?.hero===hero)this.token=ticket.token
-  const url=this.url=new URL('./pvp',location.href)
-  url.protocol=location.protocol==='https:'?'wss:':'ws:'
+  const url=this.url=roomEndpoint()
   url.searchParams.set('hero',hero)
   if(room&&!this.token)url.searchParams.set('room',room)
   this.open()

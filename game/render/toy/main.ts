@@ -72,7 +72,7 @@ function change(next:typeof phase){
  visible('touch-controls',useTouch&&phase==='battle')
  if(phase!=='battle')visible('orient',false)
  visible('sea-result',phase==='result')
- label('best-score',online?'2–10 人 · 房主开局':'本机最佳　'+(best||'—'))
+ label('best-score',online?'可添加人机 · 房主开局':'本机最佳　'+(best||'—'))
 }
 function onContainer(data:Container){
  for(const k of ['left','right','top','bottom'] as const){
@@ -385,6 +385,14 @@ function tick(){
   const kills=total(game,own)+' / '+total(game,enemy)
   if(online)refreshScores(client)
   label('clock',time)
+  const latency=element('round-rtt')
+  latency.hidden=!online
+  if(online){
+   const {ping,lastPongAt}=client.net
+   const fresh=ping!=null&&lastPongAt&&Date.now()-lastPongAt<3000
+   latency.textContent=fresh?Math.round(ping!)+' ms':'— ms'
+   latency.toggleAttribute('data-slow',!!fresh&&ping!>=100)
+  }
   label('tally',kills)
   label('pushed',goals)
   element('round-stats').setAttribute('aria-label',time+' 推塔 '+goals+' 击杀 '+kills+'，查看战况')
@@ -460,7 +468,7 @@ function selectMode(next:Mode){
  label('play-again',online?'返回大厅':'再来一局')
  label('load-abort',online?'返回大厅':'返回选人')
  element('menu-button').setAttribute('aria-label',online?'对局设置':'暂停与设置')
- label('best-score',online?'2–10 人 · 房主开局':'本机最佳　'+(best||'—'))
+ label('best-score',online?'可添加人机 · 房主开局':'本机最佳　'+(best||'—'))
  showPersonal()
 }
 function mount(){

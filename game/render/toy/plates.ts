@@ -19,7 +19,24 @@ export class Plates{
  rows:Bar[]=[]
  draw=new Map<number,Draw>()
  reset(){this.rows.length=0;this.draw.clear()}
+ private names=new Map<string,HTMLCanvasElement>()
  drawName(ctx:CanvasRenderingContext2D,name:string,x:number,y:number,side:'self'|'ally'|'enemy',width:number){
+  const key=side+'|'+Math.round(width)+'|'+name
+  let image=this.names.get(key)
+  if(!image){
+   image=document.createElement('canvas')
+   image.width=2*(Math.ceil(width)+8)
+   image.height=40
+   const ink=image.getContext('2d')
+   if(!ink)return
+   ink.scale(2,2)
+   this.paintName(ink,name,image.width/4,14,side,width)
+   if(this.names.size>=32)this.names.delete(this.names.keys().next().value!)
+   this.names.set(key,image)
+  }
+  ctx.drawImage(image,Math.round(x-image.width/4),Math.round(y)-14,image.width/2,20)
+ }
+ private paintName(ctx:CanvasRenderingContext2D,name:string,x:number,y:number,side:string,width:number){
   ctx.save()
   ctx.font='600 11px system-ui'
   ctx.textAlign='center'

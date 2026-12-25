@@ -91,6 +91,8 @@ html[data-toy=loading] body>:not(#sea,#aramBootLoading,#sea-modal,#orient,script
 /* Match overlay, results and keyboard/touch accessible dialogs */
 #play-tools{display:flex;position:fixed;align-items:center;top:calc(8px + var(--sea-safe-t));left:calc(10px + var(--sea-safe-l));gap:5px}
 #play-tools button{background:#051725e6;border-color:#877959;border-radius:4px;min-height:36px;padding:6px 10px;font-size:14px;box-shadow:0 2px 12px #0003}
+#round-rtt:not([hidden]){display:block;font:600 10px/1.1 monospace;color:#81edc4}
+#round-rtt[data-slow]{color:#ffad74}
 #clock{color:#fff3d8;font:700 16px/1.2 Georgia,serif;letter-spacing:1px}
 #live-score{display:grid;gap:1px;border-left:1px solid #7094a2;padding-left:6px;font:700 11px/1.1 Arial,sans-serif;color:#fae1a0}
 #live-score b{display:flex;align-items:center;gap:5px;letter-spacing:0;white-space:nowrap}
@@ -749,3 +751,8 @@ html[data-toy=entry] :is(.load-status,.launch-mode){display:none}
  html[data-five] .match-line>div{display:grid;grid-template-columns:repeat(3,14px);justify-content:end}
  html[data-five] .match-line>div img{width:14px;height:14px}
 }
+#party-lobby .bot-add{width:100%;height:82%;min-height:24px;border:1px dashed #467389;background:#10273980;color:#aecfdd;text-align:left}
+#party-lobby .bot-add:is(:hover,:focus-visible){color:var(--edge);border-color:currentColor;background:var(--tint)}
+.party-teams .bot em{color:var(--edge);font-size:11px;padding:2px 4px;background:var(--tint);border-radius:3px}
+#party-lobby .bot-remove{margin-left:auto;min-height:26px;background:transparent;color:#ebb69a;border-color:#836253;font-size:12px;padding:3px 7px}
+@media(max-width:480px){.party-teams .bot em{display:none}#party-lobby .bot-remove{padding:2px 4px}}

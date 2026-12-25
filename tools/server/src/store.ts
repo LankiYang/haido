@@ -582,44 +582,38 @@ export class Store {
     this.matchmake(peer, summoners, {hero, bots});
   }
 
-  // Dedicated 5v5 queue only. The generic WS router never accepts this call.
-  startFive(seats:readonly {peer:Peer,hero:string,team?:Team}[],fill=false): Session {
-    const teams=seats.map((s,i)=>fill&&s.team!==undefined?s.team:i%2)
-    const blue=teams.filter(t=>t===0).length
-    const red=teams.filter(t=>t===1).length
-    if (this.rooms.size || seats.length<(fill?2:10) || blue+red!==seats.length || blue>5 || red>5 ||
-        new Set(seats.map(s=>s.peer.id)).size!==seats.length ||
-        seats.some(({peer,hero})=>this.peers.get(peer.id)!==peer || !peer.connected || peer.roomId || !launchPool.includes(hero)))
-      throw Error('Invalid 5v5 seats');
+  // The lobby resolves team selection and auto-fill before simulation starts.
+  startParty(seats:readonly {peer:Peer,hero:string,team:Team}[],
+             bots:readonly {hero:string,team:Team,name:string}[],capacity:number):Session {
+    const all=[...seats,...bots]
+    if(this.rooms.size||!seats.length||all.length!==capacity||
+       [0,1].some(team=>all.filter(p=>p.team===team).length!==capacity/2)||
+       all.some(p=>!launchPool.includes(p.hero))||
+       new Set(seats.map(s=>s.peer.id)).size!==seats.length||
+       seats.some(({peer})=>this.peers.get(peer.id)!==peer||!peer.connected||peer.roomId))
+      throw Error('Invalid party lineup')
     const first=seats[0]!.peer;
-    this.createRoom(first,{maxPlayers:10,hero:seats[0]!.hero},true);
+    this.createRoom(first,{maxPlayers:capacity,hero:seats[0]!.hero},true);
     const room=this.roomOf(first)!;
-    Object.assign(room,{custom:false,matchmaking:true,maxPlayers:10,phase:'playing',round:1,hostPeerId:0,botsBlocked:true});
+    Object.assign(room,{custom:false,matchmaking:true,maxPlayers:capacity,phase:'playing',round:1,hostPeerId:0,botsBlocked:true});
     const world=this.startWorld(room,ChallengeSession);
-    for(const [index,{peer,hero}] of seats.entries()){
+    for(const {peer,hero,team} of seats){
       peer.roomId=room.id;
       const player=this.makePlayer(peer,hero,['flash','heal']);
-      player.team=teams[index]===0?0:1;
+      player.team=team;
       player.inGame=player.ready=true;
       player.presence={state:'playing'};
       room.players.set(peer.id,player);
       this.attachPlayerToWorld(room,peer.id);
     }
-    if(fill){
-      const pool=launchPool.filter(id=>!seats.some(s=>s.hero===id)&&id!=='Yuumi')
-      const missing=[5-blue,5-red] as const
-      let count=0
-      for(let i=0;i<5;i++)for(const team of [0,1] as const){
-        if(i>=missing[team])continue
-        const id=this.allocBotId(room)
-        const hero=pool.splice(Math.floor(Math.random()*pool.length),1)[0]!
-        const bot=this.makePlayer({...first,id,name:'陪练'+(++count)},hero,['flash','heal'])
-        bot.team=team
-        bot.inGame=bot.bot=bot.ready=true
-        bot.presence={state:'playing'}
-        room.players.set(id,bot)
-        this.attachPlayerToWorld(room,id,true)
-      }
+    for(const {team,hero,name} of bots){
+      const id=this.allocBotId(room)
+      const bot=this.makePlayer({...first,id,name},hero,['flash','heal'])
+      bot.team=team
+      bot.inGame=bot.bot=bot.ready=true
+      bot.presence={state:'playing'}
+      room.players.set(id,bot)
+      this.attachPlayerToWorld(room,id,true)
     }
     this.pushRoom(room);
     for(const {peer} of seats)this.pushStateNow(peer);

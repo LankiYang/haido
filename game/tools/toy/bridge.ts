@@ -21,6 +21,7 @@ export function toyBridge(source:string,art:Record<string,[number,number]>){
  once('Math.floor(t.mp)+" / "+t.maxMp','Math.round(t.mp)+" / "+Math.round(t.maxMp)')
  once('${Math.ceil(i.hp)} / ${i.maxHp}','${Math.ceil(i.hp)} / ${Math.ceil(i.maxHp)}')
  once('${Math.floor(i.mp)} / ${i.maxMp}','${Math.round(i.mp)} / ${Math.round(i.maxMp)}')
+ once('this.send({type:"ping",at:Date.now()}),3e3','this.send({type:"ping",at:Date.now()}),1e3')
  once('new WebSocket(t6(t.origin))','globalThis.Sea.socket()')
  // Resolve wire references without building a list of [key, value] pairs
  // or recursively calling the decoder for every number on every unit.
@@ -134,8 +135,25 @@ export function toyBridge(source:string,art:Record<string,[number,number]>){
       'for(let l of this.particles)this.updateParticle(l,l.clock>0?seaAge:t),')
  // Only resize the WebGL backing buffer. HUD, pointer coordinates and
  // projection use the original CSS size on all devices.
- once('Be.render(q,{w:Nt,h:$t,dpr:Rn,zoom:La',
-      'Be.render(q,{w:Nt,h:$t,dpr:Math.min(Rn,globalThis.Sea.effects?.dpr??Rn),zoom:La')
+ once('l.animations=l.animations.filter(u=>!w0(u.name)),l.scene.traverse',
+      'l.animations=l.animations.filter(u=>!w0(u.name)),globalThis.Sea.effects.pruneRestTracks(l.scene,l.animations),l.scene.traverse')
+ // setViewOffset updates the projection. Both calls in a frame use the
+ // same view. Update the projection once before input and drawing.
+ once('Be.ready&&(Be.map.updateCamera({w:Nt,h:$t,cam:ft,zoom:hl},!ze),Be.camera=Be.map.camera),eD()',
+      'Be.ready&&(globalThis.Sea.effects.followTeam=ze&&!ka&&en===null&&!ci.active?q.player.team:null,Be.map.updateCamera({w:Nt,h:$t,cam:ft,zoom:hl},!ze),Be.camera=Be.map.camera),eD()')
+ once('this.camera.setViewOffset(e,t,0,t*.05,e,t),this.camera.updateProjectionMatrix(),this.camera.updateMatrixWorld(!0)',
+      'this.camera.setViewOffset(e,t,0,t*globalThis.Sea.effects.viewOffset(l),e,t),this.camera.updateMatrixWorld(!0)')
+ once('this.map.updateCamera({w:t,h:a,cam:s,zoom:o},r),this.camera=this.map.camera',
+      'this.camera=this.map.camera')
+ // Prepare one distant character per scene pass to avoid cloning a
+ // whole opposing team on the first frame they enter vision.
+ once('let m=new Set;for(let p of e.units){if(!p.alive',
+      'let seaPrepared=false,m=new Set;for(let p of e.units){if(!p.alive')
+ once('p!==e.player&&Math.hypot(p.x-s.x,p.y-s.y)>900)continue;',
+      'p!==e.player&&Math.hypot(p.x-s.x,p.y-s.y)>900){if(seaPrepared)continue;seaPrepared=true}')
+ once('overview:!ze},ze&&!rt?e:0);Yt.classic.particles','overview:!ze},seaDt);Yt.classic.particles')
+ once('let n=Be.render(q,{w:Nt,h:$t,dpr:Rn,zoom:La',
+      'let seaDt=globalThis.Sea.effects.sceneStep(ze&&!rt?e:0),n=seaDt===null?Be.renderer.domElement:Be.render(q,{w:Nt,h:$t,dpr:Math.min(Rn,globalThis.Sea.effects?.dpr??Rn),zoom:La')
  // Multi-shot spells can emit hundreds of identical smoke and snow puffs.
  // Every projectile still gets its first particle unconditionally. Only
  // space out subsequent decorative repeats, never the beam or trail mesh.

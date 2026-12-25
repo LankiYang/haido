@@ -1,3 +1,4 @@
+import {PartyLineup,iceBridge,type Arena} from './lineup.ts'
 import type {WebSocket} from 'ws'
 import {Store,type Peer} from '../../tools/server/src/store.ts'
 import {sanitizeName} from '../../tools/server/src/ids.ts'
@@ -14,13 +15,19 @@ const allowed=new Set(['move','steer','stop','attack','attackMove','cast','buy',
 export class Match{
  readonly code:string
  private changed:()=>void
- constructor(code:string,changed:()=>void){this.code=code;this.changed=changed}
+ readonly lineup:PartyLineup
+ constructor(code:string,changed:()=>void,arena:Arena=iceBridge){
+  this.code=code
+  this.changed=changed
+  this.lineup=new PartyLineup(arena)
+ }
+ get full(){return this.seats.size+this.lineup.bots.length>=this.lineup.arena.rules.capacity}
  listing():RoomListing|undefined{
   if(this.world||this.finished)return
   const [owner]=this.seats
   if(!owner)return
-  const blue=[...this.seats].filter(s=>s.team===0).length
-  return {code:this.code,owner:owner.peer.name,hero:owner.hero,blue,red:this.seats.size-blue}
+  const [blue,red]=this.lineup.counts(this.seats)
+  return {code:this.code,owner:owner.peer.name,hero:owner.hero,blue,red,bots:this.lineup.bots.length,rules:this.lineup.arena.rules}
  }
  store=new Store()
  seats=new Set<Seat>()
@@ -60,13 +67,18 @@ export class Match{
     prior.ws.close(4001,'对局已在新连接恢复')
    }
   }
+  if(!token&&(this.full||this.world||!this.lineup.arena.heroes.includes(hero))){
+   ws.close(4000,'无法加入房间')
+   return
+  }
   const {peer,resumed}=this.store.login({type:'hello',name:old?.name||sanitizeName(hello.name)||'冰桥旅人',
     token,deltaState:hello.deltaState},msg=>sender.send(msg),(code,reason)=>sender.close(code,reason))
   if(token&&(!resumed||peer.id!==reservation?.id))throw Error('恢复席位失败')
-  const blue=[...this.seats].filter(s=>s.team===0).length
-  const team=player?.team??(blue*2<=this.seats.size?0:1)
+  const [blue,red]=this.lineup.counts(this.seats)
+  const team=player?.team??(blue<=red?0:1)
   const seat:Seat={ws,peer,hero,team,ready:false,lastSeen:Date.now()}
   this.seats.add(seat)
+  if(!this.world)this.lineup.reconcile(this.seats)
   peer.send({type:'welcome',id:peer.id,name:peer.name,token:'',resumed,protocol:15,roomPresenceVersion:1,customStatsVersion:1,analyticsVersion:2,customMode:1})
   if(resumed&&player&&room){
    player.connected=true
@@ -93,7 +105,7 @@ export class Match{
   actor.player=true
   actor._bot=false
   this.tickets.set(token,{id,hero:s.hero,expires:Infinity})
-  if(s.ws.readyState===1)s.ws.send(JSON.stringify({type:'battleSeat',token}))
+  if(s.ws.readyState===1)s.ws.send(JSON.stringify({type:'battleSeat',token}),{compress:false})
  }
  status(){
   const seats=[...this.seats]
@@ -103,20 +115,20 @@ export class Match{
    const owner=members[0]?.id
    if(!owner)return
    for(const s of seats)if(s.ws.readyState===1){
-    const msg:PartyState={type:'party',self:s.peer.id,owner,code:this.code,members,canStart:this.canStart()}
-    s.ws.send(JSON.stringify(msg))
+    const msg:PartyState={type:'party',self:s.peer.id,owner,code:this.code,rules:this.lineup.arena.rules,members:[...members,...this.lineup.bots],canStart:this.canStart()}
+    s.ws.send(JSON.stringify(msg),{compress:false})
    }
    return
   }
   const count=seats.filter(s=>s.ready).length
-  for(const s of seats)if(s.ws.readyState===1)s.ws.send(JSON.stringify({type:'loading',count,total:seats.length}))
+  for(const s of seats)if(s.ws.readyState===1)s.ws.send(JSON.stringify({type:'loading',count,total:seats.length}),{compress:false})
  }
  private canStart(){
   const seats=[...this.seats]
-  return seats.length>=2&&seats.every(s=>s.ws.readyState===1)
+  return seats.length+this.lineup.bots.length>=this.lineup.arena.rules.minimum&&seats.every(s=>s.ws.readyState===1)
  }
  private start(){
-  this.world=this.store.startFive([...this.seats],true)
+  this.world=this.store.startParty([...this.seats],this.lineup.complete(this.seats),this.lineup.arena.rules.capacity)
   this.changed()
   this.deadline=Date.now()+90000
   this.status()
@@ -137,11 +149,14 @@ export class Match{
    return s.ws.close(1000,'已退出')
   }
   if(!this.world){
-   if(m.type==='team'&&(m.team===0||m.team===1)&&s.team!==m.team&&[...this.seats].filter(x=>x.team===m.team).length<5){
+   if(m.type==='team'&&(m.team===0||m.team===1)&&s.team!==m.team&&this.lineup.counts(this.seats)[m.team]<this.lineup.teamSize){
     s.team=m.team
     this.status()
    }
-   if(m.type==='start'&&s===this.seats.values().next().value&&this.canStart())this.start()
+   if(s!==this.seats.values().next().value)return
+   if(m.type==='addBot'&&this.lineup.add(this.seats,m.team))this.status()
+   if(m.type==='removeBot'&&this.lineup.remove(m.team,m.id))this.status()
+   if(m.type==='start'&&this.canStart())this.start()
    return
   }
   if(!this.running){
@@ -208,10 +223,10 @@ export class Match{
   this.finished=true
   this.tickets.clear()
   for(const {peer,ws} of this.seats){
-   const result=finishChallenge(world,peer.id,world.roomId,10)
+   const result=finishChallenge(world,peer.id,world.roomId,this.lineup.arena.rules.capacity)
    if(result&&ws.readyState===1){
     result.participated=this.participants.has(peer.id)
-    ws.send(JSON.stringify({type:'result',result}))
+    ws.send(JSON.stringify({type:'result',result}),{compress:false})
     ws.close(1000,'对局已结束')
    }
   }

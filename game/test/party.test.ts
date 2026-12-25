@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {PartyLineup,iceBridge} from '../pvp/lineup.ts'
+import {Match,type Seat} from '../pvp/match.ts'
+import type {WebSocket} from 'ws'
+import {Sender} from '../../tools/server/src/sender.ts'
+import type {PartyState} from '../shared/party.ts'
+
+function join(m:Match,hero:string){
+ const messages:PartyState[]=[]
+ const ws={readyState:1,bufferedAmount:0,send(data:string){const v=JSON.parse(data);if(v.type==='party')messages.push(v)}} as unknown as WebSocket
+ const seat=m.join(ws,new Sender(ws),hero,{type:'hello',name:hero})!
+ return {seat,state:()=>messages.at(-1)!}
+}
+const add=(m:Match,s:Seat,team:0|1)=>m.receive(s,{type:'addBot',team})
+
+test('新地图的队伍容量、英雄池和补位由配置决定',()=>{
+ const heroes=['A','B','C','D','E','F','G']
+ const lineup=new PartyLineup({rules:{map:'sample',title:'三人小队',capacity:6,minimum:2},heroes,botHeroes:heroes})
+ const players=[{team:0 as const,hero:'A'}]
+ assert(lineup.add(players,0)&&lineup.add(players,0))
+ assert(!lineup.add(players,0))
+ const chosen=lineup.bots[0]!.hero
+ const all=[...players,{team:1 as const,hero:chosen}]
+ lineup.reconcile(all)
+ const result=lineup.complete(all)
+ assert.equal(result.length,4)
+ assert.equal(new Set([...all,...result].map(v=>v.hero)).size,6)
+ assert.deepEqual(lineup.counts(all),[3,1])
+})
+
+test('房主权限移交，满队限制和重复删除，最后一名真人退出即解散',()=>{
+ const m=new Match('AB1234',()=>{})
+ const a=join(m,'Lux'),b=join(m,'Garen')
+ add(m,b.seat,0)
+ assert.equal(m.listing()!.bots,0)
+ for(let i=0;i<7;i++)add(m,a.seat,1)
+ assert.equal(m.listing()!.red,5)
+ m.receive(a.seat,{type:'team',team:1})
+ assert.equal(a.seat.team,0)
+ const bot=b.state().members.find(v=>v.bot)!
+ m.receive(b.seat,{type:'removeBot',id:bot.id,team:1})
+ assert.equal(m.listing()!.bots,4)
+ m.drop(a.seat)
+ assert.equal(b.state().owner,b.seat.peer.id)
+ for(let i=0;i<2;i++)m.receive(b.seat,{type:'removeBot',id:bot.id,team:1})
+ assert.equal(m.listing()!.bots,3)
+ for(let i=0;i<6;i++)add(m,b.seat,0)
+ add(m,b.seat,1)
+ assert(m.full)
+ m.drop(b.seat)
+ assert(!m.listing()&&m.disposable)
+})
+
+test('只需房主与一名手动人机即可开局，保留英雄与阵营，补齐后仅等待真人加载',()=>{
+ const m=new Match('ABCDEF',()=>{})
+ const a=join(m,'Garen')
+ assert(!a.state().canStart)
+ add(m,a.seat,1)
+ assert(a.state().canStart)
+ const bot=a.state().members.find(v=>v.bot)!
+ m.receive(a.seat,{type:'start'})
+ const roster=[...m.world!.players.values()]
+ assert.equal(roster.length,iceBridge.rules.capacity)
+ assert.equal(roster.filter(v=>v.bot).length,roster.length-1)
+ assert(roster.some(v=>v.team===1&&v.hero===bot.hero&&v.bot))
+ assert.equal(new Set(roster.map(p=>p.hero)).size,roster.length)
+ m.receive(a.seat,{type:'battleReady',roomId:m.world!.roomId,round:1})
+ assert(m.running)
+ add(m,a.seat,0)
+ assert.equal(m.lineup.bots.length,1)
+})

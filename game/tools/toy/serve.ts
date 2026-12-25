@@ -17,7 +17,7 @@ export async function serve(port=0,root=output,pvp=false){
    const file=resolve(root,path.slice(prefix.length)||'index.html')
    if(!file.startsWith(root+sep))throw Error()
    let data=await readFile(file)
-   if(pvp&&file.endsWith("index.html"))data=Buffer.from(data.toString().replace("<html ","<html data-pvp "))
+   if(pvp&&file.endsWith("index.html")&&!data.includes("data-pvp="))data=Buffer.from(data.toString().replace("<html ","<html data-pvp "))
    res.writeHead(200,{'Content-Type':types[extname(file).slice(1)]??'application/octet-stream',
     'Content-Length':data.length,'X-Content-Type-Options':'nosniff','Cache-Control':file.endsWith('.html')?'no-store':'no-cache'})
    res.end(req.method==='HEAD'?undefined:data)

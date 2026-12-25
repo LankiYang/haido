@@ -52,6 +52,9 @@ new Function(game)
 const client=compiled('arena','js',game)
 html=html.replace('<html ','<html data-arena="'+client+'" ')
 html+=[fx,ui].map(src=>'<script src="'+src+'"></script>').join('')+'</body></html>'
+if(process.argv.includes('--online')){
+ html=html.replace('<html ','<html data-pvp="wss://nb.lwjoffer.com/toy/haido/v2/pvp" ')
+}
 put('index.html',html)
 let size=0
 const entries:import('fflate').Zippable={}

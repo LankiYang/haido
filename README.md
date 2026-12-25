@@ -20,6 +20,8 @@ npm start
 | `npm test` | TypeScript 检查与对战逻辑测试 |
 | `npm run build` | 生成静态站点 `game/blocks/toy/client/` 和压缩包 `game/blocks/toy/haido.zip` |
 | `npm run pvp` | 启动本地房间服务，访问 http://127.0.0.1:5210/toy/haido/ |
+| `npm run online` | 启动本地客户端并连接宁波公网房间，访问 http://127.0.0.1:15219/toy/haido/ |
+| `npm run build:online` | 构建含公网房间入口的 Toy 包，保留 3v3 和 5v5 单机模式 |
 | `npm run kiting` | 在已安装的 Microsoft Edge 中逐个测试 20 名英雄的触屏普攻和跑步切换 |
 
 ## 目录
@@ -34,3 +36,13 @@ npm start
 ## 数据与素材
 
 英雄基础属性参考 [Riot Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) 16.24.1 和版本补丁。兵线、装备、强化卡及地图采用本游戏规则。第三方素材和组件的权利归各自权利人所有。本仓库未授予额外的素材使用许可。
+
+## 联机房间
+
+房主可以在任一队伍添加或移除人机。手选席位和真人一起计入容量，开局时再补齐空位。真人后选了与人机相同的英雄时，只有冲突的人机会重新选取英雄。房主退出后，权限按加入顺序交给下一名真人。
+
+- `game/pvp/lineup.ts` 定义房间配置、组队和补位规则。新增地图可提供独立的 Arena 配置，地图资源、导航和战斗场景仍须分别接入。
+- `game/engine/roster.ts` 管理英雄池和人机可用范围。增加可独立行动的英雄时，房间从首发池自动获取候选英雄。
+- `game/pvp/match.ts` 管理权限、席位、开局和重连。人机没有网络连接，加载和重连只跟踪真人。
+- `game/shared/party.ts` 定义大厅与房间消息。客户端按服务器给出的队伍容量和规则渲染。
+- `npm run test:party` 使用本地服务和两个 Edge 浏览器上下文验证房主操作、跨端同步和重连。

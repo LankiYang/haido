@@ -2,7 +2,7 @@ import {nearCannon,returnPoint} from '../../shared/toy-cannon.ts'
 import type {Client,Game,Point} from './client.ts'
 import {button,element,tag,icon,heroFor,label,visible,toast} from './elements.ts'
 import {aimed,direction,pick,projectAlong,type Priority} from './target.ts'
-import {AttackOrders,stickGoal} from './kiting.ts'
+import {AttackOrders,stickGoal,stickInterval} from './kiting.ts'
 import {Belt} from './gear.ts'
 import {abilityState} from './ability.ts'
 import {itemIcon,recommend,shop} from './shop.ts'
@@ -47,6 +47,7 @@ export class Touch{
  aiming?:Aim
  attack?:Hold
  orders=new AttackOrders()
+ private sentStick?:Point&{at:number}
  nextMove=0
  nextHit=0
  cooldownMax:number[]=[]
@@ -188,6 +189,7 @@ export class Touch{
    // A new gesture overrides a queued targeted cast. Continuing to hold the
    // stick while casting must not overwrite its approach order every 75 ms.
    if(this.c.input.queued&&!this.steering())this.c.input.cancel()
+   this.sentStick=undefined
    this.nextMove=0
   }
   s.moving=true
@@ -199,7 +201,12 @@ export class Touch{
  }
  move(now:number){
   const s=this.stick
-  if(!s?.moving||now<this.nextMove||!this.c.game.player.alive)return
+  if(!s?.moving||!this.c.game.player.alive)return
+  if(now<this.nextMove){
+   const last=this.sentStick
+   if(!last||now-last.at<40||now-last.at<stickInterval(last,{x:s.dx,y:s.dy}))return
+  }
+  this.sentStick=undefined
   const p=this.c.game.player
   if(!this.steering()&&(this.orders.busy(this.c.game)||this.c.input.queued))return
   const axis=direction(this.c,p,s.dx,s.dy)
@@ -218,6 +225,7 @@ export class Touch{
   if(this.attack)this.attack.last=undefined
   const pos=stickGoal(p,axis,Math.min(105,(p.range??50)+66),this.c.game.navigation)
   this.c.game.move(pos.x,pos.y,'joystick')
+  this.sentStick={at:now,x:s.dx,y:s.dy}
   this.nextMove=now+75
  }
  stopStick(){
@@ -322,7 +330,10 @@ export class Touch{
    c.input.pointer(0,aim,target)
    if(c.input.pending)c.input.cancel()
   }
-  this.nextMove=performance.now()+150
+  // Ordered delivery keeps the cast ahead of subsequent stick orders.
+  // Give it one simulation step plus a frame before resuming held input.
+  this.sentStick=undefined
+  this.nextMove=performance.now()+40
   this.nextHit=this.nextMove
  }
  hud(){

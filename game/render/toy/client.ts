@@ -20,7 +20,7 @@ export type Game={scoreboard:Contestant[],kills:number,deaths:number,assists:num
  move(x:number,y:number,source?:'joystick'):boolean,stop(hold?:boolean):boolean,attackTarget(unit:Unit):boolean,attackMove(x:number,y:number):boolean,
  steer(x:number,y:number):boolean,canHit(unit:Unit):boolean,banner(text:string):void,buy(id:string):boolean}
 export interface Client {
- net:{connect():Promise<void>,connected:boolean,connecting:boolean,id:number,room:unknown,
+ net:{ping?:number,lastPongAt?:number,connect():Promise<void>,connected:boolean,connecting:boolean,id:number,room:unknown,
    send(m:Record<string,unknown>):boolean,action(m:Record<string,unknown>):boolean}
  prepare(id:string,name:string,spells:[string,string]):void
  disconnect():void

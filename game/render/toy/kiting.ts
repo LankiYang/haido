@@ -66,3 +66,11 @@ export function stickGoal(p:Point,axis:Point,reach:number,nav:Game['navigation']
  }
  return goal
 }
+
+// Repeated orders on the same heading only refresh the destination. A
+// deliberate turn should not wait for the next straight-line refresh.
+export function stickInterval(previous:Point,next:Point){
+ const dot=previous.x*next.x+previous.y*next.y
+ const lengths=Math.hypot(previous.x,previous.y)*Math.hypot(next.x,next.y)
+ return lengths>0&&dot<.94*lengths?40:75
+}

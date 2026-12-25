@@ -64,3 +64,23 @@ export function advancePose(actor:Actor,dt:number){
  actor.current.setEffectiveWeight(Math.max(0,1-sum))
  if(t===1)actor.blend=undefined
 }
+
+// A constant track in just one clip can still be needed when blending from
+// another. Remove a binding only if every clip leaves it at the rest pose.
+export function pruneRestTracks(scene:import('three').Object3D,clips:AnimationClip[]){
+ const nodes=new Map<string,import('three').Object3D|null>()
+ scene.traverse(node=>nodes.set(node.name,nodes.has(node.name)?null:node))
+ const rest=new Map<string,number[]|null>()
+ for(const clip of clips)for(const track of clip.tracks){
+  const key=track.name
+  if(!rest.has(key)){
+   const i=key.lastIndexOf('.'),prop=key.slice(i+1),node=nodes.get(key.slice(0,i))
+   const values=node&&'isBone' in node&&node.isBone&&(prop==='position'||prop==='scale')?node[prop].toArray():null
+   rest.set(key,values?.map(Math.fround)??null)
+  }
+  const values=rest.get(key)
+  if(!values)continue
+  if(track.getValueSize()!==values.length||track.values.some((x,i)=>x!==values[i%values.length]))rest.set(key,null)
+ }
+ for(const clip of clips)clip.tracks=clip.tracks.filter(t=>!rest.get(t.name))
+}
