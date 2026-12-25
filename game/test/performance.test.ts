@@ -1,8 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {WebSocket} from 'ws'
-import {host} from '../pvp/server.ts'
+import {heartbeatMs,heartbeatStep,host,missedPongLimit} from '../pvp/server.ts'
 import {MobileEffects} from '../render/toy/mobile-effects.ts'
+
+test('心跳容忍一次丢 pong，连续两次未响应才断开',()=>{
+ assert.equal(heartbeatMs,8000)
+ assert.equal(missedPongLimit,2)
+ assert.deepEqual(heartbeatStep(0),{terminate:false,missed:1})
+ assert.deepEqual(heartbeatStep(1),{terminate:false,missed:2})
+ assert.deepEqual(heartbeatStep(2),{terminate:true,missed:2})
+})
 
 test('触屏高刷合并绘制，保留动画时间和低刷帧',()=>{
  for(const hz of [30,60,120,240]){

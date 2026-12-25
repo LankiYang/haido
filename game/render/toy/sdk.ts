@@ -56,6 +56,29 @@ export function deadline<T>(promise:Promise<T>,ms=12000){
   promise.then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)})
  })
 }
+export function cancelableDeadline<T>(promise:Promise<T>,ms:number,timers:Set<ReturnType<typeof setTimeout>>,signal?:AbortSignal){
+ return new Promise<T>((resolve,reject)=>{
+  if(signal?.aborted){
+   reject(Object.assign(new Error('cancelled'),{status:'cancelled'}))
+   return
+  }
+  const timer=setTimeout(()=>{
+   timers.delete(timer)
+   reject(new Error('timeout'))
+  },ms)
+  timers.add(timer)
+  const stop=()=>{
+   clearTimeout(timer)
+   timers.delete(timer)
+  }
+  const onAbort=()=>{
+   stop()
+   reject(Object.assign(new Error('cancelled'),{status:'cancelled'}))
+  }
+  signal?.addEventListener('abort',onAbort,{once:true})
+  promise.then(value=>{stop();signal?.removeEventListener('abort',onAbort);resolve(value)},error=>{stop();signal?.removeEventListener('abort',onAbort);reject(error)})
+ })
+}
 export const avatarUrl=(v:unknown)=>{
  if(typeof v!=='string'||!v||v.length>1500)return ''
  try{

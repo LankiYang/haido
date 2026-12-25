@@ -58,8 +58,12 @@ export class Match{
     return
    }
    const prior=[...this.seats].find(s=>s.peer===old)
-   // A valid seat ticket always wins. Half-open sockets can stay OPEN after a
-   // network handover, so waiting for lastSeen only delays a legitimate return.
+   // Keep a still-active socket. A half-open link stops updating lastSeen,
+   // so a later retry can take the seat after the short activity window.
+   if(prior&&prior.ws.readyState===1&&Date.now()-prior.lastSeen<5000){
+    ws.close(4004,'原连接仍在线')
+    return
+   }
    if(prior){
     this.drop(prior)
     prior.ws.close(4001,'对局已在新连接恢复')

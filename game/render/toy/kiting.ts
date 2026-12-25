@@ -35,12 +35,14 @@ export class AttackOrders{
  // Send at most one 20 ms simulation step early. The worker owns cooldowns.
  recovering(g:Game){return g.time+.020001<this.ready}
 
- ackWindow(c:Pick<Client,'net'>){
-  const ping=c.net?.ping
+ ackWindow(c:Pick<Client,'net'>,now=Date.now()){
+  const ping=c.net?.ping,pong=c.net?.lastPongAt
+  const fresh=typeof pong==='number'&&now-pong<3000
+  if(!fresh)return .175
   const rtt=typeof ping==='number'&&Number.isFinite(ping)?Math.max(0,ping):0
-  // Keep the low-latency floor, then cover a full round trip plus one
-  // snapshot so a held stick cannot cancel windup before the ack arrives.
-  return Math.min(.85,Math.max(.175,rtt/1000*2+.09))
+  // ping is already RTT. Add one snapshot of slack, keep a low-latency
+  // floor, and cap spikes so kiting does not feel sticky.
+  return Math.min(.4,Math.max(.175,rtt/1000+.06))
  }
  issue(c:Client,t:Unit){
   if(!c.game.attackTarget(t))return false

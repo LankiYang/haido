@@ -14,7 +14,7 @@ function join(m:Match,hero:string,token?:string){
   close(code:number,reason:string){ws.readyState=3;ws.closed={code,reason}}}
  const socket=ws as unknown as WebSocket
  const seat=m.join(socket,new Sender(socket),hero,{type:'hello',name:hero,token})
- return {seat:seat!,ws,state:()=>messages.at(-1)!,packets,token:()=>String(packets.find(v=>v.type==='battleSeat')?.token??'')}
+ return {seat:seat!,ws,state:()=>messages.at(-1)!,packets,token:()=>String(packets.find(v=>v.type==='battleSeat')?.token??''),joined:seat}
 }
 const add=(m:Match,s:Seat,team:0|1)=>m.receive(s,{type:'addBot',team})
 
@@ -101,18 +101,29 @@ test('加载期掉线保留席位并可凭重连票返回，超时后才解散',
  assert(late.finished)
 })
 
-test('半开旧连接会被持票重连安全顶替',()=>{
- const m=new Match('HALF01',()=>{})
- const a=join(m,'Garen'),b=join(m,'Lux')
- m.receive(a.seat,{type:'start'})
- m.receive(a.seat,{type:'battleReady',roomId:m.world!.roomId,round:1})
- m.receive(b.seat,{type:'battleReady',roomId:m.world!.roomId,round:1})
- assert(m.running)
+test('活跃旧连接拒绝抢座，失活或半开旧连接才允许持票顶替',()=>{
+ const live=new Match('HALF01',()=>{})
+ const a=join(live,'Garen'),b=join(live,'Lux')
+ live.receive(a.seat,{type:'start'})
+ live.receive(a.seat,{type:'battleReady',roomId:live.world!.roomId,round:1})
+ live.receive(b.seat,{type:'battleReady',roomId:live.world!.roomId,round:1})
+ assert(live.running)
  const ticket=b.token()
  b.seat.lastSeen=Date.now()
- const next=join(m,'Lux',ticket)
- assert(next.seat)
- assert.equal(next.seat.peer.id,b.seat.peer.id)
- assert.equal(b.ws.closed?.code,4001)
- assert.equal(m.seats.size,2)
+ const blocked=join(live,'Lux',ticket)
+ assert.equal(blocked.joined,undefined)
+ assert.equal(blocked.ws.closed?.code,4004)
+ assert.equal(b.ws.readyState,1)
+ assert.equal(live.seats.size,2)
+ const stale=new Match('HALF02',()=>{})
+ const c=join(stale,'Garen'),d=join(stale,'Lux')
+ stale.receive(c.seat,{type:'start'})
+ stale.receive(c.seat,{type:'battleReady',roomId:stale.world!.roomId,round:1})
+ stale.receive(d.seat,{type:'battleReady',roomId:stale.world!.roomId,round:1})
+ d.seat.lastSeen=Date.now()-6000
+ const next=join(stale,'Lux',d.token())
+ assert(next.joined)
+ assert.equal(next.seat.peer.id,d.seat.peer.id)
+ assert.equal(d.ws.closed?.code,4001)
+ assert.equal(stale.seats.size,2)
 })

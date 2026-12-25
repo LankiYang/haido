@@ -1,5 +1,5 @@
 import {accessMessage,promo} from './access.ts'
-import {deadline,getSDK,type Toy} from './sdk.ts'
+import {cancelableDeadline,getSDK,type Toy} from './sdk.ts'
 import {roomEndpoint} from './online.ts'
 import type {PartyState,RoomListing,Directory,PartyCommand} from '../../shared/party.ts'
 import {button,element,heroFor,image,portrait,tag,toast} from './elements.ts'
@@ -174,6 +174,19 @@ export function checkRoomAccess(allow:()=>void){
   }catch{fallback()}
  })
  const current=()=>dialog.open&&card.isConnected
+ const timers=new Set<ReturnType<typeof setTimeout>>()
+ const abort=new AbortController()
+ const clearWatch=()=>{
+  abort.abort()
+  for(const timer of timers)clearTimeout(timer)
+  timers.clear()
+ }
+ const onClose=()=>{
+  // A previous sheet may deliver its close event after this dialog reopens.
+  if(dialog.open)return
+  clearWatch()
+ }
+ dialog.addEventListener('close',onClose)
  const retry=button('重新验证',async()=>{
   if(retry.disabled)return
   retry.disabled=true
@@ -181,7 +194,7 @@ export function checkRoomAccess(allow:()=>void){
   try{
    api=await getSDK()
    if(!current())return
-   const message=await deadline(accessMessage(api),10000)
+   const message=await cancelableDeadline(accessMessage(api,{signal:abort.signal,timers}),10000,timers,abort.signal)
    if(!current())return
    if(message){status.textContent=message;return}
   }catch(error){

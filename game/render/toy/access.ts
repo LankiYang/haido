@@ -14,31 +14,54 @@ function unavailable(status?:string){
  return '暂时查不到互动状态，请确认视频已发布，稍后重试'
 }
 export function coinCount(value:unknown){
- if(typeof value==='number'&&Number.isFinite(value))return value
- if(typeof value==='string'&&value.trim()){
-  const n=Number(value)
-  if(Number.isFinite(n))return n
- }
+ if(typeof value==='number')return Number.isInteger(value)?value:0
+ if(typeof value==='string'&&/^[+-]?\d+$/.test(value.trim()))return Number(value.trim())
  return 0
 }
-function timed<T>(task:Promise<T>,ms=accessTimeoutMs){
+export type AccessWatch={signal?:AbortSignal,timers?:Set<ReturnType<typeof setTimeout>>}
+function timed<T>(task:Promise<T>,watch?:AccessWatch,ms=accessTimeoutMs){
  return new Promise<T>((resolve,reject)=>{
-  const timer=setTimeout(()=>reject(Object.assign(new Error('timeout'),{status:'timeout'})),ms)
-  task.then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)})
+  if(watch?.signal?.aborted){
+   reject(Object.assign(new Error('cancelled'),{status:'cancelled'}))
+   return
+  }
+  const timer=setTimeout(()=>{
+   watch?.timers?.delete(timer)
+   reject(Object.assign(new Error('timeout'),{status:'timeout'}))
+  },ms)
+  watch?.timers?.add(timer)
+  const stop=()=>{
+   clearTimeout(timer)
+   watch?.timers?.delete(timer)
+  }
+  const onAbort=()=>{
+   stop()
+   reject(Object.assign(new Error('cancelled'),{status:'cancelled'}))
+  }
+  watch?.signal?.addEventListener('abort',onAbort,{once:true})
+  task.then(value=>{stop();watch?.signal?.removeEventListener('abort',onAbort);resolve(value)},error=>{stop();watch?.signal?.removeEventListener('abort',onAbort);reject(error)})
  })
 }
 // Empty message grants this room entry only. Never cache an account's result.
-export async function accessMessage(sdk:AccessSDK){
+export async function accessMessage(sdk:AccessSDK,watch?:AccessWatch){
  if(!sdk.getAuthorRelation)return unavailable('unsupported')
  let relation:Relation
- try{relation=await timed(sdk.getAuthorRelation())}
- catch(error){return unavailable((error as {status?:string})?.status??'timeout')}
+ try{relation=await timed(sdk.getAuthorRelation(),watch)}
+ catch(error){
+  const status=(error as {status?:string})?.status
+  if(status==='cancelled')return '验证已取消'
+  return unavailable(status??'timeout')
+ }
  if(relation.status!=='ok'||!relation.data)return unavailable(relation.status)
  if(relation.data.isAuthor===true)return ''
  if(!sdk.getVideoUserActions)return unavailable('unsupported')
  let result:{status:string,items?:Video[]}
- try{result=await timed(sdk.getVideoUserActions({videos:[{bvid:promo}]}))}
- catch(error){return unavailable((error as {status?:string})?.status??'timeout')}
+ try{result=await timed(sdk.getVideoUserActions({videos:[{bvid:promo}]}),watch)}
+ catch(error){
+  const status=(error as {status?:string})?.status
+  if(status==='cancelled')return '验证已取消'
+  return unavailable(status??'timeout')
+ }
  if(result.status!=='ok')return unavailable(result.status)
  const video=result.items?.find(item=>item.bvid===promo)
  if(video?.status!=='ok')return unavailable(video?.status)
