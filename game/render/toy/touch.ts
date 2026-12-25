@@ -2,7 +2,7 @@ import {nearCannon,returnPoint} from '../../shared/toy-cannon.ts'
 import type {Client,Game,Point} from './client.ts'
 import {button,element,tag,icon,heroFor,label,visible,toast} from './elements.ts'
 import {aimed,direction,pick,projectAlong,type Priority} from './target.ts'
-import {AttackOrders,stickGoal,stickInterval} from './kiting.ts'
+import {AttackOrders,attackHoldEnded,stickGoal,stickInterval} from './kiting.ts'
 import {Belt} from './gear.ts'
 import {abilityState} from './ability.ts'
 import {itemIcon,recommend,shop} from './shop.ts'
@@ -124,7 +124,9 @@ export class Touch{
    },()=>{},(e,interrupted)=>{
     if(this.attack?.pointer!==e.pointerId)return
     this.attack=undefined
-    if(interrupted){this.orders.reset();if(!this.stick?.moving)c.game.stop()}
+    const release=attackHoldEnded(interrupted)
+    if(release.resetOrders)this.orders.reset()
+    if(release.forceStop&&!this.stick?.moving)c.game.stop()
    })
   }
   for(let index=0;index<6;index++){

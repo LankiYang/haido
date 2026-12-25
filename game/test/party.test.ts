@@ -6,11 +6,15 @@ import type {WebSocket} from 'ws'
 import {Sender} from '../../tools/server/src/sender.ts'
 import type {PartyState} from '../shared/party.ts'
 
-function join(m:Match,hero:string){
+function join(m:Match,hero:string,token?:string){
  const messages:PartyState[]=[]
- const ws={readyState:1,bufferedAmount:0,send(data:string){const v=JSON.parse(data);if(v.type==='party')messages.push(v)}} as unknown as WebSocket
- const seat=m.join(ws,new Sender(ws),hero,{type:'hello',name:hero})!
- return {seat,state:()=>messages.at(-1)!}
+ const packets:Record<string,unknown>[]=[]
+ const ws={readyState:1,bufferedAmount:0,closed:undefined as undefined|{code:number,reason:string},
+  send(data:string){const v=JSON.parse(data);packets.push(v);if(v.type==='party')messages.push(v)},
+  close(code:number,reason:string){ws.readyState=3;ws.closed={code,reason}}}
+ const socket=ws as unknown as WebSocket
+ const seat=m.join(socket,new Sender(socket),hero,{type:'hello',name:hero,token})
+ return {seat:seat!,ws,state:()=>messages.at(-1)!,packets,token:()=>String(packets.find(v=>v.type==='battleSeat')?.token??'')}
 }
 const add=(m:Match,s:Seat,team:0|1)=>m.receive(s,{type:'addBot',team})
 
@@ -69,4 +73,46 @@ test('只需房主与一名手动人机即可开局，保留英雄与阵营，�
  assert(m.running)
  add(m,a.seat,0)
  assert.equal(m.lineup.bots.length,1)
+})
+
+test('加载期掉线保留席位并可凭重连票返回，超时后才解散',()=>{
+ const m=new Match('LOAD01',()=>{})
+ const a=join(m,'Garen'),b=join(m,'Lux')
+ m.receive(a.seat,{type:'start'})
+ assert(m.world&&!m.running)
+ const ticket=b.token()
+ assert.match(ticket,/^[0-9a-f]{48}$/)
+ m.drop(b.seat)
+ assert(!m.finished&&m.world&&!m.running)
+ assert.equal(m.seats.size,1)
+ m.receive(a.seat,{type:'battleReady',roomId:m.world!.roomId,round:1})
+ assert(!m.running)
+ const back=join(m,'Lux',ticket)
+ assert(back.seat)
+ assert.equal(back.seat.peer.id,b.seat.peer.id)
+ assert(!m.finished&&!m.running)
+ m.receive(back.seat,{type:'battleReady',roomId:m.world!.roomId,round:1})
+ assert(m.running)
+ const late=new Match('LOAD02',()=>{})
+ const c=join(late,'Garen'),d=join(late,'Lux')
+ late.receive(c.seat,{type:'start'})
+ late.drop(d.seat)
+ late.tick(late.deadline+1)
+ assert(late.finished)
+})
+
+test('半开旧连接会被持票重连安全顶替',()=>{
+ const m=new Match('HALF01',()=>{})
+ const a=join(m,'Garen'),b=join(m,'Lux')
+ m.receive(a.seat,{type:'start'})
+ m.receive(a.seat,{type:'battleReady',roomId:m.world!.roomId,round:1})
+ m.receive(b.seat,{type:'battleReady',roomId:m.world!.roomId,round:1})
+ assert(m.running)
+ const ticket=b.token()
+ b.seat.lastSeen=Date.now()
+ const next=join(m,'Lux',ticket)
+ assert(next.seat)
+ assert.equal(next.seat.peer.id,b.seat.peer.id)
+ assert.equal(b.ws.closed?.code,4001)
+ assert.equal(m.seats.size,2)
 })

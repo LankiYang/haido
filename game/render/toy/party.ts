@@ -181,11 +181,14 @@ export function checkRoomAccess(allow:()=>void){
   try{
    api=await getSDK()
    if(!current())return
-   const message=await deadline(accessMessage(api),15000)
+   const message=await deadline(accessMessage(api),10000)
    if(!current())return
    if(message){status.textContent=message;return}
-  }catch{
-   status.textContent='验证未完成，请检查网络和 B 站授权后重试'
+  }catch(error){
+   if(!current())return
+   status.textContent=(error as {message?:string})?.message==='timeout'||(error as {status?:string})?.status==='timeout'
+    ?'验证超时，请检查网络后重试'
+    :'验证未完成，请检查网络和 B 站授权后重试'
    return
   }finally{retry.disabled=false}
   dialog.close()

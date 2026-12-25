@@ -257,7 +257,7 @@ html[data-touch] #hit svg{filter:none}
 .sea-ability strong{display:none;position:absolute;inset:0;background:#010912aa;font-size:20px;place-items:center;color:#fff}
 .sea-ability .waiting strong{display:grid}
 .sea-ability span{position:absolute;bottom:0;color:#ffe49e;letter-spacing:1px;font-size:16px;line-height:12px;text-shadow:0 0 2px black,0 0 5px black}
-#touch-controls #right-dock .sea-ability .plus{width:35px;height:35px;font:700 25px/1 sans-serif;text-shadow:0 1px 2px #71532b;background:#b7772c;border-color:#f8dc7c;color:#fff7cc;left:-21px;top:-19px;z-index:2}
+#touch-controls #right-dock .sea-ability .plus{width:28px;height:28px;font:700 20px/1 sans-serif;text-shadow:0 1px 2px #71532b;background:#b7772c;border-color:#f8dc7c;color:#fff7cc;left:auto;right:-1px;top:-1px;z-index:3}
 .slot-0{right:158px;bottom:13px}.slot-1{right:143px;bottom:91px}.slot-2{right:88px;bottom:153px}.slot-3{right:10px;bottom:174px;width:65px;height:65px}
 .slot-4,.slot-5{width:45px;height:45px}
 .slot-4{right:238px;bottom:12px}.slot-5{right:300px;bottom:12px}

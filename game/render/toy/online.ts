@@ -89,6 +89,7 @@ export class OnlineLink{
    if(data.startsWith('{"type":"battleSeat"')){
     const recovered=!!this.token
     const token:string=JSON.parse(data).token
+    if(this.token===token&&this.synced)return
     this.token=token
     const previous=savedSeat()
     const ticket:Ticket={hero:this.hero,token}
@@ -129,7 +130,7 @@ export class OnlineLink{
   this.welcomed=this.synced=false
   this.since||=Date.now()
   const elapsed=Date.now()-this.since
-  const temporary=code===1006||code===1001||code===1012||code===1013||code===4004&&elapsed<6000
+  const temporary=code===1006||code===1001||code===1012||code===1013||code===4004&&elapsed<20000
   if(this.token&&temporary&&elapsed<90000){
    const delay=Math.min(5000,400*2**Math.min(this.attempts,4))
    this.events.retry(++this.attempts)

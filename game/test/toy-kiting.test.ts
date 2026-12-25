@@ -11,7 +11,7 @@ import {STUCK_GIVE_UP_FRAMES} from '../engine/systems/movement.ts'
 import {duel} from './duel.ts'
 import {loadNavigation} from '../engine/navgrid.ts'
 import type {Client,Unit} from '../render/toy/client.ts'
-import {AttackOrders,stickGoal} from '../render/toy/kiting.ts'
+import {AttackOrders,attackHoldEnded,stickGoal} from '../render/toy/kiting.ts'
 import {toyBridge} from '../tools/toy/bridge.ts'
 
 test('七类已锁定的强化普攻保留前摇中下达的移动指令，命中后向指定方向移动',()=>{
@@ -38,7 +38,7 @@ function fixture(){
  const target:Unit={id:2,x:50,y:0,radius:20,team:1,kind:'hero',alive:true,hp:500,maxHp:500}
  const p={...target,id:1,x:0,team:0,range:35,period:1.2}
  const sent:number[]=[]
- const client={select:()=>{},game:{player:p,units:[target],time:0,canHit:()=>true,
+ const client={select:()=>{},net:{ping:0},game:{player:p,units:[target],time:0,canHit:()=>true,
   attackTarget:(t:Unit)=>!!sent.push(t.id)}} as unknown as Client
  return {client,g:client.game,target,sent,orders:new AttackOrders()}
 }
@@ -65,6 +65,34 @@ test('移动中轻点普攻，回包前松手及长前摇中均不发送移动�
  assert(!orders.busy(g))
  orders.flush(client,true)
  assert.deepEqual(sent,[2,2])
+})
+
+test('攻击键 pointercancel 只结束按住，不丢已发出的普攻也不强制停步',()=>{
+ assert.deepEqual(attackHoldEnded(true),{resetOrders:false,forceStop:false})
+ assert.deepEqual(attackHoldEnded(false),{resetOrders:false,forceStop:false})
+ const css=readFileSync(new URL('../render/toy/sea.css',import.meta.url),'utf8')
+ const plus=css.match(/\.sea-ability \.plus\{[^}]+\}/)?.[0]??''
+ assert.match(plus,/width:28px/)
+ assert.match(plus,/right:-1px/)
+ assert.doesNotMatch(plus,/left:-21px/)
+})
+
+test('高延迟下攻击确认窗口覆盖往返时间，摇杆不会提前取消前摇',()=>{
+ const low=fixture()
+ assert.equal(low.orders.ackWindow(low.client),.175)
+ assert(low.orders.issue(low.client,low.target))
+ low.g.time=.18
+ assert(!low.orders.busy(low.g))
+ const high=fixture()
+ high.client.net.ping=220
+ assert(high.orders.ackWindow(high.client)>.5)
+ assert(high.orders.issue(high.client,high.target))
+ high.g.time=.2
+ assert(high.orders.busy(high.g),'高 RTT 下确认窗口结束前应继续挡住摇杆移动')
+ high.g.player.attackWindup={targetId:2,start:.2,until:.43}
+ high.orders.observe(high.g)
+ high.g.time=.3
+ assert(high.orders.busy(high.g))
 })
 
 test('前摇取消退还攻击机会，队列不追击出圈目标，站定切目标无需等待冷却',()=>{

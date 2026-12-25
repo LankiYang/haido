@@ -54,7 +54,7 @@ export async function host(port=0){
    awaitingPong.add(ws)
    ws.ping()
   }
- },15000)
+ },5000)
  wss.on('connection',(ws,req)=>{
   if(wss.clients.size>240)return ws.close(1013,'连接数已满')
   ws.on('pong',()=>awaitingPong.delete(ws))
