@@ -756,3 +756,10 @@ html[data-toy=entry] :is(.load-status,.launch-mode){display:none}
 .party-teams .bot em{color:var(--edge);font-size:11px;padding:2px 4px;background:var(--tint);border-radius:3px}
 #party-lobby .bot-remove{margin-left:auto;min-height:26px;background:transparent;color:#ebb69a;border-color:#836253;font-size:12px;padding:3px 7px}
 @media(max-width:480px){.party-teams .bot em{display:none}#party-lobby .bot-remove{padding:2px 4px}}
+
+#sheet .access-card{max-width:30rem;margin:auto;text-align:center;line-height:1.5;padding:12px}
+#sheet .access-card p{color:#f7ce84;margin:12px 0}
+#sheet .access-card div{display:flex;justify-content:center;gap:12px;margin-bottom:10px}
+#sheet .access-card button{min-height:42px;padding:6px 16px}
+#sheet .access-card small{color:#b0cadd}
+#sheet .access-card .access-support{display:block;color:#c0d9e8;font-size:14px;margin:8px auto 0;text-wrap:balance}

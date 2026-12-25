@@ -1,3 +1,4 @@
+import type {AccessSDK} from './access.ts'
 import {launchPool} from '../../engine/roster.ts'
 import {battleScore,rankBoard,type RankBoard,type BattleResult} from '../../shared/toy-match.ts'
 
@@ -13,7 +14,7 @@ export type Container = {
  viewport?:{width:number,height:number}
  orientation?:string,immersive?:boolean
 }
-export interface Toy {
+export interface Toy extends AccessSDK {
  getUserProfile():Promise<ToyProfile>
  submitScore(input:{board:number,score:number,scoreNote:string}):Promise<unknown>
  getRankList(input:{board:number,period:Period,limit:number,withScoreNote:boolean}):Promise<Rank[]>

@@ -19,6 +19,8 @@ const seat=async(hero:string,invite?:string)=>{
   window.sdkLog=[]
   const track=(name:string,data:Record<string,unknown>={})=>window.sdkLog.push({name,data})
   window.toy={
+   async getAuthorRelation(){return {status:"ok",data:{isFollowing:true}}},
+   async getVideoUserActions({videos}){return {status:"ok",items:videos.map(v=>({...v,status:"ok",liked:true,coinCount:sessionStorage.getItem('test-coin')?1:0,favorited:true}))}},
    async getUserProfile(){track('profile');return {nickname:name,avatar:new URL('./assets/Ashe.png',location.href).href,toyOpenId:'test-private-'+name}},
    async getRankList(input){track('list',input);return [{nickname:name,rank:3,score:800,avatar:''}]},
    async getMyRank(input){track('my',input);return {ranked:true,rank:3,score:800}},
@@ -59,6 +61,10 @@ const seat=async(hero:string,invite?:string)=>{
   await p.locator('#party-create').waitFor()
   await p.locator('#party-create').tap()
  }
+ await p.getByText('还需完成：投币',{exact:true}).waitFor({timeout:5000})
+ assert.equal(await p.locator('#party-number:visible').count(),0)
+ await p.evaluate(()=>sessionStorage.setItem('test-coin','1'))
+ await p.getByRole('button',{name:'重新验证'}).tap()
  await p.locator('#party-number').waitFor({timeout:20000})
  assert.equal(await p.locator('.party-teams .mine b').innerText(),names[hero])
  assert(!await p.evaluate(()=>JSON.stringify([localStorage,sessionStorage]).includes('test-private-')))

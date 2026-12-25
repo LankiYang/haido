@@ -1,3 +1,5 @@
+import {accessMessage,promo} from './access.ts'
+import {deadline,getSDK,type Toy} from './sdk.ts'
 import {roomEndpoint} from './online.ts'
 import type {PartyState,RoomListing,Directory,PartyCommand} from '../../shared/party.ts'
 import {button,element,heroFor,image,portrait,tag,toast} from './elements.ts'
@@ -154,4 +156,46 @@ export function renderParty(state:PartyState,send:(action:PartyCommand)=>void,ex
  if(owner===self)foot.append(start)
  room.replaceChildren(head,teams,foot)
  if(!room.isConnected)element('launching').append(room)
+}
+
+
+export function checkRoomAccess(allow:()=>void){
+ const sheet=panel('联机验证','access')
+ const card=tag('section')
+ card.className='access-card'
+ const status=tag('p')
+ status.role='status'
+ let api:Toy|undefined
+ const open=button('去视频页',()=>{
+  const fallback=()=>window.open('https://www.bilibili.com/video/'+promo+'/','_blank','noopener')
+  try{
+   if(api?.navigate)void api.navigate({type:'video',id:promo}).catch(fallback)
+   else fallback()
+  }catch{fallback()}
+ })
+ const current=()=>dialog.open&&card.isConnected
+ const retry=button('重新验证',async()=>{
+  if(retry.disabled)return
+  retry.disabled=true
+  status.textContent='正在查询 B 站互动状态…'
+  try{
+   api=await getSDK()
+   if(!current())return
+   const message=await deadline(accessMessage(api),15000)
+   if(!current())return
+   if(message){status.textContent=message;return}
+  }catch{
+   status.textContent='验证未完成，请检查网络和 B 站授权后重试'
+   return
+  }finally{retry.disabled=false}
+  dialog.close()
+  allow()
+ },'sea-primary')
+ const actions=tag('div')
+ actions.append(open,retry)
+ const support=tag('div','游戏免费玩，联机服务器开销不小。帮 UP 主三连回回血，支持服务器持续运营吧！')
+ support.className='access-support'
+ card.append(tag('strong','关注 UP 主并为《我在B站做了个方块海克斯大乱斗！》三连'),support,status,actions,tag('small','完成后返回这里重新验证。单机模式无需验证。'))
+ sheet.append(card)
+ retry.click()
 }

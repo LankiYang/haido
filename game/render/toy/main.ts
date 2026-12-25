@@ -6,7 +6,7 @@ import {Touch} from './touch.ts'
 import {Plates} from './plates.ts'
 import {MobileEffects} from './mobile-effects.ts'
 import {OnlineLink,roomsAvailable,savedSeat} from './online.ts'
-import {showRooms,renderParty,hideParty} from './party.ts'
+import {checkRoomAccess,showRooms,renderParty,hideParty} from './party.ts'
 import {CombatAudio} from './combat-audio.ts'
 import {shop} from './shop.ts'
 import {battleOverlay} from './shop-live.ts'
@@ -222,7 +222,11 @@ function loadArena(){
  }
  return prepare
 }
-async function start(){
+function start(){
+ if(online&&!savedSeat())return checkRoomAccess(()=>{if(online)void launchGame()})
+ return launchGame()
+}
+async function launchGame(){
  if(phase!=='home')return
  if(read('muted')!=='1')combatAudio.unlock()
  const generation=++round
