@@ -46,3 +46,7 @@ npm start
 - `game/pvp/match.ts` 管理权限、席位、开局和重连。人机没有网络连接，加载和重连只跟踪真人。
 - `game/shared/party.ts` 定义大厅与房间消息。客户端按服务器给出的队伍容量和规则渲染。
 - `npm run test:party` 使用本地服务和两个 Edge 浏览器上下文验证房主操作、跨端同步和重连。
+
+## 宣传片
+
+[下载《随时随地海斗》宣传片](https://github.com/LankiYang/haido/releases/download/promo-1/Haido-Promo.mp4) · [横版封面](media/Haido-Bilibili.jpg) · [适合居中裁切为 4:3 的封面](media/Haido-Safe.png)
