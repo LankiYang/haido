@@ -160,6 +160,7 @@ import {chargeHaste} from './kits/xinzhao.ts';
 import {skillAmount} from './systems/skill-damage.ts';
 import { attackPeriod } from './attack-period.ts';
 import { spellSpec, nativeToMap } from './spells.ts';
+import { INPUT_BUFFER } from '../shared/attack-range.ts';
 import {alphaDirection} from '../shared/skill-motion.ts'
 import {
   addAttackHitEffect as addAttackHitEffectFromSystem,
@@ -444,6 +445,7 @@ export class GameWorld {
   /** 玩家离场，见 `systems/spawn.ts` 的 `removePlayer` */
   removePlayer(peerId: number): void {
     this.castBuffer.delete(peerId);
+    this.attackBuffer.delete(peerId);
     const actor=this.heroOf(peerId);
     if(!actor) return;
     // 常驻房不会随最后一名玩家离开而重建，下一名玩家可能立即请求全量快照。
@@ -533,6 +535,7 @@ export class GameWorld {
     }
     this.cancelChannel(u);
     this.cancelWindup(u);
+    this.attackBuffer.delete(peerId);
     delete u._attackPath;
     // 落点在地图边界外 / 不可走处时，夹到这条直线上最近的可走点（R30，见 navgrid 里的说明）。
     // 一个可走点都没有的话保留原目标 —— `resolveStep` 的贴墙滑行仍可能把它带过去。
@@ -545,6 +548,7 @@ export class GameWorld {
 
   stop(peerId: number, hold: boolean): void {
     this.castBuffer.delete(peerId);
+    this.attackBuffer.delete(peerId);
     const u = this.heroOf(peerId);
     if (!u) return;
     this.cancelChannel(u);
@@ -567,6 +571,10 @@ export class GameWorld {
     u.target = { $unit: targetId };
     u.dest = null;
     u.order = 'attack';
+    const remain = Math.max(u._atkCd ?? 0, u.attackWindup ? u.attackWindup.until - this.time : 0);
+    if (remain > 0 && remain <= INPUT_BUFFER && !this.players.get(peerId)?.bot) {
+      this.attackBuffer.set(peerId, { targetId, expires: this.time + INPUT_BUFFER });
+    } else this.attackBuffer.delete(peerId);
   }
 
   attackMove(peerId: number, x: number, y: number): void {
@@ -653,17 +661,17 @@ export class GameWorld {
       this.castBuffer.set(peerId,{index,x,y,targetId,expires:unit._ryzeCast.at+.14})
       return
     }
-    if (index < 4 && cooldown > 0 && cooldown <= 0.12 && remaining <= 0.12 &&
+    if (index < 4 && cooldown > 0 && cooldown <= INPUT_BUFFER && remaining <= INPUT_BUFFER &&
         !this.players.get(peerId)?.bot && !unit.dash && !cannotAttack(unit, this.time) && !unit.silence &&
         !abilityHandler(unit.hero?.$hero ?? '', index)?.onRecast) {
-      this.castBuffer.set(peerId, { index, x, y, targetId, expires: this.time + 0.23 });
+      this.castBuffer.set(peerId, { index, x, y, targetId, expires: this.time + 0.38 });
       return;
     }
     // 只缓存玩家在前摇结束前按下的最后一个可用技能。重放时仍需通过完整施法校验。
     if (remaining > 0) {
-      if (remaining <= 0.12 && !this.players.get(peerId)?.bot && !unit.dash && !unit.forcedMove &&
+      if (remaining <= INPUT_BUFFER && !this.players.get(peerId)?.bot && !unit.dash && !unit.forcedMove &&
           !unit.stun && !unit.silence && !unit.charm && !unit.airborne && !(unit.skills?.[index]! > 0)) {
-        this.castBuffer.set(peerId, { index, x, y, targetId, expires: this.time + 0.16 });
+        this.castBuffer.set(peerId, { index, x, y, targetId, expires: this.time + 0.34 });
       }
       return;
     }
@@ -1406,15 +1414,38 @@ export class GameWorld {
   private readonly castBuffer = new Map<number, {
     index: number; x?: number; y?: number; targetId?: number; expires: number;
   }>();
+  private readonly attackBuffer = new Map<number, { targetId: number; expires: number }>();
 
   private flushCastBuffer(): void {
     for (const [peerId, input] of this.castBuffer) {
       const u = this.heroOf(peerId);
       if (!u?.alive || u.stun || u.silence || u.charm || u.airborne || u.dash || u.forcedMove ||
-          this.time > input.expires) {
+          (u.fearUntil ?? 0) > this.time || this.time > input.expires) {
         this.castBuffer.delete(peerId);
       } else if (!u._ryzeCast && (u.castUntil ?? 0) <= this.time && (u.skills?.[input.index] ?? 0) <= 0) {
-        this.cast(peerId, input.index, input.x, input.y, input.targetId);
+        let x = input.x, y = input.y;
+        const spec = input.index < 4 ? spellSpec(u.hero?.$hero ?? '', input.index) : null;
+        if (input.targetId == null && spec && (spec.shape === 'direction' || spec.shape === 'cone')) {
+          const rank = Math.max(1, u.spellRanks?.[input.index] ?? 1);
+          const listed = spec.castRangeByRank?.[rank - 1];
+          const range = typeof listed === 'number' && listed > 0 ? listed : (spec.coneDistance ?? 400);
+          const facing = u.facing ?? 0;
+          x = u.x + Math.sin(facing) * range;
+          y = u.y + Math.cos(facing) * range;
+        }
+        this.cast(peerId, input.index, x, y, input.targetId);
+      }
+    }
+  }
+
+  private flushAttackBuffer(): void {
+    for (const [peerId, input] of this.attackBuffer) {
+      const u = this.heroOf(peerId);
+      if (!u?.alive || cannotAttack(u, this.time) || u.silence || this.time > input.expires) {
+        this.attackBuffer.delete(peerId);
+      } else if (!u.attackWindup && (u._atkCd ?? 0) <= 0) {
+        this.attackBuffer.delete(peerId);
+        this.attackTarget(peerId, input.targetId);
       }
     }
   }
@@ -1431,6 +1462,7 @@ export class GameWorld {
     const step = Math.min(dt, SERVER_TICK_MS / 1000);
     this.time += step;
     this.flushCastBuffer();
+    this.flushAttackBuffer();
     runTickPhasesFromSystem(this.tickHost(), step);
   }
 

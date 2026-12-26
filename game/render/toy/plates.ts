@@ -5,6 +5,7 @@ type Placement=Bar&{at:Point,scale:number,named:boolean}
 const priority=(b:Bar)=>b.self?4:b.selected?3:b.enemy?2:1
 
 // Selection affects paint order and bar size, never the name's anchor.
+// Touch HUD keeps `selected` aligned with the live attack target.
 export function placeBars(units:Bar[],width:number,height:number):Placement[]{
  const factor=height<355?.91:height>=570?1.14:1
  const limit=width<610?.68:.75
