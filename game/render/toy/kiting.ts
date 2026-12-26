@@ -37,7 +37,7 @@ export class AttackOrders{
 
  ackWindow(c:Pick<Client,'net'>,now=Date.now()){
   const ping=c.net?.ping,pong=c.net?.lastPongAt
-  const fresh=typeof pong==='number'&&now-pong<3000
+  const fresh=typeof pong==='number'&&pong>0&&now>=pong&&now-pong<6500
   if(!fresh)return .175
   const rtt=typeof ping==='number'&&Number.isFinite(ping)?Math.max(0,ping):0
   // ping is already RTT. Add one snapshot of slack, keep a low-latency

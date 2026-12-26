@@ -127,3 +127,21 @@ test('活跃旧连接拒绝抢座，失活或半开旧连接才允许持票顶�
  assert.equal(d.ws.closed?.code,4001)
  assert.equal(stale.seats.size,2)
 })
+
+test('加载断线不阻塞整局，暂代后仍能重连接管',()=>{
+ const m=new Match('LOAD03',()=>{})
+ const a=join(m,'Garen'),b=join(m,'Lux')
+ m.receive(a.seat,{type:'start'})
+ const ticket=b.token(),id=b.seat.peer.id
+ m.drop(b.seat)
+ m.receive(a.seat,{type:'battleReady',roomId:m.world!.roomId,round:1})
+ m.tick(Date.now()+11000)
+ assert(!m.running)
+ m.tick(Date.now()+13000)
+ assert(m.running&&m.world!.heroOf(id)!._bot)
+ assert.deepEqual(a.packets.filter(p=>p.type==='loading').at(-1),{type:'loading',count:1,total:1})
+ const back=join(m,'Lux',ticket)
+ assert.equal(back.seat.peer.id,id)
+ m.receive(back.seat,{type:'battleReady',roomId:m.world!.roomId,round:1})
+ assert(!m.world!.heroOf(id)!._bot)
+})

@@ -100,6 +100,8 @@ test('高延迟下攻击确认窗口覆盖往返时间，摇杆不会提前取�
  const stale=fixture()
  stale.client.net.ping=220
  stale.client.net.lastPongAt=Date.now()-4000
+ assert.equal(stale.orders.ackWindow(stale.client),.28)
+ stale.client.net.lastPongAt=Date.now()-7000
  assert.equal(stale.orders.ackWindow(stale.client),.175)
  const spike=fixture()
  spike.client.net.ping=900

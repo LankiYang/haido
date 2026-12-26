@@ -12,6 +12,7 @@ export type Seat={peer:Peer,hero:string,ws:WebSocket,team:Team,ready:boolean,las
 type Reservation={id:number,hero:string,expires:number}
 export const graceMs=90000
 export const loadMs=90000
+export const loadReconnectMs=12000
 const allowed=new Set(['move','steer','stop','attack','attackMove','cast','buy','sell','undo','useItem','upgrade','augment','augmentReroll','cannonEnter','cannonLaunch','cannonCancel','mapPing','mastery'])
 export class Match{
  readonly code:string
@@ -45,6 +46,7 @@ export class Match{
  deadline=0
  shop=0
  loadSize=0
+ private away=new Map<number,number>()
  join(ws:WebSocket,sender:Sender,hero:string,hello:ClientHello){
   const token=hello.token
   const reservation=token?this.tickets.get(token):undefined
@@ -79,6 +81,7 @@ export class Match{
   const [blue,red]=this.lineup.counts(this.seats)
   const team=player?.team??(blue<=red?0:1)
   const seat:Seat={ws,peer,hero,team,ready:false,lastSeen:Date.now()}
+  this.away.delete(peer.id)
   this.seats.add(seat)
   if(!this.world)this.lineup.reconcile(this.seats)
   peer.send({type:'welcome',id:peer.id,name:peer.name,token:'',resumed,protocol:15,roomPresenceVersion:1,customStatsVersion:1,analyticsVersion:2,customMode:1})
@@ -131,7 +134,7 @@ export class Match{
    return
   }
   const count=seats.filter(s=>s.ready).length
-  const total=this.loadSize||seats.length
+  const total=this.running?seats.length:this.loadSize||seats.length
   for(const s of seats)if(s.ws.readyState===1)s.ws.send(JSON.stringify({type:'loading',count,total}),{compress:false})
  }
  private canStart(){
@@ -180,8 +183,7 @@ export class Match{
   if(!this.running){
    if(m.type==='battleReady'&&!s.ready){
     s.ready=true
-    this.running=this.seats.size===this.loadSize&&[...this.seats].every(x=>x.ready)
-    if(this.running)for(const seat of this.seats)this.claim(seat)
+    this.tryStart(Date.now())
     this.status()
    }
    return
@@ -208,7 +210,11 @@ export class Match{
   else this.store.forgetQueued(seat.peer)
   if(this.finished)return
   if(!this.world){this.status();return}
-  if(!this.running){this.status();return}
+  if(!this.running){
+   this.away.set(seat.peer.id,Date.now()+loadReconnectMs)
+   this.status()
+   return
+  }
   const slot=this.world.players.get(seat.peer.id),hero=this.world.heroOf(seat.peer.id)
   if(slot&&hero){
    // A stand-in can fight but cannot spend the player's gold, skill
@@ -219,11 +225,30 @@ export class Match{
    if(hero.cannonState?.phase==='aim')this.world.cannonCancel(slot.peerId)
   }
  }
+ private tryStart(now:number){
+  if(!this.seats.size||this.seats.size+this.away.size!==this.loadSize)return
+  for(const seat of this.seats)if(!seat.ready)return
+  for(const until of this.away.values())if(now<until&&now<this.deadline)return
+  // Only disconnected seats get a stand-in. Connected clients still need to load.
+  for(const id of this.away.keys()){
+   const actor=this.world!.heroOf(id)!
+   actor.player=false
+   actor._bot=true
+   const peer=this.store.peers.get(id)
+   const ticket=peer&&this.tickets.get(peer.token)
+   if(ticket)ticket.expires=now+graceMs
+  }
+  this.away.clear()
+  this.running=true
+  for(const seat of this.seats)this.claim(seat)
+ }
  tick(now=Date.now()){
   const world=this.world
   if(!world||this.finished)return
   if(!this.running){
-   if(now>this.deadline)this.abort('加载超时，请返回房间大厅')
+   if(this.away.size)this.tryStart(now)
+   if(this.running)this.status()
+   else if(now>this.deadline)this.abort('加载超时，请返回房间大厅')
    return
   }
   for(const [key,r] of this.tickets){

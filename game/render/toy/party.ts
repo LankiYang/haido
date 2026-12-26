@@ -186,7 +186,7 @@ export function checkRoomAccess(allow:()=>void){
   if(dialog.open)return
   clearWatch()
  }
- dialog.addEventListener('close',onClose)
+ dialog.addEventListener('close',onClose,{signal:abort.signal})
  const retry=button('重新验证',async()=>{
   if(retry.disabled)return
   retry.disabled=true
