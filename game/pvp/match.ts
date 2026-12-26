@@ -11,6 +11,7 @@ import type {Sender} from '../../tools/server/src/sender.ts'
 export type Seat={peer:Peer,hero:string,ws:WebSocket,team:Team,ready:boolean,lastSeen:number}
 type Reservation={id:number,hero:string,expires:number}
 export const graceMs=90000
+export const loadMs=90000
 const allowed=new Set(['move','steer','stop','attack','attackMove','cast','buy','sell','undo','useItem','upgrade','augment','augmentReroll','cannonEnter','cannonLaunch','cannonCancel','mapPing','mastery'])
 export class Match{
  readonly code:string
@@ -43,6 +44,7 @@ export class Match{
  finished=false
  deadline=0
  shop=0
+ loadSize=0
  join(ws:WebSocket,sender:Sender,hero:string,hello:ClientHello){
   const token=hello.token
   const reservation=token?this.tickets.get(token):undefined
@@ -51,13 +53,13 @@ export class Match{
   const player=old&&room?.players.get(old.id)
   if(token){
    if(!reservation||!old||!player||reservation.hero!==hero||reservation.expires<=Date.now()||
-    !this.running||this.finished||room?.phase!=='playing'){
+    !this.world||this.finished||room?.phase!=='playing'){
     ws.close(4003,'原对局已结束或席位已失效')
     return
    }
    const prior=[...this.seats].find(s=>s.peer===old)
-   // A half-open socket can outlive a network handover. Give a healthy
-   // client priority. Ignore late input and close callbacks from its old link.
+   // Keep a still-active socket. A half-open link stops updating lastSeen,
+   // so a later retry can take the seat after the short activity window.
    if(prior&&prior.ws.readyState===1&&Date.now()-prior.lastSeen<5000){
     ws.close(4004,'原连接仍在线')
     return
@@ -85,11 +87,15 @@ export class Match{
    player.presence={state:'playing'}
    this.store.pushRoom(room)
    this.store.pushStateNow(peer)
+   if(!this.running){
+    this.grant(seat,this.deadline)
+    this.status()
+   }
   }else this.status()
   return seat
  }
  private claim(s:Seat){
-  const {id,token}=s.peer
+  const {id}=s.peer
   const actor=this.world!.heroOf(id)!
   // Until the client has loaded the scene it only receives snapshots.
   // A returning client must never inject actions while AI is in control.
@@ -104,7 +110,11 @@ export class Match{
   }
   actor.player=true
   actor._bot=false
-  this.tickets.set(token,{id,hero:s.hero,expires:Infinity})
+  this.grant(s,Infinity)
+ }
+ private grant(s:Seat,expires:number){
+  const token=s.peer.token
+  this.tickets.set(token,{id:s.peer.id,hero:s.hero,expires})
   if(s.ws.readyState===1)s.ws.send(JSON.stringify({type:'battleSeat',token}),{compress:false})
  }
  status(){
@@ -121,7 +131,8 @@ export class Match{
    return
   }
   const count=seats.filter(s=>s.ready).length
-  for(const s of seats)if(s.ws.readyState===1)s.ws.send(JSON.stringify({type:'loading',count,total:seats.length}),{compress:false})
+  const total=this.loadSize||seats.length
+  for(const s of seats)if(s.ws.readyState===1)s.ws.send(JSON.stringify({type:'loading',count,total}),{compress:false})
  }
  private canStart(){
   const seats=[...this.seats]
@@ -130,7 +141,11 @@ export class Match{
  private start(){
   this.world=this.store.startParty([...this.seats],this.lineup.complete(this.seats),this.lineup.arena.rules.capacity)
   this.changed()
-  this.deadline=Date.now()+90000
+  this.loadSize=this.seats.size
+  this.deadline=Date.now()+loadMs
+  // Issue reconnect tickets as soon as the match starts so a refresh during
+  // loading can reclaim the same seat instead of dissolving the room.
+  for(const seat of this.seats)this.grant(seat,this.deadline)
   this.status()
  }
  abort(reason:string){
@@ -146,7 +161,10 @@ export class Match{
   if(m.type==='ping'||m.type==='stateAck'||m.type==='stateResync')return this.store.handle(peer,m)
   if(m.type==='leave'){
    this.tickets.delete(peer.token)
-   return s.ws.close(1000,'已退出')
+   const loading=!!this.world&&!this.running
+   s.ws.close(1000,'已退出')
+   if(loading)this.abort('有人在加载时离开，请返回房间大厅')
+   return
   }
   if(!this.world){
    if(m.type==='team'&&(m.team===0||m.team===1)&&s.team!==m.team&&this.lineup.counts(this.seats)[m.team]<this.lineup.teamSize){
@@ -162,7 +180,7 @@ export class Match{
   if(!this.running){
    if(m.type==='battleReady'&&!s.ready){
     s.ready=true
-    this.running=[...this.seats].every(x=>x.ready)
+    this.running=this.seats.size===this.loadSize&&[...this.seats].every(x=>x.ready)
     if(this.running)for(const seat of this.seats)this.claim(seat)
     this.status()
    }
@@ -185,12 +203,12 @@ export class Match{
  drop(seat:Seat){
   if(!this.seats.delete(seat))return
   const ticket=this.tickets.get(seat.peer.token)
-  if(ticket&&seat.ready)ticket.expires=Date.now()+graceMs
-  if(this.world)this.store.logout(seat.peer,this.running&&!this.finished&&this.tickets.size>0)
+  if(ticket)ticket.expires=this.running?Date.now()+graceMs:this.deadline
+  if(this.world)this.store.logout(seat.peer,!this.finished&&this.tickets.size>0)
   else this.store.forgetQueued(seat.peer)
   if(this.finished)return
   if(!this.world){this.status();return}
-  if(!this.running){this.abort('有人在加载时离开，请返回房间大厅');return}
+  if(!this.running){this.status();return}
   const slot=this.world.players.get(seat.peer.id),hero=this.world.heroOf(seat.peer.id)
   if(slot&&hero){
    // A stand-in can fight but cannot spend the player's gold, skill

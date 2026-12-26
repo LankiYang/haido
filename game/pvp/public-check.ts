@@ -104,6 +104,10 @@ try{
  const bot=await a.locator('.party-teams .bot').getAttribute('data-hero')
  assert(bot)
  await a.locator('#party-start').tap()
+ await b.waitForFunction(()=>document.documentElement.dataset.toy==='loading',undefined,{timeout:15000})
+ await b.waitForFunction(()=>Object.keys(sessionStorage).some(k=>k.startsWith('haido.seat.')&&!!sessionStorage.getItem(k)),undefined,{timeout:8000})
+ await b.reload()
+ await b.waitForFunction(()=>document.documentElement.dataset.toy==='loading'||document.documentElement.dataset.toy==='battle',undefined,{timeout:30000})
  await Promise.all([a,b].map(async p=>{
   await p.waitForFunction(()=>document.documentElement.dataset.toy==='battle',undefined,{timeout:30000})
   await augment(p)

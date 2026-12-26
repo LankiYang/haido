@@ -12,6 +12,15 @@ import {pathToFileURL} from 'node:url'
 import {FRAME_MS} from '../engine/session.ts'
 import {Match,type Seat} from './match.ts'
 
+export const heartbeatMs=8000
+export const missedPongLimit=2
+export function heartbeatStep(missed:number){
+ // Tolerate one missed pong so a backgrounded phone or brief radio hop
+ // is not treated as a dead socket. Two consecutive misses still reclaim it.
+ if(missed>=missedPongLimit)return {terminate:true as const,missed}
+ return {terminate:false as const,missed:missed+1}
+}
+
 export async function host(port=0){
  // Parse the shared manifests and navigation grid before accepting seats.
  // Otherwise the first attack blocks the match loop for every room.
@@ -46,18 +55,19 @@ export async function host(port=0){
    }
   },80)
  }
- const awaitingPong=new WeakSet<WebSocket>()
+ const missedPongs=new WeakMap<WebSocket,number>()
  const heartbeat=setInterval(()=>{
   for(const ws of wss.clients){
    if(ws.readyState!==1)continue
-   if(awaitingPong.has(ws)){ws.terminate();continue}
-   awaitingPong.add(ws)
+   const step=heartbeatStep(missedPongs.get(ws)??0)
+   if(step.terminate){ws.terminate();continue}
+   missedPongs.set(ws,step.missed)
    ws.ping()
   }
- },15000)
+ },heartbeatMs)
  wss.on('connection',(ws,req)=>{
   if(wss.clients.size>240)return ws.close(1013,'连接数已满')
-  ws.on('pong',()=>awaitingPong.delete(ws))
+  ws.on('pong',()=>missedPongs.set(ws,0))
   const query=new URL(req.url!,url).searchParams
   ws.on('error',()=>ws.terminate())
   if(query.get('directory')==='1'){

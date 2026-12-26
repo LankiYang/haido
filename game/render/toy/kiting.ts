@@ -35,10 +35,19 @@ export class AttackOrders{
  // Send at most one 20 ms simulation step early. The worker owns cooldowns.
  recovering(g:Game){return g.time+.020001<this.ready}
 
+ ackWindow(c:Pick<Client,'net'>,now=Date.now()){
+  const ping=c.net?.ping,pong=c.net?.lastPongAt
+  const fresh=typeof pong==='number'&&now-pong<3000
+  if(!fresh)return .175
+  const rtt=typeof ping==='number'&&Number.isFinite(ping)?Math.max(0,ping):0
+  // ping is already RTT. Add one snapshot of slack, keep a low-latency
+  // floor, and cap spikes so kiting does not feel sticky.
+  return Math.min(.4,Math.max(.175,rtt/1000+.06))
+ }
  issue(c:Client,t:Unit){
   if(!c.game.attackTarget(t))return false
   c.select(t)
-  this.awaiting=c.game.time+.175
+  this.awaiting=c.game.time+this.ackWindow(c)
   return true
  }
  queue(c:Client,t:Unit,mode:Priority){
@@ -65,6 +74,12 @@ export function stickGoal(p:Point,axis:Point,reach:number,nav:Game['navigation']
   if(nav.canWalk(x,y))return {x,y}
  }
  return goal
+}
+
+// System gestures and lost capture only end the finger hold. Issued attacks
+// and the short follow-up queue stay alive, and movement is left untouched.
+export function attackHoldEnded(_interrupted:boolean){
+ return {resetOrders:false,forceStop:false}
 }
 
 // Repeated orders on the same heading only refresh the destination. A
