@@ -4,7 +4,7 @@ import {Session} from '../session.ts'
 import type {DamageType,SimUnit} from '../world-types.ts'
 import type {AttackImpact} from '../systems/combat.ts'
 import {unavailableItems} from '../../shared/toy-items.ts'
-import {canDraft,deal,reroll,draftState,refreshDraft} from './draft.ts'
+import {canDraft,deal,reroll,draftState,refreshDraft,openingDraftPending} from './draft.ts'
 import {Equipment} from './equipment.ts'
 import {settleClock} from '../challenge.ts'
 import {matchLimit} from '../../shared/toy-match.ts'
@@ -102,6 +102,7 @@ export class ChallengeSession extends Session{
  override tick(dt:number){
   if(this.winner!==null)return
   if(this.time>=matchLimit)return settleClock(this)
+  this.openingDraft=openingDraftPending(this.units)
   const start=this.time
   super.tick(Math.min(dt,matchLimit-start))
   if(this.winner===null)this.equipment.tick(this.time-start)

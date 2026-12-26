@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {WebSocket} from 'ws'
 import {heartbeatMs,heartbeatStep,host,missedPongLimit} from '../pvp/server.ts'
 import {MobileEffects} from '../render/toy/mobile-effects.ts'
+import {needsBinding} from '../engine/augments.ts'
 
 test('心跳容忍一次丢 pong，连续两次未响应才断开',()=>{
  assert.equal(heartbeatMs,8000)
@@ -30,7 +31,7 @@ for(const enabled of [true,false])test('战斗帧传输兼容 permessage-deflate
  const h=await host()
  const ws=new WebSocket(h.url.replace('http:','ws:')+'pvp?hero=Garen&room=NEW',{perMessageDeflate:enabled})
  t.after(()=>{ws.terminate();h.stop()})
- let ready=false,frames=0,raw=0,base=0
+ let ready=false,picked=false,frames=0,raw=0,base=0
  const bytes=()=>(ws as unknown as {_socket:{bytesRead:number}})._socket.bytesRead
  const send=(data:object)=>ws.send(JSON.stringify(data))
  await new Promise<void>((resolve,reject)=>{
@@ -44,6 +45,12 @@ for(const enabled of [true,false])test('战斗帧传输兼容 permessage-deflate
     send({type:'start'})
    }
    if(m.type==='state'&&!base){base=bytes();send({type:'battleReady'})}
+   if((m.type==='state'||m.type==='stateDelta')&&!picked){
+    const game=m.game??m
+    const me=game.units?.find((u:{id:number})=>u.id===game.local?.unitId)
+    const id=me?.augmentOffers?.find((card:string)=>!needsBinding(card))??me?.augmentOffers?.[0]
+    if(id){picked=true;send({type:'augment',id})}
+   }
    if(m.seq)send({type:'stateAck',seq:m.seq})
    if(m.type==='stateDelta'){
     raw+=Buffer.byteLength(data.toString())

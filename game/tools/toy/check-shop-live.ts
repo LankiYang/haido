@@ -30,7 +30,8 @@ async function solo(browser:Browser,url:string,touch:boolean){
  const {page:p,issues}=await open(browser,url,touch?{width:844,height:390,touch}:{width:1280,height:720})
  try{
   await enter(p,touch?'Lux':'Garen')
-  await running(p,'#augmentDialog[open]')
+  await paused(p)
+  assert(await p.locator('#augmentDialog[open]').isVisible())
   await augment(p)
   const modal=touch?shop:native
   if(touch&&browser.browserType().name()==='chromium'){

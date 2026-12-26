@@ -17,6 +17,11 @@ test('单机商店与选牌独占输入，同时继续对局',()=>{
  }
  assert.deepEqual(battleOverlay(false,false,false,[draft]),live)
 })
+test('单机开局强化未选完时暂停，避免五人机在玩家读牌时先升到 7 级',()=>{
+ assert.deepEqual(battleOverlay(false,false,false,[draft],true),paused)
+ assert.deepEqual(battleOverlay(false,false,false,[draft],false),live)
+ assert.deepEqual(battleOverlay(true,false,false,[draft],true),live)
+})
 test('后台、方向提示和其他弹窗的暂停优先于商店',()=>{
  for(const shop of shops){
   assert.deepEqual(battleOverlay(false,true,false,[shop]),paused)
