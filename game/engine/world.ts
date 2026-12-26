@@ -160,6 +160,7 @@ import {chargeHaste} from './kits/xinzhao.ts';
 import {skillAmount} from './systems/skill-damage.ts';
 import { attackPeriod } from './attack-period.ts';
 import { spellSpec, nativeToMap } from './spells.ts';
+import { INPUT_BUFFER } from '../shared/attack-range.ts';
 import {alphaDirection} from '../shared/skill-motion.ts'
 import {
   addAttackHitEffect as addAttackHitEffectFromSystem,
@@ -571,8 +572,8 @@ export class GameWorld {
     u.dest = null;
     u.order = 'attack';
     const remain = Math.max(u._atkCd ?? 0, u.attackWindup ? u.attackWindup.until - this.time : 0);
-    if (remain > 0 && remain <= 0.30 && !this.players.get(peerId)?.bot) {
-      this.attackBuffer.set(peerId, { targetId, expires: this.time + 0.30 });
+    if (remain > 0 && remain <= INPUT_BUFFER && !this.players.get(peerId)?.bot) {
+      this.attackBuffer.set(peerId, { targetId, expires: this.time + INPUT_BUFFER });
     } else this.attackBuffer.delete(peerId);
   }
 
@@ -660,7 +661,7 @@ export class GameWorld {
       this.castBuffer.set(peerId,{index,x,y,targetId,expires:unit._ryzeCast.at+.14})
       return
     }
-    if (index < 4 && cooldown > 0 && cooldown <= 0.30 && remaining <= 0.30 &&
+    if (index < 4 && cooldown > 0 && cooldown <= INPUT_BUFFER && remaining <= INPUT_BUFFER &&
         !this.players.get(peerId)?.bot && !unit.dash && !cannotAttack(unit, this.time) && !unit.silence &&
         !abilityHandler(unit.hero?.$hero ?? '', index)?.onRecast) {
       this.castBuffer.set(peerId, { index, x, y, targetId, expires: this.time + 0.38 });
@@ -668,7 +669,7 @@ export class GameWorld {
     }
     // 只缓存玩家在前摇结束前按下的最后一个可用技能。重放时仍需通过完整施法校验。
     if (remaining > 0) {
-      if (remaining <= 0.30 && !this.players.get(peerId)?.bot && !unit.dash && !unit.forcedMove &&
+      if (remaining <= INPUT_BUFFER && !this.players.get(peerId)?.bot && !unit.dash && !unit.forcedMove &&
           !unit.stun && !unit.silence && !unit.charm && !unit.airborne && !(unit.skills?.[index]! > 0)) {
         this.castBuffer.set(peerId, { index, x, y, targetId, expires: this.time + 0.34 });
       }
@@ -1415,10 +1416,20 @@ export class GameWorld {
     for (const [peerId, input] of this.castBuffer) {
       const u = this.heroOf(peerId);
       if (!u?.alive || u.stun || u.silence || u.charm || u.airborne || u.dash || u.forcedMove ||
-          this.time > input.expires) {
+          (u.fearUntil ?? 0) > this.time || this.time > input.expires) {
         this.castBuffer.delete(peerId);
       } else if (!u._ryzeCast && (u.castUntil ?? 0) <= this.time && (u.skills?.[input.index] ?? 0) <= 0) {
-        this.cast(peerId, input.index, input.x, input.y, input.targetId);
+        let x = input.x, y = input.y;
+        const spec = input.index < 4 ? spellSpec(u.hero?.$hero ?? '', input.index) : null;
+        if (input.targetId == null && spec && ['direction', 'cone', 'location', 'area'].includes(spec.shape)) {
+          const rank = Math.max(1, u.spellRanks?.[input.index] ?? 1);
+          const listed = spec.castRangeByRank?.[rank - 1];
+          const range = typeof listed === 'number' && listed > 0 ? listed : (spec.coneDistance ?? 400);
+          const facing = u.facing ?? 0;
+          x = u.x + Math.sin(facing) * range;
+          y = u.y + Math.cos(facing) * range;
+        }
+        this.cast(peerId, input.index, x, y, input.targetId);
       }
     }
   }
@@ -1426,7 +1437,7 @@ export class GameWorld {
   private flushAttackBuffer(): void {
     for (const [peerId, input] of this.attackBuffer) {
       const u = this.heroOf(peerId);
-      if (!u?.alive || u.stun || this.time > input.expires) {
+      if (!u?.alive || cannotAttack(u, this.time) || u.silence || this.time > input.expires) {
         this.attackBuffer.delete(peerId);
       } else if (!u.attackWindup && (u._atkCd ?? 0) <= 0) {
         this.attackBuffer.delete(peerId);

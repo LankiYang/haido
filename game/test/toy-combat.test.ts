@@ -4,7 +4,8 @@ import {ChallengeSession} from '../engine/toy/session.ts'
 import {coneContains} from '../engine/cast.ts'
 import {duel} from './duel.ts'
 import type {Client,Unit} from '../render/toy/client.ts'
-import {aimed,emptyCastBlocked,liveTarget,pick} from '../render/toy/target.ts'
+import {aimed,chaseReach,emptyCastBlocked,liveTarget,pick} from '../render/toy/target.ts'
+import {physicalHit} from '../shared/attack-range.ts'
 import {AttackOrders} from '../render/toy/kiting.ts'
 
 const unit=(id:number,x:number,y:number,kind='hero',team=1):Unit=>({
@@ -52,6 +53,22 @@ test('补兵键优先可补死的残血兵，推塔键可短追防御塔',()=>{
  assert.equal(pick(c,null,undefined,'tower')?.id,tower.id)
 })
 
+test('补兵按护甲折算后的普攻伤害判断能否一刀补死',()=>{
+ const p={...unit(1,0,0,'hero',0),hero:{id:'Garen'},range:32,radius:20,damage:60}
+ const armored={...unit(3,24,0,'minion'),hp:50,maxHp:220,armor:200}
+ const soft={...unit(4,40,0,'minion'),hp:50,maxHp:220,armor:0}
+ assert(physicalHit(60,200)<50)
+ assert(physicalHit(60,0)>50)
+ assert.equal(pick(client(p,[armored,soft]),null,undefined,'lane')?.id,soft.id)
+})
+
+test('推摇杆走 A 的索敌半径计入自身碰撞体积',()=>{
+ const p={...unit(1,0,0,'hero',0),hero:{id:'Garen'},range:35,radius:20}
+ const near={...unit(3,62,0,'minion'),radius:12}
+ // 旧口径 range+8+目标半径=55，补上自身半径后 35+20+12+8=75。
+ assert.equal(pick(client(p,[near]),null,undefined,'auto',true)?.id,near.id)
+})
+
 test('走 A 出手后攻击锁解除，摇杆可以立刻恢复移动',()=>{
  const target:Unit={id:2,x:50,y:0,radius:20,team:1,kind:'hero',alive:true,hp:500,maxHp:500}
  const p={...target,id:1,x:0,team:0,range:35,period:1.2,attackWindup:null as {targetId:number,start:number,until:number}|null}
@@ -94,17 +111,25 @@ test('泉水内无目标点按长冷却技能不会空放，闪现和护盾仍�
  assert.equal(emptyCastBlocked(c,0,true),false)
 })
 
+test('野外没有敌人时点按技能不被空放拦截',()=>{
+ const p={...unit(1,1200,0,'hero',0),hero:{id:'Lux'},range:160}
+ assert.equal(emptyCastBlocked(client(p,[]),0,false),false)
+})
+
 test('对决锁定跟随真实攻击目标，死亡后立即清空',()=>{
  const p={...unit(1,0,0,'hero',0),hero:{id:'XinZhao'},range:32,target:null as unknown as Unit}
  const hero=unit(2,40,0),other={...unit(3,80,0),hero:{id:'Alistar'}}
  p.target=hero
- const g={player:p,units:[p,hero,other]}
+ const g={player:p,units:[p,hero,other],canHit:(u:Unit)=>!(u as Unit&{untargetable?:boolean}).untargetable}
  assert.equal(liveTarget(g)?.id,hero.id)
  hero.alive=false
  hero.hp=0
  assert.equal(liveTarget(g),undefined)
  p.target=other
  other.hidden=true
+ assert.equal(liveTarget(g),undefined)
+ other.hidden=false
+ ;(other as Unit&{untargetable?:boolean}).untargetable=true
  assert.equal(liveTarget(g),undefined)
 })
 
@@ -116,6 +141,8 @@ test('扇形擦边判定计入目标碰撞半径',()=>{
  const fat={...edge,radius:18}
  assert.equal(coneContains(0,0,1,0,limit,half,edge),false)
  assert.equal(coneContains(0,0,1,0,limit,half,fat),true)
+ assert.equal(coneContains(0,0,1,0,limit,half,{x:108,y:0,radius:-12}),false)
+ assert.equal(coneContains(0,0,2,0,limit,half,{x:90,y:0,radius:0}),true)
 })
 
 test('技能冷却剩余 0.25 秒时仍能缓冲到 0.30 秒窗口',()=>{
@@ -153,10 +180,71 @@ test('盖伦锁定 150 外英雄后，追击圈外会失锁而不会继续被拉
  w.addPlayer({peerId:2,name:'靶',hero:'Ashe',team:1,bot:false},3)
  const a=w.heroOf(1)!,b=w.heroOf(2)!
  Object.assign(a,{x:1480,netX:1480,y:0,netY:0,autoAttack:false})
- Object.assign(b,{x:1630,netX:1630,y:0,netY:0,autoAttack:false,hp:8000,maxHp:8000})
+ Object.assign(b,{x:1680,netX:1680,y:0,netY:0,autoAttack:false,hp:8000,maxHp:8000})
  w.attackTarget(1,b.id)
  w.advanceFrame()
  w.advanceFrame()
  assert.equal(a.target,null)
  assert.equal(a.order,'idle')
+})
+
+test('目标先进入追击再逃出追击圈时立即拆锁',()=>{
+ const w=new ChallengeSession('leash-move',undefined,false,123)
+ w.addPlayer({peerId:1,name:'盖伦',hero:'Garen',team:0,bot:false},3)
+ w.addPlayer({peerId:2,name:'靶',hero:'Ashe',team:1,bot:false},3)
+ const a=w.heroOf(1)!,b=w.heroOf(2)!
+ Object.assign(a,{x:1480,netX:1480,y:0,netY:0,autoAttack:false})
+ const inside=a.x+Math.min(90,chaseReach(a,b)-8)
+ Object.assign(b,{x:inside,netX:inside,y:0,netY:0,autoAttack:false,hp:8000,maxHp:8000})
+ w.attackTarget(1,b.id)
+ w.advanceFrame()
+ w.advanceFrame()
+ assert.equal(a.order,'attackMove')
+ assert(a.target)
+ const outside=a.x+chaseReach(a,b)+20
+ Object.assign(b,{x:outside,netX:outside})
+ w.advanceFrame()
+ assert.equal(a.target,null)
+ assert.equal(a.order,'idle')
+})
+
+test('恐惧期间丢弃技能缓冲，方向技在出手帧按当前面向重瞄',()=>{
+ const feared=duel('Lux',80)
+ feared.a.skills![0]=.2
+ assert(feared.w.enqueue(1,{type:'cast',index:0,x:feared.b.x,y:feared.b.y}))
+ feared.advance(1)
+ feared.a.fearUntil=feared.w.time+1
+ for(let i=0;i<16;i++)feared.advance(1)
+ assert(feared.a.skills![0]!<.05,'恐惧中缓冲的技能不应补放')
+
+ const aimed=duel('Lux',80)
+ aimed.a.castUntil=aimed.w.time+.2
+ aimed.a.facing=0
+ assert(aimed.w.enqueue(1,{type:'cast',index:0,x:aimed.a.x,y:aimed.a.y+200}))
+ aimed.advance(1)
+ aimed.a.facing=Math.PI/2
+ for(let i=0;i<16;i++)aimed.advance(1)
+ assert(aimed.a.skills![0]!>1)
+ assert(Math.abs((aimed.a.facing??0)-Math.PI/2)<.35,'缓冲方向技应按出手时面向重瞄')
+})
+
+test('魅惑击飞沉默期间普攻缓冲不会触发攻击',()=>{
+ for(const lock of ['charm','airborne','silence'] as const){
+  const w=new ChallengeSession('cc-'+lock,undefined,false,123)
+  w.addPlayer({peerId:1,name:'盖伦',hero:'Garen',team:0,bot:false},3)
+  w.addPlayer({peerId:2,name:'靶',hero:'Lux',team:1,bot:false},3)
+  const a=w.heroOf(1)!,b=w.heroOf(2)!
+  Object.assign(a,{x:1480,netX:1480,y:0,netY:0,autoAttack:false,_atkCd:.18})
+  Object.assign(b,{x:1518,netX:1518,y:0,netY:0,autoAttack:false,hp:8000,maxHp:8000})
+  w.attackTarget(1,b.id)
+  w.advanceFrame()
+  a.target=null
+  a.order='idle'
+  a[lock]=1
+  const hp=b.hp
+  for(let i=0;i<16;i++)w.advanceFrame()
+  assert.equal(b.hp,hp,lock)
+  assert(!a.attackWindup,lock)
+  assert.equal(a.target,null,lock)
+ }
 })

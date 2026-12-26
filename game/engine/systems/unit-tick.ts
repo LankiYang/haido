@@ -1,5 +1,6 @@
 import {tickPain} from '../kits/karthus.ts'
 import {nativeToMap} from '../spells.ts'
+import {chaseReach} from '../../shared/attack-range.ts'
 function reach(u:SimUnit,t:SimUnit){
   return (u.range??0)+u.radius+t.radius+(u.yuumiPReady&&t.kind==='hero'?50*nativeToMap():0)
 }
@@ -101,10 +102,8 @@ export function tickHeroCommon(host: UnitTickHost, u: SimUnit, dt: number): void
   }
   const hadTarget = !!u.target;
   let target = resolveTarget(host, u);
-  if (target && !u._bot && u.order === 'attack') {
-    const range = u.range ?? 50;
-    const chase = range + (range < 80 ? 80 : 60) + target.radius;
-    if (host.distFrozen(u, target) > chase) {
+  if (target && !u._bot && !u._attackPath && (u.order === 'attack' || u.order === 'attackMove')) {
+    if (host.distFrozen(u, target) > chaseReach(u, target)) {
       u.target = null;
       target = null;
     }

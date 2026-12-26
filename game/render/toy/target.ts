@@ -1,5 +1,7 @@
 import type {Client,Point,Unit} from './client.ts'
 import {retreatTarget} from '../../shared/geometry.ts'
+import {attackReach,chaseReach,physicalHit} from '../../shared/attack-range.ts'
+export {ATTACK_TOLERANCE,attackReach,chaseBonus,chaseReach,INPUT_BUFFER,KITE_STEP} from '../../shared/attack-range.ts'
 
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function direction(c:Pick<Client,'project'|'unproject'>,p:Point,dx:number,dy:number){
@@ -26,18 +28,6 @@ export function stickTarget(p:Point,axis:Point,reach:number,nav?:{canWalk(x:numb
 }
 const forts=new Set(['tower','nexus','inhibitor'])
 export type Priority='auto'|'lane'|'tower'
-export const ATTACK_TOLERANCE=8
-export const KITE_STEP=34
-export const INPUT_BUFFER=.30
-const MELEE_RANGE=80
-export const chaseBonus=(range:number)=>range<MELEE_RANGE?80:60
-export function attackReach(p:{range?:number,radius?:number},t:{radius?:number},extra=0){
- return (p.range||50)+(t.radius??12)+(p.radius??12)+ATTACK_TOLERANCE+extra
-}
-export function chaseReach(p:{range?:number,radius?:number},t:{radius?:number}){
- const range=p.range||50
- return range+chaseBonus(range)+(t.radius??12)+(p.radius??12)
-}
 export function facingAxis(p:{facing?:number}):Point{
  const facing=p.facing??0
  return {x:Math.sin(facing),y:Math.cos(facing)}
@@ -55,9 +45,10 @@ export function resolveUnit(g:{units:Unit[]},ref:unknown):Unit|undefined{
  }
  if(typeof ref==='number')return g.units.find(u=>u.id===ref)
 }
-export function liveTarget(g:{player:{target?:unknown},units:Unit[],time?:number}):Unit|undefined{
+export function liveTarget(g:{player:{target?:unknown},units:Unit[],canHit?(unit:Unit):boolean,time?:number}):Unit|undefined{
  const unit=resolveUnit(g,g.player.target)
  if(!unit?.alive||unit.hidden||unit.hp<=0)return
+ if(g.canHit&&!g.canHit(unit))return
  return unit
 }
 const UTILITY=new Set([
@@ -87,14 +78,9 @@ export function utilityCast(c:Client,index:number){
  if(type.startsWith('Self'))return true
  return UTILITY.has(c.game.player.hero.id+'.'+index)
 }
-export function nearbyEnemy(c:Client,reach=420){
- const p=c.game.player
- return c.game.units.some(t=>t!==p&&t.id!==p.id&&t.alive&&!t.hidden&&t.hp>0&&t.team!==p.team
-  &&(t.kind==='hero'||t.kind==='minion'||forts.has(t.kind))&&c.game.canHit(t)&&distance(p,t)<=reach+(t.radius||0))
-}
 export function emptyCastBlocked(c:Client,index:number,dragged:boolean,target?:Unit){
  if(dragged||target||utilityCast(c,index))return false
- return inFountain(c.game.player)||!nearbyEnemy(c)
+ return inFountain(c.game.player)
 }
 export function pick(c:Client,slot:number|null,axis?:Point,mode:Priority='auto',inReachOnly=false,stepIn=0){
  const g=c.game,p=g.player
@@ -103,9 +89,7 @@ export function pick(c:Client,slot:number|null,axis?:Point,mode:Priority='auto',
  let best:Unit|undefined,weight=Infinity
  const range=slot===null?p.range||50:Math.min(470,c.range(slot)||180)
  const extra=inReachOnly?stepIn:0
- const scope=slot===null
-  ?(inReachOnly?range+ATTACK_TOLERANCE+stepIn:range+chaseBonus(range))
-  :Math.max(300,range+100)
+ const scope=slot===null?0:Math.max(300,range+100)
  for(const t of g.units){
   if(t===p||p.id===t.id||!t.alive||t.hidden||t.hp<=0)continue
   const hero=t.kind==='hero',fort=forts.has(t.kind)
@@ -116,7 +100,9 @@ export function pick(c:Client,slot:number|null,axis?:Point,mode:Priority='auto',
   }else if(t.team===p.team||!g.canHit(t)||slot!==null&&fort)continue
   if(mode==='tower'&&!fort||mode==='lane'&&t.kind!=='minion')continue
   const d=distance(p,t)
-  if(d>scope+(t.radius||0))continue
+  if(slot===null){
+   if(inReachOnly?d>=attackReach(p,t,extra):d>chaseReach(p,t))continue
+  }else if(d>scope+(t.radius||0))continue
   const dot=axis?((t.x-p.x)*axis.x+(t.y-p.y)*axis.y)/(d||1):1
   if(dot<.68)continue
   const reachable=unit?c.input.inTargetRange(g,slot!,t):d<attackReach(p,t,extra)
@@ -125,7 +111,8 @@ export function pick(c:Client,slot:number|null,axis?:Point,mode:Priority='auto',
   // using one of them must not pin the attack key or a later aimed spell.
   const favor=hero&&locked?.id===t.id&&!axis&&mode==='auto'&&(slot!==null||reachable)
   const inRangeHero=(mode==='auto'||slot!==null)&&hero&&reachable
-  const execute=mode==='lane'&&t.hp<=Math.max(36,(p.damage??58)*1.08)
+  const raw=physicalHit(p.damage??58,t.armor??0,p.percentArmorPen??0,p.lethality??0)
+  const execute=mode==='lane'&&t.hp<=Math.max(1,raw)
   const priority=d+(reachable?0:175)+(inRangeHero?-500:0)+(t.team===p.team&&p.hero.id!=='Yuumi'?140:0)
     +(mode==='lane'?(execute?-800:0)+t.hp*.35:0)+(1-dot)*1450-(favor?430:0)
     +(slot!==null&&hero?t.hp*.08:0)

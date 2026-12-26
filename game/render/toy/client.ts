@@ -5,9 +5,9 @@ import type {WorkerInput,WorkerOutput,BattleResult,Launch} from '../../shared/to
 
 export type Point={x:number,y:number}
 export type Unit=Point&{id:number,team:number,alive:boolean,kind:string,hp:number,maxHp:number,
- radius?:number,hero?:{id:string},name?:string,level?:number,hidden?:boolean,shield?:number,
+ radius?:number,hero?:{id:string},name?:string,level?:number,hidden?:boolean,shield?:number,armor?:number,
  target?:Unit|null,range?:number,facing?:number,iceItems?:ItemMark[]}
-export type Player=Unit&{augments?:string[],augmentBindings?:Record<string,number>,damage?:number,ap?:number,armor?:number,mr?:number,abilityHaste?:number,crit?:number,itemEffects?:{cooldowns:Record<string,number>},itemStasisUntil?:number,cannonReadyAt?:number,cannonState?:{phase:'aim'|'flight'},alphaPath?:{at:number,targets:number[],exitRadius:number},yuumiR?:{dir:number,until:number},asheFocus?:number,asheQ?:number,windTargets?:number[],teemoAmmo?:number,
+export type Player=Unit&{augments?:string[],augmentBindings?:Record<string,number>,damage?:number,ap?:number,armor?:number,mr?:number,abilityHaste?:number,crit?:number,percentArmorPen?:number,lethality?:number,itemEffects?:{cooldowns:Record<string,number>},itemStasisUntil?:number,cannonReadyAt?:number,cannonState?:{phase:'aim'|'flight'},alphaPath?:{at:number,targets:number[],exitRadius:number},yuumiR?:{dir:number,until:number},asheFocus?:number,asheQ?:number,windTargets?:number[],teemoAmmo?:number,
  jaxEUntil?:number,jaxERecastAt?:number,mundoWUntil?:number,rushCount?:number,
  attackWindup?:{targetId:number,start:number,until:number}|null,period?:number,hero:{id:string},skills:number[],spellRanks:number[],level:number,
  summoners:unknown[],mp:number,maxMp:number,summonerCds?:number[],gold?:number,

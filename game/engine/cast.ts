@@ -335,10 +335,13 @@ export function coneContains(
   const vx = v.x - cx;
   const vy = v.y - cy;
   const d = Math.hypot(vx, vy);
-  const radius = v.radius || 0;
+  const radius = Math.max(0, v.radius || 0);
   if (d > limit + radius) return false;
   if (d <= MIN_DIR_LEN) return true;
-  const cos = (vx * ux + vy * uy) / d;
+  const axis = Math.hypot(ux, uy);
+  const nx = axis > MIN_DIR_LEN ? ux / axis : 1;
+  const ny = axis > MIN_DIR_LEN ? uy / axis : 0;
+  const cos = (vx * nx + vy * ny) / d;
   const extra = d > radius ? Math.asin(Math.min(1, radius / d)) : Math.PI;
   return Math.acos(clamp(cos, -1, 1)) <= halfRad + extra + ANGLE_EPS;
 }
