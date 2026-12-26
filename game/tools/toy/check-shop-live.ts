@@ -122,6 +122,10 @@ async function solo(browser:Browser,url:string,touch:boolean){
   await paused(p)
   await p.locator('#sheet-close').click()
   await running(p,'#menu-button')
+  // PR #2 blocks empty long-cooldown casts in fountain. Leave spawn before
+  // checking that a skill tap still sends a cast.
+  await p.evaluate(()=>window.probe.game.move(720,0))
+  await p.waitForFunction(()=>window.probe.game.player.x>500)
   if(touch)await p.locator('[data-slot="0"]').tap()
   else await p.keyboard.press('q')
   await p.waitForFunction(()=>window.shots.some(m=>m.type==='cast'))

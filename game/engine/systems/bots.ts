@@ -40,6 +40,7 @@ export interface BotHost {
   nextWaypoint(u: SimUnit): { x: number; y: number } | null;
   cast(peerId: number, slot: number, x: number, y: number, targetId: number): void;
   syncSkillPoints(u: SimUnit): void;
+  readonly openingDraft?: boolean;
 }
 
 /**
@@ -53,7 +54,9 @@ export interface BotHost {
 export function botDecide(host: BotHost, u: SimUnit): void {
   // Stay at spawn while a returning player still has a private draft.
   // Permanent bots resolve their hand automatically in the draft system.
-  if(u._ice&&u.augmentSpawnWindow){
+  // The opening hand also holds every bot: the human cannot leave until
+  // that first card is confirmed, and a 4v5 start snowballs into 7–8.
+  if(u._ice&&(u.augmentSpawnWindow||host.openingDraft)){
     u.target=null;
     u.dest=null;
     delete u._attackPath;

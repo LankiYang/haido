@@ -816,6 +816,9 @@ export class GameWorld {
     };
   }
 
+  /** 冰桥开局选牌期间为 true，机器人留在泉水。普通房保持 false。 */
+  protected openingDraft = false;
+
   /** R55：机器人决策宿主。 */
   private botHost(): BotHost {
     return {
@@ -828,6 +831,7 @@ export class GameWorld {
       nextWaypoint: (u) => this.nextWaypoint(u),
       cast: (peerId, slot, x, y, targetId) => this.cast(peerId, slot, x, y, targetId),
       syncSkillPoints: (u) => syncSkillPointsFromSystem(u),
+      openingDraft: this.openingDraft,
     };
   }
 
