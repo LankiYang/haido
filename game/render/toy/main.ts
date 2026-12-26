@@ -584,8 +584,7 @@ mount()
 
 function syncPaused(){
  if(phase!=='battle')return
- const openingDraft=element<HTMLDialogElement>('augmentDialog').open&&(client.game.player.augments?.length??0)===0
- const {blocked,paused}=battleOverlay(online,document.hidden,!element('orient').hidden,document.querySelectorAll<HTMLDialogElement>('dialog[open]'),openingDraft)
+ const {blocked,paused}=battleOverlay(online,document.hidden,!element('orient').hidden,document.querySelectorAll<HTMLDialogElement>('dialog[open]'))
  if(blocked&&!inputBlocked){
   if(hands)hands.cancel()
   else client.input.cancel()

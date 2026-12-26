@@ -54,6 +54,7 @@ test('5V5 单机开局双方都是 3 级，选牌未完成时人机留在泉水'
  assert.equal(side(world,0).length,5)
  assert.equal(side(world,1).length,5)
  advance(world,60)
+ assert(world.time>=59.9)
  assert(openingDraftPending(world.units))
  for(const hero of heroes(world)){
   assert.equal(hero.level,3,`选牌期间不应升级 ${hero.team} ${hero.level}`)

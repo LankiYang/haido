@@ -30,8 +30,7 @@ async function solo(browser:Browser,url:string,touch:boolean){
  const {page:p,issues}=await open(browser,url,touch?{width:844,height:390,touch}:{width:1280,height:720})
  try{
   await enter(p,touch?'Lux':'Garen')
-  await paused(p)
-  assert(await p.locator('#augmentDialog[open]').isVisible())
+  await running(p,'#augmentDialog[open]')
   await augment(p)
   const modal=touch?shop:native
   if(touch&&browser.browserType().name()==='chromium'){
@@ -123,6 +122,10 @@ async function solo(browser:Browser,url:string,touch:boolean){
   await paused(p)
   await p.locator('#sheet-close').click()
   await running(p,'#menu-button')
+  // PR #2 blocks empty long-cooldown casts in fountain. Leave spawn before
+  // checking that a skill tap still sends a cast.
+  await p.evaluate(()=>window.probe.game.move(720,0))
+  await p.waitForFunction(()=>window.probe.game.player.x>500)
   if(touch)await p.locator('[data-slot="0"]').tap()
   else await p.keyboard.press('q')
   await p.waitForFunction(()=>window.shots.some(m=>m.type==='cast'))
