@@ -217,7 +217,7 @@ test('恐惧期间丢弃技能缓冲，方向技在出手帧按当前面向重�
  for(let i=0;i<16;i++)feared.advance(1)
  assert(feared.a.skills![0]!<.05,'恐惧中缓冲的技能不应补放')
 
- const aimed=duel('Lux',80)
+ const aimed=duel('Ryze',80)
  aimed.a.castUntil=aimed.w.time+.2
  aimed.a.facing=0
  assert(aimed.w.enqueue(1,{type:'cast',index:0,x:aimed.a.x,y:aimed.a.y+200}))
@@ -226,6 +226,46 @@ test('恐惧期间丢弃技能缓冲，方向技在出手帧按当前面向重�
  for(let i=0;i<16;i++)aimed.advance(1)
  assert(aimed.a.skills![0]!>1)
  assert(Math.abs((aimed.a.facing??0)-Math.PI/2)<.35,'缓冲方向技应按出手时面向重瞄')
+})
+
+test('落点技能缓冲后转向仍打原始坐标，方向和扇形按新面向重瞄',()=>{
+ const point=(hero:string,index:number)=>{
+  const d=duel(hero,80)
+  const x=d.a.x+70,y=d.a.y+90
+  d.a.castUntil=d.w.time+.2
+  d.a.facing=0
+  assert(d.w.enqueue(1,{type:'cast',index,x,y}))
+  d.advance(1)
+  d.a.facing=Math.PI/2
+  for(let i=0;i<16;i++)d.advance(1)
+  assert(d.a.skills![index]!>0,hero)
+  return {d,x,y}
+ }
+ const luxE=point('Lux',2)
+ const luxBolt=luxE.d.w.projectiles.find(p=>p.sourceId===luxE.d.a.id)
+ assert(luxBolt,'拉克丝 E 应生成落点弹道')
+ assert(Math.hypot((luxBolt!.toX??luxBolt!.x)-luxE.x,(luxBolt!.toY??luxBolt!.y)-luxE.y)<8,'area 应保留原始落点')
+ const karthus=point('Karthus',0)
+ const qZone=karthus.d.w.zones.find(z=>z.source.$unit===karthus.d.a.id)
+ assert(qZone,'卡尔萨斯 Q 应生成落点区域')
+ assert(Math.hypot(qZone!.x-karthus.x,qZone!.y-karthus.y)<8,'area 应保留原始落点')
+ const luxQ=point('Lux',0)
+ const bolt=luxQ.d.w.projectiles.find(p=>p.sourceId===luxQ.d.a.id)
+ assert(bolt,'拉克丝 Q 应生成弹道')
+ const aim=Math.atan2(luxQ.x-luxQ.d.a.x,luxQ.y-luxQ.d.a.y)
+ const shot=Math.atan2((bolt!.toX??bolt!.x)-luxQ.d.a.x,(bolt!.toY??bolt!.y)-luxQ.d.a.y)
+ assert(Math.abs(shot-aim)<.2,'location 应保留原始落点方向')
+ assert(Math.abs((luxQ.d.a.facing??0)-Math.PI/2)>.5,'location 不应改按新面向重瞄')
+
+ const cone=duel('Ashe',80)
+ cone.a.castUntil=cone.w.time+.2
+ cone.a.facing=0
+ assert(cone.w.enqueue(1,{type:'cast',index:1,x:cone.a.x,y:cone.a.y+180}))
+ cone.advance(1)
+ cone.a.facing=Math.PI/2
+ for(let i=0;i<16;i++)cone.advance(1)
+ assert(cone.a.skills![1]!>1)
+ assert(Math.abs((cone.a.facing??0)-Math.PI/2)<.35,'cone 应按出手时面向重瞄')
 })
 
 test('魅惑击飞沉默期间普攻缓冲不会触发攻击',()=>{

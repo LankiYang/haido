@@ -1421,7 +1421,7 @@ export class GameWorld {
       } else if (!u._ryzeCast && (u.castUntil ?? 0) <= this.time && (u.skills?.[input.index] ?? 0) <= 0) {
         let x = input.x, y = input.y;
         const spec = input.index < 4 ? spellSpec(u.hero?.$hero ?? '', input.index) : null;
-        if (input.targetId == null && spec && ['direction', 'cone', 'location', 'area'].includes(spec.shape)) {
+        if (input.targetId == null && spec && (spec.shape === 'direction' || spec.shape === 'cone')) {
           const rank = Math.max(1, u.spellRanks?.[input.index] ?? 1);
           const listed = spec.castRangeByRank?.[rank - 1];
           const range = typeof listed === 'number' && listed > 0 ? listed : (spec.coneDistance ?? 400);
