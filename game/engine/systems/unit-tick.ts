@@ -101,6 +101,14 @@ export function tickHeroCommon(host: UnitTickHost, u: SimUnit, dt: number): void
   }
   const hadTarget = !!u.target;
   let target = resolveTarget(host, u);
+  if (target && !u._bot && u.order === 'attack') {
+    const range = u.range ?? 50;
+    const chase = range + (range < 80 ? 80 : 60) + target.radius;
+    if (host.distFrozen(u, target) > chase) {
+      u.target = null;
+      target = null;
+    }
+  }
   if (hadTarget && !target && !u._attackPath && !u._bot) {
     u.dest = null;
     u.order = 'idle';

@@ -40,8 +40,7 @@
  * - `direction` ：从施法者沿 aim 方向的线段，长度 = 射程，宽度 = `spec.lineWidth`；
  *                 命中判定 = `segmentCircleFirstHit`（线段 × 圆，圆半径 = `u.radius + lineWidth/2`，即胶囊）。
  * - `cone`      ：距离 = `spec.coneDistance ?? 射程`，半角 = `spec.coneAngle / 2`。
- *                 命中判定 = 距离 ≤ 距离上限 **且** 夹角 ≤ 半角（**按圆心/目标中心判定**，不补半径，
- *                 与 direction 的碰撞体口径不同，两者都照上面写明）。
+ *                 命中判定把目标碰撞半径计入距离和夹角，与 direction 的胶囊口径对齐。
  *
  * ## 正向技能（治疗/护盾）
  * 只有标签明确正向（`Trait_ActiveHeal` / `Trait_Shield` / `Trait_PassiveShield`）**且不带**
@@ -72,7 +71,7 @@
  * 公式与数值都没改，只是让名字对得上。
  *
  * ## 导出面
- * 除 `planCast` 外**只**额外导出 `pickDamageCalcKey` —— 任务要求把 calcKey 的选取写成独立导出函数。
+ * 除 `planCast` 外额外导出 `pickDamageCalcKey` 与 `coneContains`。
  *
  * ## 本层明确**没做**的（都会写进 `CastPlan.gaps`，逐条可查）
  * 1. 护盾值/护盾时长、以及「伤害技能附带回复」的回复对象（data 无字段）。
@@ -326,6 +325,23 @@ const ANGLE_EPS = 1e-6;
 
 /** 退化 aim 的兜底最小长度（aim 与施法者重合时视为没有方向信息） */
 const MIN_DIR_LEN = 1e-6;
+
+/** 扇形命中：距离 ≤ 上限+半径，夹角 ≤ 半角+asin(半径/距离)。 */
+export function coneContains(
+  cx: number, cy: number, ux: number, uy: number,
+  limit: number, halfRad: number,
+  v: { x: number; y: number; radius?: number },
+): boolean {
+  const vx = v.x - cx;
+  const vy = v.y - cy;
+  const d = Math.hypot(vx, vy);
+  const radius = v.radius || 0;
+  if (d > limit + radius) return false;
+  if (d <= MIN_DIR_LEN) return true;
+  const cos = (vx * ux + vy * uy) / d;
+  const extra = d > radius ? Math.asin(Math.min(1, radius / d)) : Math.PI;
+  return Math.acos(clamp(cos, -1, 1)) <= halfRad + extra + ANGLE_EPS;
+}
 
 /** `heroes.json` 的 `data.targeterGeometry` 里本模块会读的字段（官方 `mTargeterDefinitions` 的扁平视图） */
 interface TargeterGeometryEntry {
@@ -1128,15 +1144,9 @@ function resolveControl(v: RulesUnit, emitGaps: boolean): CastHit['control'] | u
     return Math.hypot(v.x - centerX, v.y - centerY) <= r + ((v.radius as number) || 0);
   }
 
-  /** 扇形命中：距离 ≤ 上限（按中心）且夹角 ≤ 半角（按中心） */
+  /** 扇形命中：距离和夹角都计入目标碰撞半径，擦边大体型也能打中。 */
   function inCone(limit: number, halfRad: number, v: RulesUnit): boolean {
-    const vx = v.x - cx;
-    const vy = v.y - cy;
-    const d = Math.hypot(vx, vy);
-    if (d > limit) return false;
-    if (d <= MIN_DIR_LEN) return true; // 与施法者重合：方向未定义，按命中处理
-    const cos = (vx * ux + vy * uy) / d;
-    return Math.acos(clamp(cos, -1, 1)) <= halfRad + ANGLE_EPS;
+    return coneContains(cx, cy, ux, uy, limit, halfRad, v);
   }
 
   /* ---------------- 形状分派 ---------------- */

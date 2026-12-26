@@ -1,5 +1,5 @@
 import type {Client,Game,Point,Unit} from './client.ts'
-import {distance,pick,stickTarget,type Priority} from './target.ts'
+import {distance,KITE_STEP,pick,stickTarget,type Priority} from './target.ts'
 
 // A tap can end before the worker has even processed the attack. Keep the
 // order alive independently of the finger, then follow the actual windup.
@@ -59,7 +59,7 @@ export class AttackOrders{
   if(!q||this.busy(g)||moving&&this.recovering(g))return
   this.queued=undefined
   if(!g.player.alive||g.time>q.until)return
-  const t=pick(c,null,undefined,q.mode,moving)
+  const t=pick(c,null,undefined,q.mode,moving,moving?KITE_STEP:0)
   if(t?.id===q.id&&this.issue(c,t))return t.id
  }
 }
