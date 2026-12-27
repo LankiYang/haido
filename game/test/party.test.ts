@@ -145,3 +145,16 @@ test('加载断线不阻塞整局，暂代后仍能重连接管',()=>{
  m.receive(back.seat,{type:'battleReady',roomId:m.world!.roomId,round:1})
  assert(!m.world!.heroOf(id)!._bot)
 })
+
+test('联机房间有人不选开局强化时，两队人机仍正常出发',()=>{
+ const m=new Match('DRAFT1',()=>{})
+ const a=join(m,'Garen')
+ join(m,'Lux')
+ m.receive(a.seat,{type:'start'})
+ const world=m.world!
+ for(let i=0;i<300;i++)world.advanceFrame()
+ assert(world.heroOf(a.seat.peer.id)!.augmentSpawnWindow)
+ const bots=[...world.players.values()].filter(p=>p.bot).map(p=>world.heroOf(p.peerId)!)
+ assert(bots.some(u=>u.team===0&&u.x>220))
+ assert(bots.some(u=>u.team===1&&u.x<2980))
+})

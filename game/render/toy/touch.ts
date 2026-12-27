@@ -1,7 +1,7 @@
 import {nearCannon,returnPoint} from '../../shared/toy-cannon.ts'
 import type {Client,Game,Point} from './client.ts'
 import {button,element,tag,icon,heroFor,label,visible,toast} from './elements.ts'
-import {aimed,direction,pick,projectAlong,type Priority} from './target.ts'
+import {aimed,direction,emptyCastBlocked,facingAxis,KITE_STEP,liveTarget,pick,projectAlong,type Priority} from './target.ts'
 import {AttackOrders,attackHoldEnded,stickGoal,stickInterval} from './kiting.ts'
 import {Belt} from './gear.ts'
 import {abilityState} from './ability.ts'
@@ -58,6 +58,8 @@ export class Touch{
  private cannon=''
  assist=''
  lastAim?:Point
+ lockId:number|null=null
+ wasBusy=false
  placements:{b:HTMLButtonElement,cd:HTMLElement,up:HTMLButtonElement,rank:HTMLElement,img:HTMLImageElement,badge:HTMLElement}[]=[]
  constructor(c:Client){
   this.c=c
@@ -210,6 +212,8 @@ export class Touch{
   }
   this.sentStick=undefined
   const p=this.c.game.player
+  // Keep the PR #1 ack/windup lock so a kiting tap is not cancelled by the
+  // same-frame stick refresh. After launch, busy() is false and movement resumes.
   if(!this.steering()&&(this.orders.busy(this.c.game)||this.c.input.queued))return
   const axis=direction(this.c,p,s.dx,s.dy)
   if(p.alphaPath){
@@ -225,6 +229,8 @@ export class Touch{
    return
   }
   if(this.attack)this.attack.last=undefined
+  // Stick movement immediately breaks an attack-chase so melee heroes are
+  // not dragged into a distant hero while the player is steering away.
   const pos=stickGoal(p,axis,Math.min(105,(p.range??50)+66),this.c.game.navigation)
   this.c.game.move(pos.x,pos.y,'joystick')
   this.sentStick={at:now,x:s.dx,y:s.dy}
@@ -243,24 +249,26 @@ export class Touch{
   if(!a||this.aiming||this.belt.active||!this.c.game.player.alive)return
   const g=this.c.game
   const moving=!!this.stick?.moving
-  this.nextHit=performance.now()+(moving?70:170)
+  this.nextHit=performance.now()+(moving?70:90)
   if(this.c.input.queued)return
   this.orders.observe(g)
+  const locked=liveTarget(g)
+  if(a.last&&(!locked||locked.id!==a.last))a.last=undefined
   if(this.orders.busy(g)||moving&&this.orders.recovering(g)){
-   if(first){
-    const next=pick(this.c,null,undefined,a.mode,moving)
+   if(first||!locked){
+    const next=pick(this.c,null,undefined,a.mode,moving,moving?KITE_STEP:0)
     if(next&&(moving||next.id!==g.player.attackWindup?.targetId))this.orders.queue(this.c,next,a.mode)
    }
    return
   }
-  const t=pick(this.c,null,undefined,a.mode,moving)
+  const t=pick(this.c,null,undefined,a.mode,moving,moving?KITE_STEP:0)
   if(t){
-   if((t.id!==a.last||g.player.target?.id!==t.id)&&this.orders.issue(this.c,t))a.last=t.id
-  }else if(first&&!moving){
-   if(a.mode==='auto'){
-    const p=g.player
-    g.attackMove(p.x+(p.team? -1:1)*140,p.y)
-   }else toast(a.mode==='tower'?'附近没有可攻击的建筑':'附近没有敌方小兵')
+   if((t.id!==a.last||locked?.id!==t.id)&&this.orders.issue(this.c,t))a.last=t.id
+  }else if(!moving){
+   if(locked)this.c.select(null)
+   if(first){
+    if(a.mode!=='auto')toast(a.mode==='tower'?'附近没有可攻击的建筑':'附近没有敌方小兵')
+   }
   }
  }
  startAim(e:PointerEvent,index:number){
@@ -299,7 +307,7 @@ export class Touch{
    label('cast-tag','松开取消')
    return
   }
-  const {point,target,self}=aimed(c,a.index,a.delta,this.scale,a.limit)
+  const {point,target,self}=aimed(c,a.index,a.delta,this.scale,a.limit,this.aimFallback())
   c.aim(point)
   const kind=c.skillType(a.index)==='Unit'?'target':'skill'
   c.input.pending=self?null:{kind,index:a.index}
@@ -318,10 +326,15 @@ export class Touch{
   const c=this.c
   c.input.cancel()
   if(cancel||a.cancel||!c.live)return
-  const {point,target}=aimed(c,a.index,a.delta,this.scale,a.limit)
+  const {point,target}=aimed(c,a.index,a.delta,this.scale,a.limit,this.aimFallback())
   const g=c.game
-  const aim=a.index===4&&Math.hypot(a.delta.x,a.delta.y)<7*this.scale&&this.stick?.moving?
+  const dragged=Math.hypot(a.delta.x,a.delta.y)>=7*this.scale
+  const aim=a.index===4&&!dragged&&this.stick?.moving?
    projectAlong(g.player,direction(c,g.player,this.stick.dx,this.stick.dy),c.range(4)):point
+  if(emptyCastBlocked(c,a.index,dragged,target)){
+   toast('附近没有可施法目标')
+   return
+  }
   c.aim(aim)
   this.lastAim=aim
   // Use the desktop validation path for both instant skills and queued casts.
@@ -410,9 +423,10 @@ export class Touch{
   if(hp.textContent!==health)hp.textContent=health
   vitals.querySelector('i')!.style.width=Math.min(100,Math.max(0,p.hp/(p.maxHp||1)*100))+'%'
   vitals.querySelector('em')!.style.width=Math.min(100,Math.max(0,(p.mp||0)/(p.maxMp||1)*100))+'%'
-  const selected=c.selected??p.target
+  const selected=liveTarget(g)
+  this.syncLock(selected)
   const duel=element('duel')
-  if(selected?.alive&&!selected.hidden&&selected.maxHp>0){
+  if(selected&&selected.maxHp>0){
    const name=heroFor(selected.hero?.id??'')?.name??({tower:'防御塔',minion:'小兵',inhibitor:'水晶',nexus:'基地'} as Record<string,string>)[selected.kind]??'目标'
    const line=duel.querySelector('span')!,text=name+'　'+Math.ceil(selected.hp)+' / '+Math.ceil(selected.maxHp)
    if(line.textContent!==text)line.textContent=text
@@ -433,8 +447,20 @@ export class Touch{
   }
   visible('buy-now',!!id)
  }
+ aimFallback(){
+  const p=this.c.game.player
+  if(this.stick?.moving)return direction(this.c,p,this.stick.dx,this.stick.dy)
+  return facingAxis(p)
+ }
+ syncLock(selected=liveTarget(this.c.game)){
+  if(this.aiming)return
+  const id=selected?.id??null
+  if((this.c.selected?.id??null)!==id)this.c.select(selected??null)
+  if(this.lockId!==id){this.lockId=id;this.nextHud=0}
+ }
  tick(){
   const now=performance.now()
+  this.syncLock()
   if(now>this.nextHud){this.hud();this.nextHud=now+110}
   const p=this.c.game.player
   if(p.alive!==this.alive){
@@ -443,6 +469,9 @@ export class Touch{
    this.nextHit=0
   }
   this.orders.observe(this.c.game)
+  const busy=this.orders.busy(this.c.game)
+  if(this.wasBusy&&!busy)this.nextMove=0
+  this.wasBusy=busy
   if(!this.aiming&&!this.belt.active&&!this.c.input.queued){
    const id=this.orders.flush(this.c,!!this.stick?.moving)
    if(id!==undefined){

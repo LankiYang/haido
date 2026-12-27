@@ -4,7 +4,7 @@ import {Session} from '../session.ts'
 import type {DamageType,SimUnit} from '../world-types.ts'
 import type {AttackImpact} from '../systems/combat.ts'
 import {unavailableItems} from '../../shared/toy-items.ts'
-import {canDraft,deal,reroll,draftState,refreshDraft} from './draft.ts'
+import {canDraft,deal,reroll,draftState,refreshDraft,openingDraftPending} from './draft.ts'
 import {Equipment} from './equipment.ts'
 import {settleClock} from '../challenge.ts'
 import {matchLimit} from '../../shared/toy-match.ts'
@@ -13,8 +13,9 @@ import {matchLimit} from '../../shared/toy-match.ts'
 const economy:Economy={...matchmaking,passiveGold:8,
  rewards:{...matchmaking.rewards!,lastHit:45,minionXP:125,experienceRange:365,tower:150}}
 
-/** Ice bridge rules are opt-in. Normal online rooms keep the base Session. */
+/** Ice bridge rules are shared by room and solo matches. */
 export class ChallengeSession extends Session{
+ waitForOpeningPick=false
  readonly equipment=new Equipment(this)
  constructor(...[id,layout,continuous,seed]:ConstructorParameters<typeof Session>){
   super(id,layout,continuous,seed,economy,true)
@@ -102,6 +103,8 @@ export class ChallengeSession extends Session{
  override tick(dt:number){
   if(this.winner!==null)return
   if(this.time>=matchLimit)return settleClock(this)
+  this.openingDraft=this.waitForOpeningPick&&openingDraftPending(this.units)
+  if(!this.openingDraft)this.waitForOpeningPick=false
   const start=this.time
   super.tick(Math.min(dt,matchLimit-start))
   if(this.winner===null)this.equipment.tick(this.time-start)

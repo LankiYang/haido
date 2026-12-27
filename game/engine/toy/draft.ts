@@ -49,6 +49,12 @@ export function canDraft(u:SimUnit){
  return !!state&&state.earned<Math.min(state.available,state.unlocked)&&
   !u.cannonState&&!u.karthusSpiritUntil&&(u.alive?inAugmentWindow(u):(u.respawn??0)>0)
 }
+// Opening cards block the human in fountain. Bots must wait too, otherwise
+// 5v5 becomes a 4v5 while the first hand is still on screen.
+export function openingDraftPending(units:readonly SimUnit[]){
+ return units.some(u=>u.kind==='hero'&&!u._bot&&Number(u.netPeerId??0)>0&&!!u._ice&&
+  u.alive&&(u._ice.earned??0)===0&&inAugmentWindow(u))
+}
 export function reroll(u:SimUnit|undefined,index:number,random:()=>number){
  if(!u||!canDraft(u)||!u.augmentRerolls||!Number.isInteger(index)||!u.augmentOffers?.[index])return false
  const id=draw(u,u.augmentOffers,random)

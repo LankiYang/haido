@@ -653,7 +653,8 @@ export class Store {
       endedAt: null,
       };
       this.rooms.set(id, room);
-      this.startWorld(room, solo ? ChallengeSession : Session);
+      const world=this.startWorld(room, solo ? ChallengeSession : Session);
+      if(solo && world instanceof ChallengeSession) world.waitForOpeningPick=true;
     }
     peer.roomId = room.id;
     const human = this.makePlayer(peer, solo?.hero, summoners, "random", room);

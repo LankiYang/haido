@@ -122,6 +122,10 @@ async function solo(browser:Browser,url:string,touch:boolean){
   await paused(p)
   await p.locator('#sheet-close').click()
   await running(p,'#menu-button')
+  // PR #2 blocks empty long-cooldown casts in fountain. Leave spawn before
+  // checking that a skill tap still sends a cast.
+  await p.evaluate(()=>window.probe.game.move(720,0))
+  await p.waitForFunction(()=>window.probe.game.player.x>500)
   if(touch)await p.locator('[data-slot="0"]').tap()
   else await p.keyboard.press('q')
   await p.waitForFunction(()=>window.shots.some(m=>m.type==='cast'))
@@ -140,6 +144,14 @@ async function rooms(browser:Browser){
   p.on('pageerror',e=>issues.push(String(e)))
   p.on('response',r=>{if(r.status()>=400)issues.push(r.url())})
   await p.addInitScript(()=>{
+   // Local fixtures exercise the live shop without an external Toy account.
+   window.toy={
+    async getAuthorRelation(){return {status:"ok",data:{isAuthor:true}}},
+    async getUserProfile(){return {nickname:"商店测试",avatar:""}},
+    async getRankList(){return []},
+    async getMyRank(){return {ranked:false,rank:0,score:0}},
+    async submitScore(){}
+   }
    let current:unknown
    Object.defineProperty(window,'Sea',{get(){return current},set(v){
     const bind=v.bind
