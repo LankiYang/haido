@@ -66,3 +66,32 @@ export function itemText(id:string,original:string){
  const stats=original.split(/主动/)[0]?.trim()
  return (stats?stats+'\n\n':'')+'冰桥主动'+(action.cd?' · '+action.cd+' 秒':'')+'\n'+action.detail
 }
+
+// Match one inventory entry per recipe slot. Two rods in a recipe are two
+// distinct purchases, and the same component cannot be counted twice.
+type Recipe={from:readonly string[],price:number,tier?:string}
+type Lookup=(id:string)=>Recipe|undefined
+export function missingParts(item:Recipe,owned:readonly string[],lookup:Lookup){
+ const missing=[...item.from]
+ for(const id of owned){
+  const index=missing.indexOf(id)
+  if(index!==-1)missing.splice(index,1)
+ }
+ return missing.sort((a,b)=>(lookup(b)?.price??0)-(lookup(a)?.price??0))
+}
+
+// Quick buy is advisory. Only the normal shop quote can authorize a purchase.
+export function suggestPurchase(path:readonly string[],owned:readonly string[],lookup:Lookup,canBuy:(id:string)=>boolean){
+ const upgraded=owned.some(id=>id!=='1001'&&lookup(id)?.tier==='boots')
+ for(const [index,id] of path.entries()){
+  if(owned.includes(id)||upgraded&&lookup(id)?.tier==='boots')continue
+  if(canBuy(id))return id
+  const item=lookup(id)
+  if(index>=3&&upgraded&&item){
+   const part=missingParts(item,owned,lookup).find(canBuy)
+   if(part)return part
+   // Do not fill slots with ingredients for a second unfinished item.
+   break
+  }
+ }
+}

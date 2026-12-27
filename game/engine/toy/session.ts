@@ -1,5 +1,5 @@
 import {nearCannon,cannon} from '../../shared/toy-cannon.ts'
-import {matchmaking,type Economy} from '../economy.ts'
+import {iceEconomy,outerTowerDamageScale} from './balance.ts'
 import {Session} from '../session.ts'
 import type {DamageType,SimUnit} from '../world-types.ts'
 import type {AttackImpact} from '../systems/combat.ts'
@@ -9,29 +9,12 @@ import {Equipment} from './equipment.ts'
 import {settleClock} from '../challenge.ts'
 import {matchLimit} from '../../shared/toy-match.ts'
 
-// Preserve the launch purchase and skill ranks across solo and room games.
-const economy:Economy={...matchmaking,passiveGold:8,
- rewards:{...matchmaking.rewards!,lastHit:45,minionXP:125,experienceRange:365,tower:150,
-  // The first five minions plus five level 3–4 takedowns stay below
-  // the 640 XP required to go from 3 to 5, regardless of kill order.
-  openingWaves:{xp:[80,95,110],recoverySeconds:20,recoveryXP:60},
-  bounties:{
-   3:{champion:160,assistPool:80,championXP:40},
-   4:{champion:180,assistPool:90,championXP:45},
-   5:{champion:200,assistPool:100,championXP:65},
-   6:{champion:220,assistPool:110,championXP:90},
-   7:{champion:240,assistPool:120,championXP:115},
-   8:{champion:260,assistPool:130,championXP:140},
-   9:{champion:280,assistPool:140,championXP:160},
-  }
- }}
-
 /** Ice bridge rules are shared by room and solo matches. */
 export class ChallengeSession extends Session{
  waitForOpeningPick=false
  readonly equipment=new Equipment(this)
  constructor(...[id,layout,continuous,seed]:ConstructorParameters<typeof Session>){
-  super(id,layout,continuous,seed,economy,true)
+  super(id,layout,continuous,seed,iceEconomy,true)
   for(const u of this.units){
    // Leave fountain defences and the source map's layout unchanged.
    if(u.stage==null)continue
@@ -100,6 +83,7 @@ export class ChallengeSession extends Session{
  }
  override applyDamage(t:SimUnit,n:number,kind:DamageType,src?:SimUnit,basic=false,impact?:AttackImpact,drain=0,crit=false,periodic=false){
   if(!Number.isFinite(n)||n<=0||!t.alive||t._invulnerable||t._swallowed||t._rewind)return
+  if(t.kind==='tower'&&t.stage===0)n*=outerTowerDamageScale(this.time)
   if(src?._ice&&src.augments?.length){
    if(src.augments.includes('ARAM_CelestialBody'))n*=.9
    if(basic&&['hero','clone','minion'].includes(t.kind)&&(!impact||!this.onHit.has(impact))){

@@ -1,4 +1,4 @@
-import {purchases,unavailableItems,itemText} from '../../shared/toy-items.ts'
+import {purchases,suggestPurchase,unavailableItems,itemText} from '../../shared/toy-items.ts'
 import type {Client,Game} from './client.ts'
 import {button,tag,image,element} from './elements.ts'
 import {dialog,panel} from './panels.ts'
@@ -12,7 +12,7 @@ export function itemIcon(id:string){
 }
 export function recommend(g:Game){
  const order=purchases[g.player.hero.id]??[]
- return order.find(id=>!g.items.includes(id)&&!(id==='1001'&&g.items.some(key=>goods.get(key)?.tier==='boots'))&&g.quoteItem(id).ok)
+ return suggestPurchase(order,g.items,id=>goods.get(id),id=>g.quoteItem(id).ok)
 }
 export function shop(c:Client){
  const g=c.game

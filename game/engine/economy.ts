@@ -5,6 +5,7 @@ export interface Economy {
   startingUltimate:0|1
   startGold:number
   passiveGold:number
+  passiveIncome?:(end:number,step:number,base:number)=>number
   rewards?:{
     lastHit:number; cannon:number; champion:number; assistPool:number; tower:number
     minionXP:number; championXP:number; experienceRange:number; cap:number

@@ -1,4 +1,4 @@
-import {purchases} from '../shared/toy-items.ts'
+import {missingParts,purchases} from '../shared/toy-items.ts'
 import {canShopAt,itemById} from './items.ts'
 export {lineup} from './roster.ts'
 import type {Team} from '../shared/network.ts'
@@ -43,7 +43,16 @@ export function equipBots(world:Session){
    if(p.items.includes(id))continue
    const item=itemById(id)
    if(!item||id==='1001'&&p.items.includes(path[2]!))continue
-   if(!world.buy(p.peerId,id))break
+   if(world.buy(p.peerId,id))continue
+   // Finish the boot upgrade first. Only stock direct ingredients for the
+   // next item, so a full inventory can always combine into that item.
+   if(p.items.includes(path[2]!)&&p.items.length<6&&p.gold<item.price){
+    for(const part of missingParts(item,p.items,itemById)){
+     if(p.items.length>=6)break
+     if((itemById(part)?.price??Infinity)<=p.gold)world.buy(p.peerId,part)
+    }
+   }
+   break
   }
  }
 }

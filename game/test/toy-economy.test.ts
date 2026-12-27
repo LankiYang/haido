@@ -93,13 +93,13 @@ test('返场保护按死亡计时，在线吃兵不叠加，未参战的泉水�
  assert.equal(victim.xp,155)
 })
 
-test('第四波和十级英雄恢复常规收益，阵亡不再分享兵线',()=>{
+test('第四波兵线恢复常规收益，十级英雄保留赏金并限制经验，阵亡不再分享兵线',()=>{
  const {w,blue,red,clear,earned}=lane()
  w.setLevel(red[0]!.netPeerId!,10)
  w.applyDamage(red[0]!,99999,'true',blue[0])
  w.advanceFrame()
  assert.equal(earned(0)[0],300)
- assert(blue.every(u=>u.xp===180))
+ assert(blue.every(u=>u.xp===110))
  clear(0,4,1)
  assert.equal(red[0]!.xp,0)
  assert.equal(red[1]!.xp,125)

@@ -1479,7 +1479,9 @@ export class GameWorld {
       tickAnimationPhases: () => tickAnimationPhasesFromSystem(this.animationHost()),
       reapZones: (step) => this.reapZones(step),
       addPassiveGold: (step) => {
-        for (const slot of this.players.values()) slot.gold += this.economy.passiveGold * step;
+        const {passiveGold, passiveIncome} = this.economy;
+        const income = passiveIncome?.(this.time, step, passiveGold) ?? passiveGold * step;
+        for (const slot of this.players.values()) slot.gold += income;
       },
       tickWaves: () => this.tickWaves(),
       freezePositions: () => freezePositionsFromSystem(this.spatialHost()),
