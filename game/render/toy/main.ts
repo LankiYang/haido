@@ -34,7 +34,8 @@ let frozen=false,allowPortrait=false
 let client:Client
 let link:ArenaLink|OnlineLink
 let waiting=false,reported=false,inputBlocked=false
-let mode:Mode=roomsAvailable?'rooms':'five'
+// A refresh during a room match must restore the seat instead of starting solo.
+let mode:Mode=savedSeat()?'rooms':'five'
 let online=mode==='rooms'
 const board=new Rankings(getSDK,Date.now,modes[mode].board)
 let bestKey:string=modes[mode].best

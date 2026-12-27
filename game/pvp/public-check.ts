@@ -2,7 +2,7 @@ import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {augment} from '../tools/toy/test-browser.ts'
 import type {Client} from '../render/toy/client.ts'
-import {roomRankBoard} from '../shared/toy-match.ts'
+import {roomRankBoard,soloFiveBoard} from '../shared/toy-match.ts'
 import {serve} from '../tools/toy/serve.ts'
 import {host} from './server.ts'
 const remote=process.argv.includes('--remote')
@@ -39,16 +39,32 @@ const seat=async(hero:string,invite?:string)=>{
  assert.equal(await p.evaluate(()=>localStorage.getItem('haido.toy.pvp-name')),null)
  assert.deepEqual(await p.evaluate(()=>window.sdkLog),[])
  assert(!await p.locator('#sea-home').isVisible())
+ if(!invite){
+  await p.locator('#guest-enter').tap()
+  await p.locator('#sea-home').waitFor()
+  assert.equal(await p.locator('#game-modes button').first().getAttribute('data-mode'),'five')
+  assert.equal(await p.locator('#game-modes [aria-pressed=true]').getAttribute('data-mode'),'five')
+  await p.locator('#sail').tap()
+  await p.waitForFunction(()=>document.documentElement.dataset.toy==='battle',undefined,{timeout:30000})
+  assert.equal(await p.evaluate(()=>window.probe.game.scoreboard.length),10)
+  assert.deepEqual(await p.evaluate(()=>window.sdkLog),[])
+  await p.reload()
+ }
  await p.locator('#authorize-enter').tap()
  await p.locator('#sea-home').waitFor()
  assert.deepEqual(await p.evaluate(()=>window.sdkLog.map(c=>c.name)),['profile','my'])
+ assert.equal(await p.evaluate(()=>window.sdkLog[1]!.data.board),soloFiveBoard)
+ assert.equal(await p.locator('#game-modes [aria-pressed=true]').getAttribute('data-mode'),'five')
+ assert.equal(await p.locator('#sail').innerText(),'开始对战')
+ assert(!await p.locator('#party-open').isVisible())
+ await p.locator('#game-modes [data-mode="rooms"]').tap()
  await p.locator('#roster [data-hero="'+hero+'"]').tap()
  await p.locator('#sail').tap()
  await p.locator('#party-filter').waitFor()
  assert.equal(await p.locator('input:visible,textarea:visible').count(),0)
  assert.equal(await p.locator('#identity span').textContent(),names[hero])
- assert.deepEqual(await p.evaluate(()=>window.sdkLog.map(m=>m.name)),['profile','my'])
- assert.equal(await p.evaluate(()=>window.sdkLog[1]!.data.board),roomRankBoard)
+ assert.deepEqual(await p.evaluate(()=>window.sdkLog.map(m=>m.name)),['profile','my','my'])
+ assert.equal(await p.evaluate(()=>window.sdkLog[2]!.data.board),roomRankBoard)
  if(invite){
   const entry=p.locator('.room-entry[data-room="'+invite+'"]')
   await entry.waitFor()

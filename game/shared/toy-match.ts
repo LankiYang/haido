@@ -3,9 +3,9 @@ export const rankBoard=1
 export const roomRankBoard=2
 export const soloFiveBoard=3
 export const modes={
- rooms:{title:'5V5 联机',size:10,board:roomRankBoard,best:'best-five'},
  five:{title:'5V5 单机',size:10,board:soloFiveBoard,best:'best-solo-five'},
- three:{title:'3V3 单机',size:6,board:rankBoard,best:'best'}
+ three:{title:'3V3 单机',size:6,board:rankBoard,best:'best'},
+ rooms:{title:'5V5 联机',size:10,board:roomRankBoard,best:'best-five'},
 } as const
 export type Mode=keyof typeof modes
 export type RankBoard=(typeof modes)[Mode]['board']
