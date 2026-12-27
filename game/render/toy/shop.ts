@@ -21,6 +21,8 @@ export function shop(c:Client){
  shelf.className='shelf'
  detail.className='item-detail'
  pack.className='pack'
+ const slots=tag('div')
+ slots.className='pack-items'
  const filters=tag('div')
  filters.className='filters'
  let category='推荐'
@@ -115,8 +117,14 @@ export function shop(c:Client){
   parts.className='parts'
   for(const part of item.from??[])parts.append(itemButton(part))
   buy=button('',submit,'sea-primary')
-  detail.replaceChildren(head,tag('p',itemText(focus,item.description)),parts,buy)
-  pack.replaceChildren(tag('span','背包'),...g.items.map(itemButton),undo,button('返回',()=>dialog.close()))
+  const info=tag('div')
+  info.className='item-info'
+  info.append(tag('p',itemText(focus,item.description)),parts)
+  detail.replaceChildren(head,info,buy)
+  const left=slots.scrollLeft
+  slots.replaceChildren(...g.items.map(itemButton))
+  pack.replaceChildren(tag('span','背包'),slots,undo,button('返回',()=>dialog.close()))
+  slots.scrollLeft=left
   updateBudget(true)
  }
  view.append(filters,shelf,detail,pack)

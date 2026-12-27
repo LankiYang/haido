@@ -340,44 +340,90 @@ html[data-touch] #augmentDialog footer{display:none}
  html[data-touch] #augmentCards .augment-card:has(.augment-binding) p{top:49%}
  html[data-touch] #augmentCards .sea-pick-label{bottom:6%;height:min(18%,39px);font-size:13px}
 }
-#sea-modal[data-sheet=shop]{width:min(940px,calc(100vw - var(--sea-safe-l) - var(--sea-safe-r) - 24px));height:min(580px,95vh);max-height:95vh}
-#sea-modal[data-sheet=shop] #sheet{
- flex:1;min-height:0;padding:8px 14px 10px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(215px,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px 13px;overflow:hidden
+/* Keep the panel full size. Only the part of an inset inside its frame
+   consumes space. The title's right end stays free for Toy's own controls. */
+#sea-modal[data-sheet=shop]{
+ --shop-x:max(6px,50vw - 470px);
+ --shop-height:min(100vh - 12px,820px);
+ --shop-y:calc((100vh - var(--shop-height))/2);
+ --shop-l:max(10px,var(--sea-safe-l) + 6px - var(--shop-x));
+ --shop-r:max(10px,var(--sea-safe-r) + 6px - var(--shop-x));
+ width:min(940px,100vw - 12px);height:var(--shop-height);max-height:none;
+ padding:max(0px,var(--sea-safe-t) - var(--shop-y)) var(--shop-r) max(0px,var(--sea-safe-b) - var(--shop-y)) var(--shop-l);
+ container:shop / size
 }
-#sheet .filters,#sheet .parts,.pack{display:flex;gap:6px;align-items:center}
-#sheet .filters button{font-size:14px;padding:.52em .27em;flex:1;min-height:33px}
-.shelf{display:grid;gap:5px;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-auto-rows:86px;overflow:auto;min-height:0;scrollbar-width:thin;touch-action:pan-y;align-content:start;overscroll-behavior:contain}
+#sea-modal[data-sheet=shop] .sea-dialog-title{
+ flex:none;justify-content:flex-start;gap:14px;padding:2px 0;
+ background:linear-gradient(90deg,#163c503d,transparent)
+}
+#sea-modal[data-sheet=shop] #sheet-close{
+ order:-1;flex:none;width:44px;height:44px;color:#ffe1a2;font:26px/1 system-ui;
+ background:radial-gradient(circle,#13364b 48%,#aa935c 50%,transparent 54%)
+}
+#sea-modal[data-sheet=shop] #sheet-title{font-size:17px;letter-spacing:1px}
+#sea-modal[data-sheet=shop] #sheet{
+ flex:1;min-height:0;padding:7px 0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(180px,1fr);
+ grid-template-rows:auto minmax(80px,1fr) auto;gap:6px 12px;overflow:auto
+}
+#sheet .filters,#sheet .parts,.pack,.pack-items{display:flex;gap:5px;align-items:center;min-width:0}
+#sheet .filters,#sheet .parts,.pack-items{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+#sheet .filters button{font-size:14px;padding:4px 2px;flex:1 0 40px;min-height:38px;white-space:nowrap}
+.shelf{display:grid;gap:5px;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));grid-auto-rows:84px;overflow:auto;min-height:0;scrollbar-width:thin;touch-action:pan-y;align-content:start;overscroll-behavior:contain}
 #sheet .shelf button{position:relative;display:flex;flex-direction:column;gap:2px;font-size:12px;padding:4px 1px;letter-spacing:0;border:1px solid #2b4c61;overflow:hidden;background:#0b2537;min-height:0;touch-action:pan-y}
 #sheet .shelf button[aria-pressed=true]{border-color:#ffdf97;background:#1b4358}
 #sheet .shelf span{white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
 .shelf img{width:37px;height:37px;border:1px solid #8e9a99}
 .shelf em,.item-detail em{color:#9cb4bf;font:700 14px/1 Georgia}
 .shelf .can-buy em,.item-detail em{color:var(--sea-gold)}
-.item-detail{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;gap:5px;overflow:hidden;border-left:1px solid #42627a;padding-left:12px}
-.item-detail h3{display:flex;align-items:center;gap:6px;margin-bottom:0!important}
+.item-detail{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;gap:5px;min-width:0;min-height:0;border-left:1px solid #42627a;padding-left:10px}
+.item-info{display:flex;flex-direction:column;flex:1;min-height:0;gap:5px}
+.item-detail h3{display:flex;align-items:center;gap:6px;margin:0!important}
+.item-detail h3 span{min-width:0;line-height:1.2}
 .item-detail img{width:32px;height:32px}
 .item-detail em{margin-left:auto}
-#sheet .item-detail p{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;font-size:13px;line-height:1.5;scrollbar-width:thin}
-#sheet .item-detail .sea-primary{margin:0;min-width:0;min-height:38px;font-size:14px;letter-spacing:1px;width:100%}
-#sheet .parts button,.pack button:has(img){border:1px solid #af955e;padding:1px}
-#sheet .parts button img,.pack img{width:31px;height:31px}
+#sheet .item-detail p{flex:1;min-height:0;margin:0;overflow:auto;white-space:pre-wrap;font-size:13px;line-height:1.5;scrollbar-width:thin;overscroll-behavior:contain}
+#sheet .item-detail .sea-primary{flex:none;margin:0;min-width:0;min-height:42px;font-size:14px;letter-spacing:1px;width:100%}
+#sheet .parts{flex:none}
+#sheet .parts button,.pack-items button{flex:none;width:40px;height:40px;border:1px solid #af955e;padding:1px}
+#sheet .parts button img,.pack img{width:32px;height:32px}
 .parts:empty{display:none!important}
-.pack{grid-column:1/-1;border-top:1px solid #3b5566;padding-top:7px}
-.pack>button{font-size:14px;padding:8px 14px}
-.pack button:nth-last-child(2){margin-left:auto}
+.pack{grid-column:1/-1;border-top:1px solid #3b5566;padding-top:5px}
+.pack>button{flex:none;font-size:14px;padding:6px 13px;min-height:40px}
+.pack-items{flex:1}
+.pack-items button{touch-action:pan-x}
+.pack>span{flex:none}
 @media(orientation:portrait){
- #sea-modal[data-sheet=shop] #sheet{padding:8px;grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) minmax(180px,32%) auto;gap:8px}
- .item-detail{grid-column:1;grid-row:3;border:none;padding:0}
- .pack{gap:4px;flex-wrap:wrap}
+ #sea-modal[data-sheet=shop] #sheet{grid-template-columns:100%;grid-template-rows:auto minmax(80px,1fr) minmax(178px,34%) auto}
+ .item-detail{grid-column:1;grid-row:3;border:none;border-top:1px solid #42627a;padding:5px 0 0}
  .pack>span{display:none}
- .pack button{padding:8px}
- .pack img{height:26px;width:26px}
- .shelf{grid-template-columns:repeat(auto-fill,minmax(77px,1fr))}
+ .pack>button{padding:6px 9px}
+ .shelf{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
 }
-@media(max-height:365px){
+@container shop (max-width:600px){
+ #sheet .filters{gap:3px}
+ #sheet .filters button{font-size:13px}
+ #sheet .item-detail h3{font-size:14px}
+ #sheet .item-detail .sea-primary{font-size:13px;letter-spacing:0;padding:5px 8px}
+ #sheet .item-detail .sea-primary::before,#sheet .item-detail .sea-primary::after{display:none}
+ #sheet .pack>span{display:none}
+}
+@container shop (max-height:345px){
+ #sea-modal[data-sheet=shop] #sheet{padding:4px 0;gap:5px 8px}
  .shelf{grid-auto-rows:73px}
  .shelf img{width:29px;height:29px}
  #sheet .item-detail p{font-size:12px}
+ #sheet .item-detail,#sheet .item-info{gap:3px}
+}
+@media(orientation:landscape){
+ @container shop (max-height:300px){
+  /* Keep Buy pinned while scrolling the recipe with the description. */
+  #sheet .item-info{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  #sheet .item-info p{flex:none;overflow:visible}
+  #sheet .item-info .parts{order:-1}
+  #sheet .item-detail h3 img{width:26px;height:26px}
+  #sheet .item-detail h3{font-size:13px}
+  #sea-modal[data-sheet=shop] #sheet{grid-template-rows:auto minmax(74px,1fr) auto}
+ }
 }
 
 html[data-touch] #nativeTargetPanel{display:none!important}

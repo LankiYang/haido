@@ -75,9 +75,10 @@ function change(next:typeof phase){
  label('best-score',online?'可添加人机 · 房主开局':'本机最佳　'+(best||'—'))
 }
 function onContainer(data:Container){
+ if(!data?.safeArea)return
  for(const k of ['left','right','top','bottom'] as const){
-  const v=data?.safeArea?.[k]??0
-  if(Number.isFinite(v))root.style.setProperty('--toy-'+k,Math.min(Math.max(0,v),120)+'px')
+  const v=data.safeArea[k]
+  if(Number.isFinite(v))root.style.setProperty('--toy-'+k,Math.max(0,v)+'px')
  }
 }
 function login(){
@@ -526,8 +527,12 @@ function mount(){
  if(savedSeat()){change('home');void start()}
  if(hasToy()){
   getSDK().then(sdk=>{
-   sdk.getContainerState?.().then(onContainer).catch(()=>{})
-   sdk.onContainerChange?.(onContainer)
+   // A rotation can arrive before the initial SDK snapshot resolves.
+   let updated=false
+   sdk.getContainerState?.().then(state=>{if(!updated)onContainer(state)}).catch(()=>{})
+   sdk.onContainerChange?.(state=>{
+    if(state?.safeArea){updated=true;onContainer(state)}
+   })
   }).catch(()=>{})
  }
 }
