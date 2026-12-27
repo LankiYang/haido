@@ -1,7 +1,8 @@
 import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs'
 import {dirname,resolve} from 'node:path'
 import {createHash} from 'node:crypto'
-export const standard=false,budget=150000000,output=resolve('blocks/toy/client')
+export const preview=process.argv.includes('--preview')
+export const standard=false,budget=150000000,output=resolve(preview?'blocks/toy/preview':'blocks/toy/client')
 export const {packed,art,atlas}=JSON.parse(readFileSync('vendor/assets.json','utf8'))
 export const read=(file:string)=>readFileSync(file,'utf8')
 export const digest=(data:Uint8Array|string)=>createHash('sha256').update(data).digest('hex').slice(0,12)

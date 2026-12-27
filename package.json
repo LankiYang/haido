@@ -7,6 +7,7 @@
   },
   "scripts": {
     "build:online": "cd game && node tools/toy/build.ts --online",
+    "build:preview": "cd game && node tools/toy/build.ts --preview",
     "test:party": "npm run build && cd game && node pvp/public-check.ts",
     "online": "npm run build:online && cd game && node tools/toy/serve.ts 15219",
     "build": "cd game && node tools/toy/build.ts",

@@ -15,6 +15,8 @@ npm run build:online
 
 **联机发布前最后执行 `npm run build:online`。** 普通构建和双端测试都会写入相同的输出目录。若最后执行的是普通构建，上传的版本会缺少公网联机入口。
 
+联机预览使用 `npm run build:preview`，产物为 `game/blocks/toy/haido-preview.zip`。预览房间与正式房间隔离。预览服务就绪后，可在 `game/` 下运行 `node pvp/public-check.ts --remote --preview`，用两个浏览器页面验证创建房间、开局、移动和重连。该测试会在预览服务创建一个临时房间。
+
 - 使用 `game/blocks/toy/client/` 或 `game/blocks/toy/haido.zip` 作为 Toy 上传内容。不要上传整个工作目录或测试截图。
 - [构建脚本](game/tools/toy/build.ts)在联机版入口写入 `data-pvp`，并检查压缩前后体积均小于 150,000,000 字节。
 - `npm run pvp` 启动本地房间服务。`npm run online` 会连接正式房间，避免在此模式运行压测或批量建房。

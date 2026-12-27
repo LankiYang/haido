@@ -5,7 +5,7 @@ import {launchPool,launchRoles} from '../../engine/roster.ts'
 import {simulation} from './simulation.ts'
 import {toyBridge} from './bridge.ts'
 import {startupFiles} from './startup.ts'
-import {budget,art,atlas,packed,put,compiled,read,files,output} from './pack.ts'
+import {budget,art,atlas,packed,put,compiled,read,files,output,preview} from './pack.ts'
 import type {Hero} from '../../render/toy/client.ts'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {unzipSync,zipSync} from 'fflate'
@@ -52,8 +52,10 @@ new Function(game)
 const client=compiled('arena','js',game)
 html=html.replace('<html ','<html data-arena="'+client+'" ')
 html+=[fx,ui].map(src=>'<script src="'+src+'"></script>').join('')+'</body></html>'
-if(process.argv.includes('--online')){
- html=html.replace('<html ','<html data-pvp="wss://nb.lwjoffer.com/toy/haido/v3/pvp" ')
+// Preview rooms are isolated from active matches on the live cluster.
+if(preview||process.argv.includes('--online')){
+ const version=preview?'v4':'v3'
+ html=html.replace('<html ','<html data-pvp="wss://nb.lwjoffer.com/toy/haido/'+version+'/pvp" ')
 }
 put('index.html',html)
 let size=0
@@ -65,5 +67,5 @@ for(const path of [...files].sort()){
 }
 const archive=zipSync(entries)
 if(size>=budget||archive.length>=budget)throw Error('超过包体预算')
-writeFileSync('blocks/toy/haido.zip',archive)
+writeFileSync(preview?'blocks/toy/haido-preview.zip':'blocks/toy/haido.zip',archive)
 console.log(files.size,'files',archive.length,'bytes')
