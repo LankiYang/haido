@@ -8,6 +8,10 @@ export interface Economy {
   rewards?:{
     lastHit:number; cannon:number; champion:number; assistPool:number; tower:number
     minionXP:number; championXP:number; experienceRange:number; cap:number
+    // Optional overrides belong to the arena. Outside these levels/waves
+    // ordinary matchmaking rules apply.
+    bounties?:Readonly<Partial<Record<number,{champion:number;assistPool:number;championXP:number}>>>
+    openingWaves?:{xp:readonly number[];recoverySeconds:number;recoveryXP:number}
     next:(level:number)=>number
   }
 }
@@ -21,6 +25,7 @@ export const matchmaking:Economy={
 }
 
 type EconomyHost={
+  readonly time:number
   players:ReadonlyMap<number,PlayerSlot>
   heroOf(peer:number):SimUnit|undefined
   setLevel(peer:number,level:number):void
@@ -28,6 +33,9 @@ type EconomyHost={
 
 // 先完成同帧死亡，再发奖励，避免先升级的英雄在本帧中途获得额外生命。
 export function reward(host:EconomyHost,r:NonNullable<Economy['rewards']>,target:SimUnit,src?:SimUnit,event?:KillEvent){
+  const bounty=target.kind==='hero'?r.bounties?.[target.level??0]??r:r
+  const opening=r.openingWaves
+  const waveXP=target.kind==='minion'&&target._waveNo!=null?opening?.xp[target._waveNo-1]:undefined
   const killer=event?.killer?.id??src?.netPeerId
   const assists=event?.assists??[]
   for(const p of host.players.values()){
@@ -43,12 +51,20 @@ export function reward(host:EconomyHost,r:NonNullable<Economy['rewards']>,target
     if(target.kind==='minion'){
       if(lastHit) p.gold+=target.model==='CannonMinion'?r.cannon:r.lastHit
     } else if(target.kind==='hero'){
-      if(lastHit) p.gold+=r.champion
-      else if(helped) p.gold+=r.assistPool/assists.length
+      if(lastHit) p.gold+=bounty.champion
+      else if(helped) p.gold+=bounty.assistPool/assists.length
     } else continue
-    if(!hero.alive||p.level>=r.cap) continue
-    if(!lastHit&&!helped&&Math.hypot(hero.x-target.x,hero.y-target.y)>r.experienceRange) continue
-    hero.xp=(hero.xp??0)+(target.kind==='hero'?r.championXP:r.minionXP)
+    if(p.level>=r.cap) continue
+    const eligible=hero.alive&&(lastHit||helped||Math.hypot(hero.x-target.x,hero.y-target.y)<=r.experienceRange)
+    let xp=target.kind==='hero'?bounty.championXP:waveXP??r.minionXP
+    if(!eligible){
+      // Only actual enemy minion deaths count. Never stack this with lane XP
+      // or grant extra gold, kill credit or XP for standing at spawn.
+      if(!opening||waveXP===undefined||hero.destroyedAt==null||
+         host.time-hero.destroyedAt>opening.recoverySeconds)continue
+      xp=Math.min(waveXP,opening.recoveryXP)
+    }
+    hero.xp=(hero.xp??0)+xp
     let level=p.level
     while(level<r.cap && hero.xp>=r.next(level)){
       hero.xp-=r.next(level)
