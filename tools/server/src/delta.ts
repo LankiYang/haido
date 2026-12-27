@@ -18,24 +18,18 @@
  * `relics`/`floaters` 在 `snapshotShared()` 里是 world 的**活引用**（其余数组是新对象），
  * 留着上一帧的对象再按引用/字段比较，读到的会是**本帧**的已变异内容 ⇒ 恒判「没变」。
  *
- * 性能：不逐字段 `JSON.stringify`（84 单位 × 231 键/tick 太贵）。标量按值存、对象/数组按
- * JSON 串存，两者分桶，用「对方桶里没有同名键」区分类型变化。这个写法与
- * `test/state-delta.check.ts` 里那个「JSON 深克隆 + 逐字段 stringify 比较」的朴素参考实现在
- * 同一个输入下等价（该文件逐 tick 对拍）。
  */
 import type { DeltaPatch, RecordsPatch, UnitChange, GameSnapshot } from './types.ts';
 
 type Rec = Record<string, unknown>;
 
-/**
- * 一个单位在**某一帧的 wire 值**：标量桶 `s`（数字/字符串/布尔/null，按 `===` 比）、
- * 对象桶 `j`（对象/数组，按 `JSON.stringify` 结果比）。
- * 两个桶都用 `Object.create(null)`：字段名来自 `SimUnit`，`in` 判定不能碰到 `Object.prototype`
- * 上的 `constructor`/`toString` 之类。
- */
+// Most rows have the same ordered keys for many frames. Keep values in
+// that order instead of building and scanning two dictionaries per row.
+// Nested live objects are compared by JSON. Prefix literal strings so a
+// string containing JSON can't compare equal to an object or array.
 interface UnitCells {
-  s: Rec;
-  j: Record<string, string>;
+  keys: string[];
+  values: unknown[];
 }
 type Stream = 'effects' | 'projectiles' | 'zones';
 type Tables = Partial<Record<Stream, Map<number, UnitCells>>>;
@@ -43,7 +37,7 @@ type Tables = Partial<Record<Stream, Map<number, UnitCells>>>;
 export interface DeltaState {
   /** 顶层键（不含 `units`）→ 该帧的 wire 值（同上：标量原值 / 对象 JSON 串） */
   top: Map<string, unknown>;
-  /** 单位 id → 字段桶 */
+  /** 单位 id → 有序字段及其快照值 */
   units: Map<number, UnitCells>;
   /** 顺序即客户端事件顺序。按值保存，不能引用世界中滚动的数组。 */
   combat?: Map<number, string>;
@@ -180,35 +174,37 @@ function diffRows(previous: Map<number, UnitCells> | undefined, rows: readonly {
     const id = u.id;
     ids.push(id);
     const old = previous?.get(id);
-    const s: Rec = Object.create(null);
-    const j: Record<string, string> = Object.create(null);
-    const chSet: Rec = {};
-    const remove: string[] = [];
-    for (const k in u) {
-      const v = (u as unknown as Rec)[k];
+    const row = u as unknown as Rec;
+    const keys = Object.keys(row);
+    const values: unknown[] = [];
+    let changeset: Rec | undefined;
+    let lookup: Map<string, number> | undefined;
+    let count = 0;
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i]!;
+      const v = row[k];
       if (v === undefined) continue;
-      if (isObj(v)) {
-        const js = JSON.stringify(v);
-        j[k] = js;
-        if (!old || old.j[k] !== js) chSet[k] = v;
-      } else {
-        s[k] = v;
-        if (!old || old.s[k] !== v) chSet[k] = v;
+      const value = isObj(v) ? JSON.stringify(v) : typeof v === 'string' ? 's' + v : v;
+      let index: number | undefined = count;
+      if (old && old.keys[count] !== k) {
+        // A buff, target or other optional field changed the row shape.
+        lookup ??= new Map(old.keys.map((key, pos) => [key, pos]));
+        index = lookup.get(k);
       }
+      if (!old || index === undefined || value !== old.values[index]) {
+        (changeset ??= {})[k] = v;
+      }
+      keys[count++] = k;
+      values.push(value);
     }
-    if (old) {
-      // 上一帧有、这一帧没有的字段：`wireUnit` 跳过 `undefined`，真的会发生 ⇒ 必须 `remove`。
-      // ⚠ 判据必须**跨两个桶**看（`!(k in s) && !(k in j)`）：字段会在「标量 ↔ 对象」之间换桶
-      //   （`dest`：`null` ↔ `{x,y}`；`target`：`null` ↔ 目标对象，实测都会发生），
-      //   只查自己那个桶就会把**本帧仍在的字段**写进 `remove`；而 `z5` 是
-      //   `{...prev, ...set}` **之后**才 `delete remove` ⇒ 刚写进去的新值当场被删掉。
-      //   （`test/_r24a-probe.ts` 就是这个缺陷抓出来的：第 178 帧起客户端视角丢字段。）
-      for (const k in old.s) if (!(k in s) && !(k in j)) remove.push(k);
-      for (const k in old.j) if (!(k in s) && !(k in j)) remove.push(k);
-    }
-    cells.set(id, { s, j });
-    if (!old || Object.keys(chSet).length > 0 || remove.length > 0) {
-      changes.push({ id, set: chSet, remove });
+    keys.length = count;
+    const remove = old && (lookup || count !== old.keys.length)
+      ? old.keys.filter(k => !Object.hasOwn(row, k) || row[k] === undefined) : [];
+    if (!old || changeset || remove.length) {
+      cells.set(id, { keys, values });
+      changes.push({ id, set: changeset ?? {}, remove });
+    } else {
+      cells.set(id, old);
     }
   }
 

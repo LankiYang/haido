@@ -11,6 +11,7 @@ import { launchPool } from '../../../game/engine/roster.ts';
  *  5. chat/chatHistory/chatError 必须带 roomId，否则客户端静默丢弃
  *  6. room: null 是"已离开房间"的合法推送，不是错误
  */
+import type { SnapshotWindow } from './flow.ts';
 import { newRoomId, newToken, sanitizeName, IdPool } from './ids.ts';
 import { buildPatch, type DeltaState } from './delta.ts';
 import { matchmaking,practice } from '../../../game/engine/economy.ts';
@@ -47,12 +48,9 @@ export interface Peer {
   send: (msg: ServerMessage) => boolean | void;
   close: (code?: number, reason?: string) => void;
   connected: boolean;
-  /**
-   * 该连接**确实收到过**的最后一帧的 `seq`；`null` = 下一帧必须发全量。
-   * 只有 `state` / `stateDelta` 两种帧会更新它；被丢弃（`send` 返回 `false`）就置 `null`。
-   * ⇒ `stateDelta` 的 `base` 永远等于客户端 `stateSequence`。
-   */
-  lastStateSeq: number | null;
+  // Connections on the same frame share one immutable baseline.
+  base?: SnapshotBase;
+  flow?: SnapshotWindow;
 }
 
 interface RoomState {
@@ -83,30 +81,10 @@ interface RoomState {
   endedAt: number | null;
 }
 
-/**
- * 房间级差量基线（`stateDelta` 的 `records.units`/`set` 要跟谁比）。
- *
- * ⚠ 用 `WeakMap` 而不是 `RoomState` 字段：房对象在**三处字面量**里就地构造
- * （`createRoom` / `matchmake` / `joinCustomPool`），加字段就得每一处都补 ——
- * 漏一处就是「基线 undefined」这种静默缺陷，而且是只有多人才走得出来的路径。
- */
-interface RoomBase {
-  /** 上一帧**实际推出去**的共享 body；`null` ⇒ 下一帧只能发全量 */
-  base: DeltaState | null;
-  /** `base` 对应的 seq；`-1` = 还没有任何基线 */
+interface SnapshotBase {
   seq: number;
-  /** 上一帧带出去的房载荷 JSON，用于 delta 里「按需带 `room`」（相同则省略） */
-  roomJson: string | null;
-}
-const roomBases = new WeakMap<RoomState, RoomBase>();
-
-function baseOf(room: RoomState): RoomBase {
-  let b = roomBases.get(room);
-  if (!b) {
-    b = { base: null, seq: -1, roomJson: null };
-    roomBases.set(room, b);
-  }
-  return b;
+  state: DeltaState;
+  roomJson: string;
 }
 
 const BOT_NAMES = [
@@ -209,9 +187,6 @@ export class Store {
       send,
       close,
       connected: true,
-      // 新连接（含重连续同一 peerId）：客户端的 `fullState` 是 null、`stateSequence` 是 0
-      // ⇒ 第一帧必须全量（bundle @3843300 的复位点）
-      lastStateSeq: null,
     };
 
     // 断线重连：把旧会话的房间归属继承过来，否则用户回到大厅
@@ -235,6 +210,7 @@ export class Store {
     // 若该 peer 已被新连接顶替（4001），旧连接的 close 不应影响新会话
     if (this.peers.get(peer.id) !== peer) return;
     peer.connected = false;
+    this.resetStateBase(peer.id);
     // 释放对已死连接的引用。这条 peer 记录**故意留在 this.peers 里**（下面 login 靠它把 roomId
     // 继承给重连的新会话）；但 `send`/`close` 是闭包，捕获着 ws 与其监听器 —— 留着就把
     // 每条断开的连接永久钉在 peers 表上（连带 ws 的收发缓冲）。主循环 tick 推帧时 peer.send
@@ -267,7 +243,7 @@ export class Store {
         peer.send({ type: 'pong', at: msg.at });
         return;
       case 'stateAck':
-        // 全量广播，无需 ack 处理
+        peer.flow?.ack(msg.seq);
         return;
       case 'stateResync':
         this.pushStateNow(peer);
@@ -502,21 +478,16 @@ export class Store {
     return this.roomOf(peer)?.world ?? undefined;
   }
 
-  /**
-   * 让某个连接**下一帧退回全量 `state`**（`lastStateSeq = null`）。
-   * 必须置 `null` 的时机（`tmp-deploy/R24-计划.md` §1.5）：新连接、`enter`/换英雄/换房、
-   * `restartRound`、局末 winner 帧之后，以及**任何一次没发出去的帧**。
-   * 机器人的 peerId 在 `peers` 里没有条目 ⇒ 静默跳过。
-   */
   private resetStateBase(peerId: number): void {
     const peer = this.peers.get(peerId);
-    if (peer) peer.lastStateSeq = null;
+    if (peer) {
+      peer.base = undefined;
+      peer.flow?.reset();
+    }
   }
 
-  /** 本局结束/重开：所有连接与房基线全部复位（世界是新的） */
   private resetRoomState(room: RoomState): void {
     for (const p of room.players.values()) this.resetStateBase(p.id);
-    roomBases.set(room, { base: null, seq: -1, roomJson: null });
   }
 
   scatter(peer: Peer): void {
@@ -525,10 +496,7 @@ export class Store {
     room.world?.removePlayer(peer.id);
     room.players.delete(peer.id);
     peer.roomId = null;
-    // 换房必须清基线：`base` 是**按房间**的 seq 定的，而两个房各自从 0 起递增
-    // ⇒ 换房后 `lastStateSeq` 有可能恰好等于新房 `seq - 1`（撞号），差分就会基于
-    // 一个客户端从没收过的帧算出来。
-    peer.lastStateSeq = null;
+    this.resetStateBase(peer.id);
     peer.send({ type: 'room', room: null }); // 合法推送，表示"已离开"
     this.pushRoom(room);
     this.reapRoom(room);
@@ -616,7 +584,7 @@ export class Store {
       this.attachPlayerToWorld(room,id,true)
     }
     this.pushRoom(room);
-    for(const {peer} of seats)this.pushStateNow(peer);
+    this.sendFull(room, seats.map(s => s.peer));
     return world;
   }
 
@@ -1077,27 +1045,26 @@ export class Store {
     }
   }
 
-  /**
-   * 给单个连接补一帧全量 `state`（`stateResync` 的应答）。
-   *
-   * ⚠ **不许再 `room.seq += 1`**（2026-10 前的写法）：递增会让**其它连接**的 `lastStateSeq`
-   * 与它们实际收到的帧错位 ⇒ 它们下发的 `base` 指向一个自己从没收过的 seq
-   * ⇒ 全体 `base` 不匹配 ⇒ 全体 `stateResync`，把一次单人重同步放大成全房抖动。
-   * 用不递增的 `room.seq` 广播，`stateSequence` 仍等于 `room.seq`，下一帧的 `base` 天然正确。
-   */
+  // A resync can occur between broadcasts. Use the exact snapshot sent
+  // without advancing the sequence or disturbing the other connections.
   pushStateNow(peer: Peer): void {
     const room = this.roomOf(peer);
-    if (!room?.world || room.phase !== 'playing') return;
-    const p = room.players.get(peer.id);
-    if (!p?.inGame) return;
-    const sent = peer.send({
-      type: 'state',
-      room: this.toRoom(room),
-      seq: room.seq,
-      game: { ...room.world.snapshotShared(), local: room.world.localFor(peer.id) },
-    });
-    // 这一帧的共享 body 就是当前基线内容（同一个 seq、世界没推进）⇒ 房间基线不动
-    peer.lastStateSeq = sent === false ? null : room.seq;
+    if (room?.phase === 'playing' && room.players.get(peer.id)?.inGame) this.sendFull(room, [peer]);
+  }
+
+  private sendFull(room: RoomState, peers: Peer[]): void {
+    const world = room.world;
+    if (!world) return;
+    const shared = world.snapshotShared();
+    const payload = this.toRoom(room);
+    const base = { seq: room.seq, state: buildPatch(null, shared, true).next, roomJson: JSON.stringify(payload) };
+    for (const peer of peers) {
+      const sent = peer.send({
+        type: 'state', room: payload, seq: room.seq, game: { ...shared, local: world.localFor(peer.id) }
+      });
+      peer.flow?.reset();
+      peer.base = sent === false ? undefined : base;
+    }
   }
 
   // ───────────────────────────────────── 主循环
@@ -1166,13 +1133,12 @@ export class Store {
         for (const p of room.players.values()) {
           const peer = this.peers.get(p.id);
           if (peer?.connected && p.inGame) {
-            const sent = peer.send({
+            peer.send({
               type: 'state',
               room: payload,
               seq: room.seq,
               game: { ...shared, local: room.world.localFor(p.id) },
             });
-            peer.lastStateSeq = sent === false ? null : room.seq;
           }
         }
         this.resetRoomState(room);
@@ -1199,54 +1165,42 @@ export class Store {
     }
   }
 
-  /**
-   * 一帧广播：共享 body 差一次量，再按连接各拼一份 `local`。
-   *
-   * 差分基线取**上一帧实际推出去的那一份**（`roomBases`）；每个连接只要
-   * `lastStateSeq === room.seq - 1`（它确实收到了上一帧）就发 `stateDelta`，否则发全量 `state`。
-   * `base` 恒等于客户端 `stateSequence`（客户端不匹配就整帧丢弃 + `stateResync`）。
-   */
+  // Slow connections skip obsolete updates, retaining their last sent
+  // base. Avoid constructing snapshots when everyone is blocked.
   private pushState(room: RoomState, now: number): void {
     const world = room.world;
     if (!world) return;
-    room.seq += 1;
-    const shared = world.snapshotShared();
-    const b = baseOf(room);
-    const usable = b.seq === room.seq - 1 ? b.base : null;
-    const { patch, next } = buildPatch(usable, shared, true);
-    b.base = next;
-    b.seq = room.seq;
-
-    // 房载荷对所有人相同，只在**变了**才随 delta 带（客户端 `e.room ?? this.room`）
-    const roomPayload = this.toRoom(room);
-    const roomJson = JSON.stringify(roomPayload);
-    const includeRoom = roomJson !== b.roomJson;
-    b.roomJson = roomJson;
-
+    const ready: Peer[] = [];
     for (const p of room.players.values()) {
       const peer = this.peers.get(p.id);
-      if (!peer?.connected || !p.inGame) continue;
-      let sent: boolean | void;
-      if (usable && peer.lastStateSeq === room.seq - 1) {
-        // ⚠ `patch.set` 不能就地改：它是全房共用的一份，`local` 必须逐连接拼
-        const delta = {
-          type: 'stateDelta' as const,
-          seq: room.seq,
-          base: room.seq - 1,
-          patch: { ...patch, set: { ...patch.set, local: world.localFor(p.id) } },
-        };
-        sent = peer.send(includeRoom ? { ...delta, room: roomPayload } : delta);
-      } else {
-        sent = peer.send({
-          type: 'state',
-          room: roomPayload,
-          seq: room.seq,
-          game: { ...shared, local: world.localFor(p.id) },
-        });
+      if (peer?.connected && p.inGame && (!peer.flow || peer.flow.available(now))) ready.push(peer);
+    }
+    if (!ready.length) return;
+    const seq = ++room.seq;
+    const shared = world.snapshotShared();
+    const payload = this.toRoom(room);
+    const roomJson = JSON.stringify(payload);
+    // Diff once per distinct source snapshot. All recipients then share
+    // the new baseline, regardless of how many frames they skipped.
+    const patches = new Map<SnapshotBase | undefined, ReturnType<typeof buildPatch>['patch']>();
+    let next: SnapshotBase | undefined;
+    for (const peer of ready) {
+      const base = peer.base;
+      let patch = patches.get(base);
+      if (!patch) {
+        const diff = buildPatch(base?.state ?? null, shared, true);
+        patch = diff.patch;
+        patches.set(base, patch);
+        next ??= { seq, state: diff.next, roomJson };
       }
-      // `false` = 没发出去（背压丢弃/连接已关/越硬阈）⇒ 基线置 `null`，下一帧退回全量。
-      // 老测试桩返回 `void`/数字 ⇒ 按「已发」处理。
-      peer.lastStateSeq = sent === false ? null : room.seq;
+      const local = world.localFor(peer.id);
+      const sent = base ? peer.send({
+        type: 'stateDelta', seq, base: base.seq,
+        room: base.roomJson === roomJson ? undefined : payload,
+        patch: { ...patch, set: { ...patch.set, local } },
+      }) : peer.send({ type: 'state', room: payload, seq, game: { ...shared, local } });
+      peer.base = sent === false ? undefined : next;
+      if (sent !== false) peer.flow?.sent(seq, now);
     }
     if (process.env.HX_DEBUG) logPushRate(room, now, world.time);
   }

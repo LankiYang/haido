@@ -11,7 +11,7 @@
 /** 客户端接受的房间号：4~8 位 [0-9A-Z]；实测服务端发 6 位大写十六进制 */
 export type RoomId = string;
 
-/** hello 中上报的能力位，服务端可全部忽略（本服务端恒发全量 state） */
+/** hello 中上报的能力位。联机房间仅对支持 stateAck 的连接启用确认窗口。 */
 export interface ClientHello {
   type: 'hello';
   customMode?: number;

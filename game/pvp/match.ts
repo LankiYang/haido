@@ -1,3 +1,4 @@
+import {SnapshotWindow} from '../../tools/server/src/flow.ts'
 import {PartyLineup,iceBridge,type Arena} from './lineup.ts'
 import type {WebSocket} from 'ws'
 import {Store,type Peer} from '../../tools/server/src/store.ts'
@@ -77,6 +78,7 @@ export class Match{
   }
   const {peer,resumed}=this.store.login({type:'hello',name:old?.name||sanitizeName(hello.name)||'冰桥旅人',
     token,deltaState:hello.deltaState},msg=>sender.send(msg),(code,reason)=>sender.close(code,reason))
+  if(hello.stateAck===1)peer.flow=new SnapshotWindow()
   if(token&&(!resumed||peer.id!==reservation?.id))throw Error('恢复席位失败')
   const [blue,red]=this.lineup.counts(this.seats)
   const team=player?.team??(blue<=red?0:1)

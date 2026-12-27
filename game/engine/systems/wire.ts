@@ -122,7 +122,8 @@ export function wireCannonLanding(l: SimCannonLanding): CannonLanding {
  */
 export function wireUnit(host: WireHost, u: SimUnit): Unit {
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(u)) {
+  for (const k of Object.keys(u)) {
+    const v = u[k as keyof SimUnit];
     if (k.startsWith('_')) continue;
     if (k === 'netX' || k === 'netY') continue; // 内部字段，见上方注释
     if (v === undefined) continue;

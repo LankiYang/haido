@@ -16,8 +16,8 @@
  *
  * 丢帧是安全的（已对 bundle 取证）：不动的单位靠 `stateDelta` 差分、每帧都是「上一帧的超集」
  * 已不再成立，但**丢帧后的退化路径是明确的** —— 客户端的序号校验只在 `stateDelta` 分支
- * （`e.base !== this.stateSequence` ⇒ 整帧丢弃 + `stateResync`），所以服务端一丢帧就把该连接的
- * 基线置 `null`、下一帧直接发全量 `state`（`store.ts` 的 `peer.lastStateSeq`），
+ * （`e.base !== this.stateSequence` ⇒ 整帧丢弃 + `stateResync`），所以发送失败后清除该连接的
+ * 基线，下一帧直接发全量 `state`（`store.ts` 的 `peer.base`），
  * 少一次往返且不会状态错乱。`case "state"` 本身只做 `this.stateSequence = e.seq` + 回 ack，
  * 不校验连续性。
  *
@@ -83,7 +83,7 @@ export class Sender {
    * 背压期间能不能丢这一帧？
    *
    * `stateDelta` **恒可丢**：它永不带 `winner`（局末一律走全量 `state`，见 `store.ts` 的
-   * winner 分支），而丢帧的退化路径是「该连接下一帧收全量」（调用方把基线置 `null`）。
+   * winner 分支），而丢帧的退化路径是「该连接下一帧收全量」（调用方清除基线）。
    * ⚠ 这里**必须**放行 `stateDelta` —— 原先的 `msg.type !== 'state'` 会把它判成不可丢，
    * 背压时不再丢帧而是继续积压 ⇒ 直接复现 R17 那次线上 OOM。
    *
@@ -151,7 +151,7 @@ export class Sender {
    *
    * ⚠ 调用方约定（`store.ts` 推帧处）：**只有明确的 `false` 才算「没发出去」**
    * （判 `peer.send(frame) !== false`）—— 老自测里 `void`/返回数字的测试桩仍算已发。
-   * 这个返回值是增量广播的命门：丢了帧就必须把该连接的差分基线置 `null`。
+   * 这个返回值是增量广播的命门：丢了帧就必须清除该连接的差分基线。
    */
   send(msg: ServerMessage): boolean {
     if (this.closed || this.ws.readyState !== this.ws.OPEN) return false;
